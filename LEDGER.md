@@ -5,8 +5,134 @@ Lean declaration. Status is one of: **open** (not stated), **stated**
 (statement compiles, proof is `sorry`), **proved** (no `sorry`; axioms
 checked with `#print axioms`).
 
+All Lean declarations are in the namespace `LeanAxiomatic`. Files are in
+`LeanAxiomatic/`. The statement phase for certificate version 1 (coefficient
+families, deliverable 1 of `FORMALIZATION_PLAN.md`) was completed on
+8 November 2026; proofs await the owner's approval of `Main.lean`.
+
+## Chain complex W
+
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `sec/statement.tex` (s:statement), display defining W | The chain complex W over F₂ with basis e, Te | `LeanAxiomatic.W` | `LeanAxiomatic/W.lean` | proved |
-| `sec/statement.tex` | Boundary of W squares to zero | `LeanAxiomatic.boundary_sq` | `LeanAxiomatic/W.lean` | proved |
-| Corollary `c:free_zero` (`sec/freeness.tex`) | A free chain z with (1+T)z = 0 is zero | — | — | open |
+| `sec/statement.tex` (s:statement), display defining W | The chain complex W over F₂ with basis e, Te | `W` | `W.lean` | proved |
+| `sec/statement.tex` | Boundary of W squares to zero | `boundary_sq` | `W.lean` | proved |
+
+## Main theorem (trusted statement)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `ss:main_theorem` | Statement of the main theorem, coefficient form | `MainTheorem` (definition) | `Main.lean` | stated |
+| `ss:main_theorem` | Proof of the main theorem | `main_theorem` | `MainTheorem.lean` | stated |
+
+## Basic facts about chains (used without comment in the paper)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| — | Coefficients of a basis element | `tensor_apply` | `Chains.lean` | stated |
+| — | T is an involution | `transpose_transpose` | `Chains.lean` | stated |
+| — | T is additive | `transpose_add` | `Chains.lean` | stated |
+| — | T(V ⊗ W) = W ⊗ V | `transpose_tensor` | `Chains.lean` | stated |
+| — | T^ε is additive | `twist_add` | `Chains.lean` | stated |
+| — | T^ε commutes with sums | `twist_sum` | `Chains.lean` | stated |
+| — | (1 + T)ζ is fixed by T | `transpose_symmetrize` | `Chains.lean` | stated |
+| — | (1 + T)T^ε = (1 + T) | `symmetrize_twist` | `Chains.lean` | stated |
+| — | 1 + T is additive | `symmetrize_add` | `Chains.lean` | stated |
+| `s:proof` ("used without further mention") | Symmetric basis elements have coefficient 0 in the image of 1 + T | `symmetrize_apply_self` | `Chains.lean` | stated |
+| — | ∂ is additive | `tensorBoundary_add` | `Chains.lean` | stated |
+| — | ∂0 = 0 | `tensorBoundary_zero` | `Chains.lean` | stated |
+| — | ∂ commutes with sums | `tensorBoundary_sum` | `Chains.lean` | stated |
+| — | ∂ of a basis element | `tensorBoundary_tensor` | `Chains.lean` | stated |
+| — | ∂ commutes with T | `tensorBoundary_transpose` | `Chains.lean` | stated |
+| — | ∂ commutes with T^ε | `tensorBoundary_twist` | `Chains.lean` | stated |
+| — | ∑ⱼ P(δⱼ)^{⊗2} is additive | `faceSum_add` | `Chains.lean` | stated |
+| `ss:i_equals_n_minus_1`, `ss:proof` | Coface maps commute with T | `faceSum_twist` | `Chains.lean` | stated |
+| `ss:i_equals_n_minus_1`, `ss:proof` | Δ_i ∂[n+1] determined by Δ_i[n], up to twist | `Family.onBoundary_succ_of_eq_twist` | `Chains.lean` | stated |
+
+## Canonical construction (`sec/existence.tex`)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `sec/existence.tex` | U = U⁰ ∪ U¹ | `parityPart_zero_union_one` | `Canonical.lean` | stated |
+| `sec/existence.tex` | U⁰ ∩ U¹ = ∅ | `disjoint_parityPart_zero_one` | `Canonical.lean` | stated |
+| `sec/existence.tex` | Coefficients of the canonical elements | `canonical_apply` | `Canonical.lean` | stated |
+| `sec/existence.tex` | Canonical elements vanish for i > n | `canonical_eq_zero_of_lt` | `Canonical.lean` | stated |
+| `ss:canonical_special_cases` | Δᶜⁿ_n[n] = ∅ ⊗ ∅ | `canonical_self` | `Canonical.lean` | stated |
+| `ss:canonical_special_cases` | Formula for Δᶜⁿ_{n-1}[n] | `canonical_sub_diag` | `Canonical.lean` | stated |
+| `sec/existence.tex` | Canonical elements are graded | `canonical_graded` | `Canonical.lean` | stated |
+| `sec/existence.tex`, citing `medina2025fast_sq` Thm 10 | Canonical elements satisfy the cup-i identity (supporting lemmas to be stated when planned) | `canonical_identity` | `CanonicalIdentity.lean` | stated |
+| `sec/existence.tex` | Canonical elements form a cup-i construction | `isCupIConstruction_canonical` | `Existence.lean` | stated (assembled from the two rows above) |
+| `t:existence` | Non-zero | `isNonzero_canonical` | `Existence.lean` | stated |
+| `t:existence` | Irreducible | `isIrreducible_canonical` | `Existence.lean` | stated |
+| `t:existence` | Free | `isFree_canonical` | `Existence.lean` | stated |
+| `t:existence` (proof) | ind_U(j) = ind_U(j+1) when j, j+1 ∈ U | `indexParity_succ` | `Existence.lean` | stated |
+| `t:existence` (proof), `eq:codegeneracies` | P(σⱼ)(U) = 0 when j, j+1 ∉ U | `codegeneracy_eq_none` | `Existence.lean` | stated |
+| `t:existence` | Simplicial (codegeneracy criterion) | `isSimplicial_canonical` | `Existence.lean` | stated |
+
+## Irreducibility (`sec/irreducible.tex`)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `sec/irreducible.tex` | π_red ζ = 0 iff ζ irreducible | `reduciblePart_eq_zero_iff` | `Irreducible.lean` | stated |
+| `sec/irreducible.tex` | π_red is additive | `reduciblePart_add` | `Irreducible.lean` | stated |
+| — | Irreducible chains are closed under +, T^ε, 1 + T | `IsIrreducibleChain.add`, `.twist`, `.symmetrize` | `Irreducible.lean` | stated |
+| `sec/irreducible.tex` | Coefficients of a partition chain | `partitionChain_apply` | `Irreducible.lean` | stated |
+| `sec/irreducible.tex` | Partition chains are fixed by T | `transpose_partitionChain` | `Irreducible.lean` | stated |
+| `sec/irreducible.tex` | Sums of partition chains are killed by 1 + T | `symmetrize_sum_partitionChain` | `Irreducible.lean` | stated |
+| `sec/irreducible.tex` | Partition chains are irreducible | `isIrreducibleChain_partitionChain` | `Irreducible.lean` | stated |
+| `c:boundary_partition_chain` (`eq:boundary_partition_chain`) | ∂ζ_U = ∑_{ū ∉ U} ζ_{ū.U}, augmented | `augmentedBoundary_partitionChain` | `Irreducible.lean` | stated |
+| `eq:boundary_partition_chain`, ordinary complex | Same, ordinary boundary, for \|U\| < n | `tensorBoundary_partitionChain_of_card_lt` | `Irreducible.lean` | stated |
+| `eq:reducible_augmented_boundary` | Reducible coefficient when X ∩ Y = {k} | `augmentedBoundary_apply_of_inter_eq_singleton` | `Irreducible.lean` | stated |
+| `eq:reducible_augmented_boundary` | Reducible coefficient vanishes when \|X ∩ Y\| ≥ 2 | `augmentedBoundary_apply_of_one_lt_card_inter` | `Irreducible.lean` | stated |
+| `st:augmented_partition_subcomplex` (proof) | Invariance under basic moves | `apply_eq_apply_of_basic_move` | `Irreducible.lean` | stated |
+| `st:augmented_partition_subcomplex` (proof) | Constancy on partitions of a fixed union | `apply_eq_apply_of_union_eq` | `Irreducible.lean` | stated |
+| `st:augmented_partition_subcomplex` | Irreducible ζ has π_red(∂ζ) = 0 iff it is a sum of partition chains | `reduciblePart_augmentedBoundary_eq_zero_iff` | `Irreducible.lean` | stated |
+| `sec/irreducible.tex`, paragraph after `st:augmented_partition_subcomplex` | Ordinary and augmented boundaries have the same reducible part in degree ≥ n | `reduciblePart_tensorBoundary_eq` | `Irreducible.lean` | stated |
+| `sec/irreducible.tex`, same paragraph | Ordinary-complex version of `st:augmented_partition_subcomplex` | `exists_eq_sum_partitionChain` | `Irreducible.lean` | stated |
+| `t:irreducible_implies_simplicial` | Irreducible implies simplicial | — | — | open (not needed for the main theorem) |
+
+## Freeness (`sec/freeness.tex`)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `l:dual_axioms` (2), as used in `sec/freeness.tex` | Free constructions have free-support chains for i ≠ n | `IsFree.isFreeChain` | `Freeness.lean` | stated |
+| `l:freeness` | Free chain determined by its symmetrization up to transposition of summands | `existsUnique_eq_sum_twist` | `Freeness.lean` | stated |
+| `c:free_zero` | Free chain with (1 + T)ζ = 0 is zero | `eq_zero_of_symmetrize_eq_zero` | `Freeness.lean` | stated |
+| `c:free_xi` | Free chain with (1 + T)ζ = (1 + T)Δᶜⁿ_i[n] is ∑ U^ξ ⊗ U^ξ̄ (assumes i < n) | `exists_eq_sum_twist_parityPart` | `Freeness.lean` | stated |
+
+## Main proof (`sec/proof.tex`)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `ss:i_geq_n` | Δ_i[n] = 0 for i > n | `eq_zero_of_lt` | `Proof.lean` | stated |
+| `ss:i_geq_n` | Δ_n[n] is 0 or ∅ ⊗ ∅ | `diag_eq_zero_or` | `Proof.lean` | stated |
+| `ss:i_geq_n`, first contradiction | Δ_n[n] = ∅⊗∅ ⇒ Δ_{n+1}[n+1] ≠ 0 | `diag_succ_ne_zero` | `Proof.lean` | stated |
+| `ss:i_geq_n`, second contradiction | Δ_{n+1}[n+1] = ∅⊗∅ ⇒ Δ_n[n] ≠ 0 | `diag_ne_zero_of_succ` | `Proof.lean` | stated |
+| `ss:i_geq_n`, zero case | All Δ_n[n] = 0 ⇒ Δ = 0 | `eq_zero_of_diag_eq_zero` | `Proof.lean` | stated |
+| `ss:i_geq_n` | Δ_n[n] = Δᶜⁿ_n[n] | `diag_eq_canonical` | `Proof.lean` | stated |
+| `ss:i_geq_n` | Δ_i[n] = Δᶜⁿ_i[n] for i ≥ n | `eq_canonical_of_le` | `Proof.lean` | stated |
+| `ss:i_equals_n_minus_1`, `ss:proof` (`eq:main proof a`) | π_red ∂ of the deviation vanishes | `reduciblePart_tensorBoundary_deviation` | `Proof.lean` | stated |
+| `ss:i_equals_n_minus_1`, `ss:proof` | The deviation is a sum of partition chains | `exists_deviation_eq_sum_partitionChain` | `Proof.lean` | stated |
+| `ss:i_equals_n_minus_1` | (1 + T)Δ_{n-1}[n] = (1 + T)Δᶜⁿ_{n-1}[n] | `symmetrize_sub_diag` | `Proof.lean` | stated |
+| `ss:i_equals_n_minus_1` | Δ_{n-1}[n] + Δᶜⁿ_{n-1}[n] = ∑_{ξ{u}=1} ζ_{u} | `sub_diag_add_canonical` | `Proof.lean` | stated |
+| `ss:i_equals_n_minus_1`, last paragraph | ∂∑_{u∈S} ζ_{u} = 0 ⇒ ξ constant | `eq_empty_or_eq_univ_of_tensorBoundary_eq_zero` | `Proof.lean` | stated |
+| `ss:i_equals_n_minus_1`, `eq:bd_triangle`, n = 1 | ∂(Δ_0[1] + Δᶜⁿ_0[1]) = 0 | `tensorBoundary_sub_diag_deviation_zero` | `Proof.lean` | stated |
+| `ss:i_equals_n_minus_1`, `eq:bd_triangle`, n ≥ 2 | Same, from the induction hypothesis | `tensorBoundary_sub_diag_deviation_succ` | `Proof.lean` | stated |
+| `ss:i_equals_n_minus_1` | Δ_{n-1}[n] = T^ε Δᶜⁿ_{n-1}[n] | `sub_diag` | `Proof.lean` | stated |
+| `ss:proof` | Definition of ε_i from Δ_i[i+1] | `epsilon` (definition) | `Proof.lean` | — |
+| `ss:proof` | Δ_i[i+1] = T^{ε_i} Δᶜⁿ_i[i+1] | `sub_diag_eq_twist_epsilon` | `Proof.lean` | stated |
+| `ss:proof` | (1 + T)Δ_i[n] = (1 + T)Δᶜⁿ_i[n] from level i+1 | `symmetrize_eq_of_succ` | `Proof.lean` | stated |
+| `ss:proof`, counting step | 2^{n-i} > 2 forces ξ ≡ ε | `choice_eq_of_eq_sum_partitionChain` | `Proof.lean` | stated |
+| `ss:proof`, induction step | Propagation of T^{ε} from n to n+1 | `eq_twist_succ` | `Proof.lean` | stated |
+| `ss:proof` | Δ_i[n] = T^{ε_i} Δᶜⁿ_i[n] for all i, n | `eq_twist_epsilon` | `Proof.lean` | stated |
+| `s:proof` | Classification, coefficient form | `classification` | `Proof.lean` | stated |
+
+## Bridge to the paper's formulation (deliverable 3, not part of certificate version 1)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `sec/reformulation.tex` (eq:hom-tensor) | Cup-i products on C^∨ ↔ cup-i coproducts on C | — | — | open |
+| `ss:naturality` | Constructions determined by Δ_i[n] | — | — | open |
+| `l:simplicial_from_semisimplicial` | Codegeneracy criterion for simpliciality | — | — | open |
+| `st:chains_functor_equivalence` | P ≅ normalized chains | — | — | open |
+| `l:dual_axioms` | Axioms in coefficient form | — | — | open |
+| `s:statement` | Automorphisms of W ↔ choices e_i ↦ T^{ε_i} e_i | — | — | open |

@@ -1,1 +1,10 @@
 import LeanAxiomatic.W
+import LeanAxiomatic.Main
+import LeanAxiomatic.Chains
+import LeanAxiomatic.Canonical
+import LeanAxiomatic.CanonicalIdentity
+import LeanAxiomatic.Existence
+import LeanAxiomatic.Irreducible
+import LeanAxiomatic.Freeness
+import LeanAxiomatic.Proof
+import LeanAxiomatic.MainTheorem

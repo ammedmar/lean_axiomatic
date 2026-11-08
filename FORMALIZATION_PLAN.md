@@ -244,3 +244,29 @@ CupI/Main.lean
 Keep the learning exercises near the mathematics they support. The first checkpoint should be the proved freeness-zero corollary; the next should be a partition-chain result. Reassess scope after those checkpoints, using actual proof effort rather than a calendar promise. For someone learning the assistant, the complete theorem should be budgeted as a project over months. The main uncertainties are the canonical cancellation argument and the representable/normalized-chain bridge, rather than the number of pages in the manuscript.
 
 The most useful immediate next session is to establish the pinned project and prove the freeness-zero corollary together, with you following the proof states. That would test the proposed coefficient representation and provide a small finished theorem before committing to the full categorical development.
+
+## Deviations recorded during implementation
+
+8 November 2026, statement phase of certificate version 1 (deliverable 1):
+
+- **Coefficient space.** Chains of `P(Δⁿ)^{⊗2}` are plain functions
+  `DeletedVertices n × DeletedVertices n → ZMod 2` (`TensorChain n`) rather
+  than `Finsupp`. Reason: the index set is finite, so `Finsupp` adds no
+  generality, while plain functions make equality pointwise and let every
+  operation be written as the linear extension `∑ p, ζ p • f p` of its value
+  on basis elements, which is close to the paper's formulas.
+- **Statement as a proposition.** `Main.lean` defines the statement as
+  `MainTheorem : Prop`; the theorem `main_theorem : MainTheorem` is in
+  `MainTheorem.lean`. Reason: supporting files import the definitions in
+  `Main.lean`, so a theorem in `Main.lean` could not use their lemmas without
+  an import cycle.
+- **Module names.** The suggested `CupI/…` modules became
+  `LeanAxiomatic/{Main, Chains, Canonical, CanonicalIdentity, Existence,
+  Irreducible, Freeness, Proof, MainTheorem}.lean`, following the paper's
+  sections as required by `CLAUDE.md`.
+- **Simpliciality** is formalized at the coefficient level as the codegeneracy
+  criterion of `l:simplicial_from_semisimplicial` (`IsSimplicial`), and is
+  part of `MainTheorem`. The equivalence with naturality for degeneracies is
+  left to the bridge (deliverable 3).
+- **Name.** The boundary of `P(Δⁿ)^{⊗2}` is `tensorBoundary`, because
+  `boundary` is already the differential `1 + T` of `W` in `W.lean`.
