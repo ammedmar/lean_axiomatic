@@ -135,7 +135,6 @@ identity").
 | — | ∂̂ is additive and commutes with sums | `augmentedBoundary_add`, `augmentedBoundary_zero`, `augmentedBoundary_sum` | `Irreducible.lean` | proved |
 | `c:boundary_partition_chain` (proof, reducible terms) | π_red(∂̂ζ_U) = 0: the two reducible contributions cancel | `augmentedBoundary_partitionChain_apply_of_not_disjoint` | `Irreducible.lean` | proved |
 | `sec/irreducible.tex` ("agrees with its image in the ordinary complex") | ∂ = ∂̂ on chains whose factors have positive degree | `tensorBoundary_eq_augmentedBoundary` | `Irreducible.lean` | proved |
-| `t:irreducible_implies_simplicial` | Irreducible implies simplicial | — | — | open (not needed for the main theorem) |
 
 ## Freeness (`sec/freeness.tex`)
 
@@ -189,13 +188,80 @@ identity").
 | `ss:proof`, "2^{n-i} > 2" | A set with ≥ 2 elements has a partition other than p, Tp | `exists_partition_ne` | `Proof.lean` | proved |
 | `ss:proof`, "fixed by T" | T^ε Δᶜⁿ_i[n] = Δᶜⁿ_i[n] for n ≤ i | `twist_canonical_of_le` | `Proof.lean` | proved |
 
-## Bridge to the paper's formulation (deliverable 3, not part of certificate version 1)
+## Bridge to the paper's formulation (deliverable 3)
+
+Design in `FORMALIZATION_PLAN.md` (D1–D6). `MainBridge.lean` is the second
+trusted statement file; it imports only Mathlib and the definition files
+`Bridge/SemiSimplicial.lean`, `Bridge/Faces.lean`, `Bridge/Cochains.lean`.
+Statement phase completed on 10 November 2026; proofs await the owner's review
+of `MainBridge.lean`.
+
+### Semi-simplicial sets (`Bridge/SemiSimplicial.lean`, Mathlib style, Mathlib only)
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `sec/reformulation.tex` (eq:hom-tensor) | Cup-i products on C^∨ ↔ cup-i coproducts on C | — | — | open |
-| `ss:naturality` | Constructions determined by Δ_i[n] | — | — | open |
-| `l:simplicial_from_semisimplicial` | Codegeneracy criterion for simpliciality | — | — | open |
-| `st:chains_functor_equivalence` | P ≅ normalized chains | — | — | open |
-| `l:dual_axioms` | Axioms in coefficient form | — | — | open |
-| `s:statement` | Automorphisms of W ↔ choices e_i ↦ T^{ε_i} e_i | — | — | open |
+| `sec/preliminaries.tex` | Cofaces of the semi-simplex category and compatibility with `SimplexCategory.δ` | `SemiSimplexCategory.δ`, `homEquiv_δ`, `toSimplexCategory_map_δ` | `Bridge/SemiSimplicial.lean` | δ, `homEquiv_δ` proved; `toSimplexCategory_map_δ` stated |
+| `st:chains_functor_equivalence` (on morphisms) | Morphisms `⦋m⦌ₛ ⟶ ⦋n⦌ₛ` ↔ subsets of cardinality m+1 | `homOfFinset`, `image`, `homEquivFinset`, `image_homOfFinset` | `Bridge/SemiSimplicial.lean` | proved |
+| — | Image of `δ i` is the complement of `{i}` | `image_δ` | `Bridge/SemiSimplicial.lean` | stated |
+| `s:statement` ("contravariant functors from the injective simplex category") | Semi-simplicial objects, face maps `d_i` and faces along a subset of retained vertices | `SemiSimplicialObject`, `.δ`, `.face`, `face_naturality` | `Bridge/SemiSimplicial.lean` | proved |
+| — | Faces along the full set and composition of faces | `face_univ`, `face_face` | `Bridge/SemiSimplicial.lean` | stated |
+| `s:statement` ("simplicial sets without degeneracy maps") | Underlying semi-simplicial object of a simplicial object; `SSet.toSemiSSet` | `SimplicialObject.toSemiSimplicialObject`, `toSemiSimplicialObject_δ`, `SSet.toSemiSSet` | `Bridge/SemiSimplicial.lean` | definitions; `toSemiSimplicialObject_δ` stated |
+| `sec/preliminaries.tex` (standard simplicial set), `ss:naturality` | Semi-simplicial sets, standard semi-simplices `Δₛ[n]`, their simplices as morphisms, Yoneda | `SemiSSet`, `stdSimplex`, `stdSimplex.objEquiv`, `yonedaEquiv`, `stdSimplex.top` | `Bridge/SemiSimplicial.lean` | definitions |
+| `ss:naturality` (pointwise Yoneda) | The map classifying `x` sends `[n]` to `x` and `f` to `X.map f.op x` | `yonedaEquiv_symm_app_top`, `yonedaEquiv_symm_app` | `Bridge/SemiSimplicial.lean` | stated |
+| D2 (finiteness) | `Δₛ[n]` has finitely many simplices, none above dimension n | `stdSimplex.isEmpty_obj`, `Finite` instance | `Bridge/SemiSimplicial.lean` | stated |
+
+### Faces by deleted vertices (`Bridge/Faces.lean`)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `sec/preliminaries.tex` (`d_U`) | The face `d_U x` of dimension n − \|U\| | `card_univ_sdiff_eq`, `deletedFace` | `Bridge/Faces.lean` | proved / definition |
+| — | `d_∅ x = x`, `d_{j} = d_j`, naturality of `d_U` | `deletedFace_empty`, `deletedFace_singleton`, `deletedFace_naturality` | `Bridge/Faces.lean` | stated |
+| `sec/preliminaries.tex` ("(proper) face") | `y = d_U x` for some (non-empty) `U` | `IsFace`, `IsProperFace`, `IsFace.refl`, `IsProperFace.lt` | `Bridge/Faces.lean` | definitions; `refl` proved, `lt` stated |
+| `st:chains_functor_equivalence` (on simplices) | Every simplex of `Δₛ[n]` is `d_U [n]` for a unique `U` | `stdSimplex.deletedFace`, `stdSimplex.deletedFace_injective`, `stdSimplex.exists_eq_deletedFace` | `Bridge/Faces.lean` | stated |
+
+### Cochains (`Bridge/Cochains.lean`)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `sec/preliminaries.tex` (normalized cochains) | Cochains, degree, coboundary `δ = ∑ d_j^∗`, `δδ = 0`, degree of `δα` | `Cochain`, `Cochain.HasDegree`, `coboundary`, `coboundary_coboundary`, `HasDegree.coboundary` | `Bridge/Cochains.lean` | definitions; the two lemmas stated |
+| `s:statement` (naturality) | Pullback of cochains and its compatibility with `δ` | `pullback`, `pullback_coboundary` | `Bridge/Cochains.lean` | definition; lemma stated |
+| `s:statement` ("identify simplices with their cochain basis elements") | Indicator cochains | `indicator`, `indicator_hasDegree`, `indicator_apply` | `Bridge/Cochains.lean` | definition; lemmas stated |
+| D2 (finiteness) | Cochains of a finite semi-simplicial set are sums of indicators | `eq_sum_indicator_of_finite` | `Bridge/Cochains.lean` | stated |
+| `sec/preliminaries.tex` (normalized cochains of a simplicial set), D4 | Vanishing on degenerate simplices | `SSet.VanishesOnDegenerate` | `Bridge/Cochains.lean` | definition |
+
+### Trusted statement (`MainBridge.lean`)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `s:statement` ("Unpacking this structure") | Cup-i product structure on `C^∨(X)`: products, degree, defining identity | `cupPrev`, `CupIStructure` | `MainBridge.lean` | definition |
+| `s:statement` | Semi-simplicial cup-i construction (naturality) | `CupIConstruction`, `.cup` | `MainBridge.lean` | definition |
+| `s:statement` (axioms) | Non-zero, irreducible, free | `CupIConstruction.IsNonzero`, `.IsIrreducible`, `.IsFree` | `MainBridge.lean` | definitions |
+| `s:statement` (simplicial), D4 | Preservation of normalized cochains | `CupIConstruction.IsSimplicial` | `MainBridge.lean` | definition |
+| `s:statement` (isomorphism, automorphisms of W), D5 | Isomorphism as a twist `ε : ℕ → {0,1}` | `CupIConstruction.IsIsomorphic` | `MainBridge.lean` | definition |
+| `ss:main_theorem` | The main theorem in the paper's formulation | `MainTheoremBridge` (definition) | `MainBridge.lean` | stated |
+| `ss:main_theorem` | Its proof | `main_theorem_bridge` | `Bridge/Main.lean` | stated |
+
+### Correspondence with coefficient families (`Bridge/Correspondence.lean`, `Bridge/Axioms.lean`, `Bridge/Simplicial.lean`)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `ss:naturality`, `ss:axioms_revisited` | The coefficient family of a construction | `toFamily` | `Bridge/Correspondence.lean` | definition |
+| `ss:naturality`, `ss:axioms_revisited` | It is a cup-i construction in coefficient form | `isCupIConstruction_toFamily` | `Bridge/Correspondence.lean` | stated |
+| `ss:naturality` (`Δ_i(x) = P(x)^{⊗2} Δ_i[m]`) | The products defined by a family, bilinear | `faceTerm`, `faceTerm_add`, `faceTerm_smul`, `ofFamilyCup`, `ofFamilyCup_apply` | `Bridge/Correspondence.lean` | proved / definitions |
+| `ss:naturality` | Degree, identity and naturality of these products | `ofFamilyCup_degree`, `ofFamilyCup_identity`, `ofFamilyCup_natural` | `Bridge/Correspondence.lean` | stated |
+| `ss:naturality` | The construction of a coefficient family | `ofFamily` | `Bridge/Correspondence.lean` | definition |
+| `ss:naturality`, first sentence | A construction is determined by its values on the `Δₛ[n]` | `CupIConstruction.ext_of_eq_on_stdSimplex` | `Bridge/Correspondence.lean` | stated |
+| `ss:naturality` | The two assignments are inverse | `toFamily_ofFamily`, `ofFamily_toFamily_stdSimplex`, `ofFamily_toFamily`, `toFamily_injective` | `Bridge/Correspondence.lean` | stated (`ofFamily_toFamily`, `toFamily_injective` derived) |
+| `s:statement` (non-zero) | Non-zero ↔ non-zero family | `isNonzero_iff` | `Bridge/Axioms.lean` | stated |
+| `l:dual_axioms` (1), (2) | Irreducible, free ↔ coefficient form | `isIrreducible_iff`, `isFree_iff` | `Bridge/Axioms.lean` | stated |
+| `s:statement` (automorphisms of W) | Isomorphic ↔ twist of families | `isIsomorphic_iff` | `Bridge/Axioms.lean` | stated |
+| `ss:main_theorem` ("Furthermore, it is simplicial") | Isomorphisms preserve simpliciality | `CupIConstruction.IsIsomorphic.isSimplicial` | `Bridge/Axioms.lean` | stated |
+| `eq:codegeneracies`, simplicial identities | Faces of a degenerate simplex | `deletedFace_σ` | `Bridge/Simplicial.lean` | stated |
+| `l:simplicial_from_semisimplicial` | Simplicial ↔ codegeneracy criterion | `isSimplicial_iff` | `Bridge/Simplicial.lean` | stated |
+
+## Not part of deliverables 1–3
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `s:statement` | Cup-i structures as chain maps `W ⊗_{F[Σ₂]} A^{⊗2} → A`; `Aut(W) ≅ ∏ Σ₂` | — | — | open (deliverable 4) |
+| `t:irreducible_implies_simplicial` | Irreducible implies simplicial | — | — | open (not needed for the main theorem) |

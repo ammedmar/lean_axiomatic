@@ -8,3 +8,11 @@ import LeanAxiomatic.Irreducible
 import LeanAxiomatic.Freeness
 import LeanAxiomatic.Proof
 import LeanAxiomatic.MainTheorem
+import LeanAxiomatic.Bridge.SemiSimplicial
+import LeanAxiomatic.Bridge.Faces
+import LeanAxiomatic.Bridge.Cochains
+import LeanAxiomatic.MainBridge
+import LeanAxiomatic.Bridge.Correspondence
+import LeanAxiomatic.Bridge.Axioms
+import LeanAxiomatic.Bridge.Simplicial
+import LeanAxiomatic.Bridge.Main
