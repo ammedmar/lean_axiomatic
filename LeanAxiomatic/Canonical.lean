@@ -1,4 +1,5 @@
 import LeanAxiomatic.Chains
+import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # Basic properties of the canonical construction
@@ -11,6 +12,16 @@ subsection `ss:canonical_special_cases`.
 namespace LeanAxiomatic
 
 variable {n : ℕ}
+
+/-- `u ∈ U^ε` exactly when `u ∈ U` and `ind_U(u) = ε`. -/
+lemma mem_parityPart {U : DeletedVertices n} {u : Fin (n + 1)} {ε : ℕ} :
+    u ∈ parityPart U ε ↔ u ∈ U ∧ indexParity U u = ε :=
+  Finset.mem_filter
+
+/-- `ind_U(u)` is `0` or `1`. -/
+lemma indexParity_eq_zero_or_one (U : DeletedVertices n) (u : Fin (n + 1)) :
+    indexParity U u = 0 ∨ indexParity U u = 1 :=
+  Nat.mod_two_eq_zero_or_one _
 
 /-- `U^0` and `U^1` together make up `U`. -/
 lemma parityPart_zero_union_one (U : DeletedVertices n) :
@@ -34,6 +45,60 @@ lemma disjoint_parityPart_zero_one (U : DeletedVertices n) :
   simp only [parityPart, Finset.mem_filter] at h₀ h₁
   -- `ind_U(u)` cannot be both `0` and `1`
   exact absurd (h₀.2.symm.trans h₁.2) zero_ne_one
+
+/-- `U^1` is the complement of `U^0` in `U`. -/
+lemma parityPart_one_eq_sdiff (U : DeletedVertices n) :
+    parityPart U 1 = U \ parityPart U 0 := by
+  have h := Finset.union_sdiff_cancel_left (disjoint_parityPart_zero_one U)
+  rw [parityPart_zero_union_one] at h
+  exact h.symm
+
+/-- `U^0 = X` exactly when `X ⊆ U` and the elements of `X` are those of index `0`. -/
+lemma parityPart_zero_eq_iff {U X : DeletedVertices n} :
+    parityPart U 0 = X ↔ X ⊆ U ∧ ∀ v ∈ U, v ∈ X ↔ indexParity U v = 0 := by
+  constructor
+  · rintro rfl
+    exact ⟨Finset.filter_subset _ _, fun v hv => by simp [mem_parityPart, hv]⟩
+  · rintro ⟨hXU, h⟩
+    ext v
+    rw [mem_parityPart]
+    constructor
+    · rintro ⟨hv, hind⟩
+      exact (h v hv).mpr hind
+    · intro hv
+      exact ⟨hXU hv, (h v (hXU hv)).mp hv⟩
+
+/-- `U^1 = X` exactly when `X ⊆ U` and the elements of `X` are those of index `1`. -/
+lemma parityPart_one_eq_iff {U X : DeletedVertices n} :
+    parityPart U 1 = X ↔ X ⊆ U ∧ ∀ v ∈ U, v ∈ X ↔ indexParity U v = 1 := by
+  constructor
+  · rintro rfl
+    exact ⟨Finset.filter_subset _ _, fun v hv => by simp [mem_parityPart, hv]⟩
+  · rintro ⟨hXU, h⟩
+    ext v
+    rw [mem_parityPart]
+    constructor
+    · rintro ⟨hv, hind⟩
+      exact (h v hv).mpr hind
+    · intro hv
+      exact ⟨hXU hv, (h v (hXU hv)).mp hv⟩
+
+/-- In the full set `{0, …, n}`, `u` has position `u + 1`. -/
+lemma position_univ (u : Fin (n + 1)) : position Finset.univ u = 1 + u.val := by
+  have h : Finset.univ.filter (· < u) = Finset.Iio u := by
+    ext v
+    simp
+  rw [position, h, Fin.card_Iio]
+
+/-- In the full set every index is `1`: `ind(u) = u + (u + 1)` is odd. -/
+lemma indexParity_univ (u : Fin (n + 1)) : indexParity Finset.univ u = 1 := by
+  rw [indexParity, position_univ]
+  omega
+
+/-- The full set has `U^0 = ∅` and `U^1 = U`. -/
+lemma parityPart_univ_zero : parityPart (Finset.univ : DeletedVertices n) 0 = ∅ := by
+  ext u
+  simp [mem_parityPart, indexParity_univ]
 
 /-- The parity split `U ↦ (U^0, U^1)`, which parameterizes the summands
 `U^0 ⊗ U^1` of the canonical elements. -/
