@@ -270,3 +270,14 @@ The most useful immediate next session is to establish the pinned project and pr
   left to the bridge (deliverable 3).
 - **Name.** The boundary of `P(Δⁿ)^{⊗2}` is `tensorBoundary`, because
   `boundary` is already the differential `1 + T` of `W` in `W.lean`.
+
+10 November 2026, proof phase of certificate version 1:
+
+- **Canonical identity.** Milestone 3 planned to formalize the cited proof
+  (`medina2025fast_sq`, Theorem 10) from its source. Instead
+  `CanonicalIdentity.lean` gives a self-contained coefficient proof: at a basis
+  element `X ⊗ Y`, the reducible case `X ∩ Y = {k}` follows from the fact that
+  the coface `δ_k` preserves the index function, and the irreducible case
+  `X ∩ Y = ∅` from a counting of "cut points" (see the module docstring and
+  `LEDGER.md`). Deliverables 1 and 2 are complete: `main_theorem` is proved with
+  no `sorry`, depending only on `propext`, `Classical.choice`, `Quot.sound`.
