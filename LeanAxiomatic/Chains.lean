@@ -57,6 +57,12 @@ lemma transpose_tensor (V W : DeletedVertices n) :
   -- `(p.2, p.1) = (V, W)` if and only if `(p.1, p.2) = (W, V)`
   simp only [transpose, tensor, Pi.single_apply, Prod.ext_iff, and_comm]
 
+/-- The coefficient of `p` in `∑_{b ∈ Λ} b` is `1` if `p ∈ Λ` and `0` otherwise. -/
+lemma sum_tensor_apply (Λ : Finset (DeletedVertices n × DeletedVertices n))
+    (p : DeletedVertices n × DeletedVertices n) :
+    (∑ b ∈ Λ, tensor b.1 b.2) p = if p ∈ Λ then 1 else 0 := by
+  simp [tensor, Finset.sum_apply, Pi.single_apply]
+
 /-- `T^ε` is additive. -/
 lemma twist_add (ε : Bool) (ζ η : TensorChain n) :
     twist ε (ζ + η) = twist ε ζ + twist ε η := by
@@ -85,7 +91,7 @@ lemma symmetrize_twist (ε : Bool) (ζ : TensorChain n) :
   cases ε
   · rfl
   · -- `(1 + T) T ζ = T ζ + T T ζ = T ζ + ζ`
-    show transpose ζ + transpose (transpose ζ) = ζ + transpose ζ
+    change transpose ζ + transpose (transpose ζ) = ζ + transpose ζ
     rw [transpose_transpose, add_comm]
 
 /-- `(1 + T) 0 = 0`. -/

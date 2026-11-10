@@ -30,6 +30,7 @@ proof phase began.
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
 | — | Coefficients of a basis element | `tensor_apply` | `Chains.lean` | proved |
+| — | Coefficients of a sum of basis elements ∑_{b∈Λ} b | `sum_tensor_apply` | `Chains.lean` | proved |
 | — | T is an involution | `transpose_transpose` | `Chains.lean` | proved |
 | — | T is additive | `transpose_add` | `Chains.lean` | proved |
 | — | T(V ⊗ W) = W ⊗ V | `transpose_tensor` | `Chains.lean` | proved |
@@ -65,19 +66,22 @@ proof phase began.
 | `sec/existence.tex` | U = U⁰ ∪ U¹ | `parityPart_zero_union_one` | `Canonical.lean` | proved |
 | `sec/existence.tex` | U⁰ ∩ U¹ = ∅ | `disjoint_parityPart_zero_one` | `Canonical.lean` | proved |
 | `sec/freeness.tex` ("parameterized by U = U⁰ ∪ U¹") | The parity split U ↦ (U⁰, U¹) and its injectivity | `paritySplit`, `paritySplit_injective` | `Canonical.lean` | proved |
-| `sec/existence.tex` | Coefficients of the canonical elements | `canonical_apply` | `Canonical.lean` | stated |
-| `sec/existence.tex` | Canonical elements vanish for i > n | `canonical_eq_zero_of_lt` | `Canonical.lean` | stated |
-| `ss:canonical_special_cases` | Δᶜⁿ_n[n] = ∅ ⊗ ∅ | `canonical_self` | `Canonical.lean` | stated |
-| `ss:canonical_special_cases` | Formula for Δᶜⁿ_{n-1}[n] | `canonical_sub_diag` | `Canonical.lean` | stated |
-| `sec/existence.tex` | Canonical elements are graded | `canonical_graded` | `Canonical.lean` | stated |
+| `sec/existence.tex` | Coefficients of the canonical elements | `canonical_apply` | `Canonical.lean` | proved |
+| `sec/existence.tex` | Canonical elements vanish for i > n | `canonical_eq_zero_of_lt` | `Canonical.lean` | proved |
+| `ss:canonical_special_cases` | Δᶜⁿ_n[n] = ∅ ⊗ ∅ | `canonical_self` | `Canonical.lean` | proved |
+| — | {u}^ε | `parityPart_singleton` | `Canonical.lean` | proved |
+| `ss:canonical_special_cases` | Formula for Δᶜⁿ_{n-1}[n] | `canonical_sub_diag` | `Canonical.lean` | proved |
+| — | A summand of Δᶜⁿ_i[n] is U⁰ ⊗ U¹ with U = V ∪ W ∈ Pⁿ_{n-i} | `of_canonical_ne_zero` | `Canonical.lean` | proved |
+| `sec/existence.tex` | Canonical elements are graded | `canonical_graded` | `Canonical.lean` | proved |
 | `sec/existence.tex`, citing `medina2025fast_sq` Thm 10 | Canonical elements satisfy the cup-i identity (supporting lemmas to be stated when planned) | `canonical_identity` | `CanonicalIdentity.lean` | stated |
 | `sec/existence.tex` | Canonical elements form a cup-i construction | `isCupIConstruction_canonical` | `Existence.lean` | stated (assembled from the two rows above) |
-| `t:existence` | Non-zero | `isNonzero_canonical` | `Existence.lean` | stated |
-| `t:existence` | Irreducible | `isIrreducible_canonical` | `Existence.lean` | stated |
-| `t:existence` | Free | `isFree_canonical` | `Existence.lean` | stated |
-| `t:existence` (proof) | ind_U(j) = ind_U(j+1) when j, j+1 ∈ U | `indexParity_succ` | `Existence.lean` | stated |
-| `t:existence` (proof), `eq:codegeneracies` | P(σⱼ)(U) = 0 when j, j+1 ∉ U | `codegeneracy_eq_none` | `Existence.lean` | stated |
-| `t:existence` | Simplicial (codegeneracy criterion) | `isSimplicial_canonical` | `Existence.lean` | stated |
+| `t:existence` | Non-zero | `isNonzero_canonical` | `Existence.lean` | proved |
+| `t:existence` | Irreducible | `isIrreducible_canonical` | `Existence.lean` | proved |
+| `t:existence` | Free | `isFree_canonical` | `Existence.lean` | proved |
+| `t:existence` (proof) | ind_U(j) = ind_U(j+1) when j, j+1 ∈ U (only j ∈ U is needed; the hypothesis j+1 ∈ U was dropped) | `indexParity_succ` | `Existence.lean` | proved |
+| `t:existence` (proof), `eq:codegeneracies` | P(σⱼ)(U) = 0 when j, j+1 ∉ U | `codegeneracy_eq_none` | `Existence.lean` | proved |
+| `t:existence` (proof) | P(σⱼ) kills U⁰ or U¹ | `codegeneracy_parityPart_eq_none` | `Existence.lean` | proved |
+| `t:existence` | Simplicial (codegeneracy criterion) | `isSimplicial_canonical` | `Existence.lean` | proved |
 
 ## Irreducibility (`sec/irreducible.tex`)
 
@@ -115,9 +119,9 @@ proof phase began.
 | `l:freeness` | Free chain determined by its symmetrization up to transposition of summands | `existsUnique_eq_sum_twist` | `Freeness.lean` | proved |
 | `c:free_zero` | Free chain with (1 + T)ζ = 0 is zero | `eq_zero_of_symmetrize_eq_zero` | `Freeness.lean` | proved |
 | `c:free_xi` | Free chain with (1 + T)ζ = (1 + T)Δᶜⁿ_i[n] is ∑ U^ξ ⊗ U^ξ̄ (assumes i < n) | `exists_eq_sum_twist_parityPart` | `Freeness.lean` | proved |
-| `l:freeness` (proof), "⟨(1+T)ζ; b⟩ = ⟨ζ; b⟩ + ⟨ζ; Tb⟩" | Coefficients of ∑_{b∈Λ} b and of its symmetrization | `sum_tensor_apply`, `symmetrize_sum_tensor_apply` | `Freeness.lean` | proved |
+| `l:freeness` (proof), "⟨(1+T)ζ; b⟩ = ⟨ζ; b⟩ + ⟨ζ; Tb⟩" | Coefficients of the symmetrization of ∑_{b∈Λ} b | `symmetrize_sum_tensor_apply` | `Freeness.lean` | proved |
 | `l:freeness` (proof) | Coefficients of ∑_{b∈Λ} T^{ξ(b)} b | `twist_tensor`, `sum_twist_tensor_apply` | `Freeness.lean` | proved |
-| `sec/freeness.tex`, paragraph before `c:free_zero` | The U⁰ ⊗ U¹ (U ≠ ∅) are not symmetric and pairwise not transposes | `paritySplit_swap_ne` | `Freeness.lean` | proved |
+| `sec/freeness.tex`, paragraph before `c:free_zero` | The U⁰ ⊗ U¹ (U ≠ ∅) are not symmetric and pairwise not transposes | `paritySplit_swap_ne` | `Canonical.lean` | proved |
 
 ## Main proof (`sec/proof.tex`)
 

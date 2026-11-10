@@ -25,12 +25,6 @@ lemma IsFree.isFreeChain {Δ : Family} (h : IsFree Δ) {i : ℕ} (hin : i ≠ n)
 
 /-! ### Coefficients of sums of basis elements -/
 
-/-- The coefficient of `p` in `∑_{b ∈ Λ} b` is `1` if `p ∈ Λ` and `0` otherwise. -/
-lemma sum_tensor_apply (Λ : Finset (DeletedVertices n × DeletedVertices n))
-    (p : DeletedVertices n × DeletedVertices n) :
-    (∑ b ∈ Λ, tensor b.1 b.2) p = if p ∈ Λ then 1 else 0 := by
-  simp [tensor, Finset.sum_apply, Pi.single_apply]
-
 /-- The coefficient of `p` in `(1 + T) ∑_{b ∈ Λ} b` is `[p ∈ Λ] + [T p ∈ Λ]`. -/
 lemma symmetrize_sum_tensor_apply (Λ : Finset (DeletedVertices n × DeletedVertices n))
     (p : DeletedVertices n × DeletedVertices n) :
@@ -178,28 +172,6 @@ theorem eq_zero_of_symmetrize_eq_zero {ζ : TensorChain n} (hζ : IsFreeChain ζ
   have : IsEmpty ((∅ : Finset (DeletedVertices n × DeletedVertices n)) : Type) :=
     Finset.isEmpty_coe_sort.mpr rfl
   exact Fintype.sum_empty _
-
-/-- The basis elements `U^0 ⊗ U^1` with `U ≠ ∅` satisfy the hypotheses of
-`l:freeness` (`sec/freeness.tex`, paragraph before `c:free_zero`): none is
-symmetric, since `U^0 = U^1` forces `U = ∅`, and no two of them are related by
-transposition, since `(U^1, U^0) = (U'^0, U'^1)` forces `U = U'`. -/
-lemma paritySplit_swap_ne {U U' : DeletedVertices n} (hU : U.Nonempty) :
-    (paritySplit U).swap ≠ paritySplit U' := by
-  intro h
-  simp only [paritySplit, Prod.swap_prod_mk, Prod.mk.injEq] at h
-  -- `U = U^0 ∪ U^1 = U'^1 ∪ U'^0 = U'`
-  have hUU' : U = U' := by
-    rw [← parityPart_zero_union_one U, ← parityPart_zero_union_one U', h.1, h.2,
-      Finset.union_comm]
-  subst hUU'
-  -- so `U^0 = U^1`, and these are disjoint, hence empty; then `U = ∅`
-  have h0 : parityPart U 0 = ∅ := by
-    have hdisj := disjoint_parityPart_zero_one U
-    rw [← h.2] at hdisj
-    exact (Finset.disjoint_self_iff_empty _).mp hdisj
-  have hempty : U = ∅ := by
-    rw [← parityPart_zero_union_one U, ← h.2, h0, Finset.union_empty]
-  exact hU.ne_empty hempty
 
 /-- `c:free_xi`: a chain `ζ` with free support and
 `(1 + T) ζ = (1 + T) Δᶜⁿ_i[n]`, with `i < n`, is

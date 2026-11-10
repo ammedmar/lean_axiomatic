@@ -117,7 +117,7 @@ lemma partitionChain_apply (U V W : DeletedVertices n) :
 lemma transpose_partitionChain (U : DeletedVertices n) :
     transpose (partitionChain U) = partitionChain U := by
   funext ⟨V, W⟩
-  show partitionChain U (W, V) = partitionChain U (V, W)
+  change partitionChain U (W, V) = partitionChain U (V, W)
   rw [partitionChain_apply, partitionChain_apply]
   refine if_congr ⟨?_, ?_⟩ rfl rfl
   · rintro ⟨h₁, h₂⟩

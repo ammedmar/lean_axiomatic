@@ -47,32 +47,107 @@ lemma paritySplit_injective : Function.Injective (paritySplit (n := n)) := by
   simp only [paritySplit, Prod.mk.injEq] at h
   rw [← parityPart_zero_union_one U, ← parityPart_zero_union_one U', h.1, h.2]
 
+/-- The basis elements `U^0 ⊗ U^1` with `U ≠ ∅` satisfy the hypotheses of
+`l:freeness` (`sec/freeness.tex`, paragraph before `c:free_zero`): none is
+symmetric, since `U^0 = U^1` forces `U = ∅`, and no two of them are related by
+transposition, since `(U^1, U^0) = (U'^0, U'^1)` forces `U = U'`. -/
+lemma paritySplit_swap_ne {U U' : DeletedVertices n} (hU : U.Nonempty) :
+    (paritySplit U).swap ≠ paritySplit U' := by
+  intro h
+  simp only [paritySplit, Prod.swap_prod_mk, Prod.mk.injEq] at h
+  -- `U = U^0 ∪ U^1 = U'^1 ∪ U'^0 = U'`
+  have hUU' : U = U' := by
+    rw [← parityPart_zero_union_one U, ← parityPart_zero_union_one U', h.1, h.2,
+      Finset.union_comm]
+  subst hUU'
+  -- so `U^0 = U^1`, and these are disjoint, hence empty; then `U = ∅`
+  have h0 : parityPart U 0 = ∅ := by
+    have hdisj := disjoint_parityPart_zero_one U
+    rw [← h.2] at hdisj
+    exact (Finset.disjoint_self_iff_empty _).mp hdisj
+  have hempty : U = ∅ := by
+    rw [← parityPart_zero_union_one U, ← h.2, h0, Finset.union_empty]
+  exact hU.ne_empty hempty
+
 /-- The coefficient of `V ⊗ W` in `Δᶜⁿ_i[n]` is `1` exactly when `U = V ∪ W` has
 `n - i` elements and `V = U^0`, `W = U^1`. -/
 lemma canonical_apply (i : ℕ) (V W : DeletedVertices n) :
     canonical i n (V, W) =
       if (V ∪ W).card + i = n ∧ parityPart (V ∪ W) 0 = V ∧ parityPart (V ∪ W) 1 = W
       then 1 else 0 := by
-  sorry
+  -- for `i ≤ n`, the coefficient is `1` exactly when `V ⊗ W` is one of the `U^0 ⊗ U^1`
+  have hsum : (∑ U ∈ Finset.powersetCard (n - i) Finset.univ,
+      tensor (parityPart U 0) (parityPart U 1)) (V, W) =
+        if (V, W) ∈ (Finset.powersetCard (n - i) (Finset.univ : Finset (Fin (n + 1)))).image
+          paritySplit then 1 else 0 := by
+    rw [← sum_tensor_apply, Finset.sum_image paritySplit_injective.injOn]
+    rfl
+  -- and `V ⊗ W = U^0 ⊗ U^1` forces `U = V ∪ W`
+  have hmem : (V, W) ∈ (Finset.powersetCard (n - i) (Finset.univ : Finset (Fin (n + 1)))).image
+      paritySplit ↔
+        (V ∪ W).card = n - i ∧ parityPart (V ∪ W) 0 = V ∧ parityPart (V ∪ W) 1 = W := by
+    simp only [Finset.mem_image, Finset.mem_powersetCard, Finset.subset_univ, true_and,
+      paritySplit, Prod.mk.injEq]
+    constructor
+    · rintro ⟨U, hU, h₀, h₁⟩
+      obtain rfl : V ∪ W = U := by rw [← h₀, ← h₁, parityPart_zero_union_one]
+      exact ⟨hU, h₀, h₁⟩
+    · rintro ⟨hcard, h₀, h₁⟩
+      exact ⟨V ∪ W, hcard, h₀, h₁⟩
+  unfold canonical
+  split_ifs with hi h h
+  · exact (hsum.trans (ite_eq_left (hmem.mpr ⟨by omega, h.2.1, h.2.2⟩)))
+  · refine hsum.trans (ite_eq_right fun hm => ?_)
+    obtain ⟨hcard, h₀, h₁⟩ := hmem.mp hm
+    exact h ⟨by omega, h₀, h₁⟩
+  · -- `i > n` is incompatible with `|V ∪ W| + i = n`
+    exact absurd h.1 (by omega)
+  · rfl
 
 /-- `Δᶜⁿ_i[n] = 0` for `i > n`. -/
 lemma canonical_eq_zero_of_lt {i : ℕ} (h : n < i) : canonical i n = 0 := by
-  sorry
+  rw [canonical, ite_eq_right (not_le.mpr h)]
 
 /-- `Δᶜⁿ_n[n] = ∅ ⊗ ∅` (`ss:canonical_special_cases`). -/
 lemma canonical_self (n : ℕ) : canonical n n = tensor ∅ ∅ := by
-  sorry
+  -- the only `U ∈ P^n_0` is `∅`, and `∅^0 = ∅^1 = ∅`
+  rw [canonical, ite_eq_left le_rfl, Nat.sub_self, Finset.powersetCard_zero,
+    Finset.sum_singleton]
+  simp [parityPart]
+
+/-- `{u}^ε` is `{u}` if `ind_{u}(u) = u + 1` has parity `ε`, and `∅` otherwise. -/
+lemma parityPart_singleton (u : Fin (n + 1)) (ε : ℕ) :
+    parityPart {u} ε = if (u.val + 1) % 2 = ε then {u} else ∅ := by
+  -- `u` has position `1` in `{u}`, so `ind_{u}(u) = u + 1`
+  simp [parityPart, indexParity, position, Finset.filter_singleton]
 
 /-- `Δᶜⁿ_{n-1}[n] = ∑_{u odd} {u} ⊗ ∅ + ∑_{u even} ∅ ⊗ {u}`
 (`ss:canonical_special_cases`), stated for `n + 1` in place of `n`. -/
 lemma canonical_sub_diag (n : ℕ) :
     canonical n (n + 1) =
       ∑ u : Fin (n + 2), if u.val % 2 = 1 then tensor {u} ∅ else tensor ∅ {u} := by
-  sorry
+  -- the sets `U ∈ P^{n+1}_1` are the singletons `{u}`
+  rw [canonical, ite_eq_left (Nat.le_succ n), Nat.add_sub_cancel_left, Finset.powersetCard_one,
+    Finset.sum_map]
+  refine Finset.sum_congr rfl (fun u _ => ?_)
+  -- `{u}^0 ⊗ {u}^1` is `{u} ⊗ ∅` for `u` odd and `∅ ⊗ {u}` for `u` even
+  simp only [Function.Embedding.coeFn_mk, parityPart_singleton]
+  rcases Nat.mod_two_eq_zero_or_one u.val with h | h <;> simp [h, Nat.add_mod]
+
+/-- A summand `V ⊗ W` of `Δᶜⁿ_i[n]` is `U^0 ⊗ U^1` for `U = V ∪ W ∈ P^n_{n-i}`. -/
+lemma of_canonical_ne_zero {i : ℕ} {V W : DeletedVertices n} (h : canonical i n (V, W) ≠ 0) :
+    (V ∪ W).card + i = n ∧ parityPart (V ∪ W) 0 = V ∧ parityPart (V ∪ W) 1 = W := by
+  rw [canonical_apply] at h
+  by_contra h'
+  exact h (ite_eq_right h')
 
 /-- The canonical construction is graded: `Δᶜⁿ_i[n]` has degree `n + i`. -/
 lemma canonical_graded (i n : ℕ) (V W : DeletedVertices n) (h : canonical i n (V, W) ≠ 0) :
     V.card + W.card + i = n := by
-  sorry
+  obtain ⟨hcard, h₀, h₁⟩ := of_canonical_ne_zero h
+  -- `V = U^0` and `W = U^1` are disjoint, so `|V| + |W| = |V ∪ W|`
+  have hdisj := disjoint_parityPart_zero_one (V ∪ W)
+  rw [h₀, h₁] at hdisj
+  rw [← Finset.card_union_of_disjoint hdisj, hcard]
 
 end LeanAxiomatic
