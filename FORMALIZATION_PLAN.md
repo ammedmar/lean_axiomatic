@@ -281,3 +281,194 @@ The most useful immediate next session is to establish the pinned project and pr
   `X ∩ Y = ∅` from a counting of "cut points" (see the module docstring and
   `LEDGER.md`). Deliverables 1 and 2 are complete: `main_theorem` is proved with
   no `sorry`, depending only on `propext`, `Classical.choice`, `Quot.sound`.
+
+## Deliverable 3: the bridge to the paper's formulation (design, 10 November 2026)
+
+Certificate version 1 proves `MainTheorem`, a statement about coefficient
+families `Δ_i[n] ∈ P(Δⁿ)^{⊗2}`. The paper's main theorem (`ss:main_theorem`)
+is about cup-i product structures on the normalized cochains of
+(semi-)simplicial sets, natural in the (semi-)simplicial set. Deliverable 3
+states the paper's theorem in that language and derives it from
+`MainTheorem`, following `sec/reformulation.tex`. This section is the design
+to be approved before any Lean is written (CLAUDE.md, workflow step 1); the
+statement phase then adds a second trusted file, `MainBridge.lean`, with the
+same audit requirements as `Main.lean`.
+
+### What the bridge must say
+
+The paper (`s:statement`) defines, for a chain complex `A`, a cup-i product
+structure as a chain map `W ⊗_{F[Σ₂]} A^{⊗2} → A`, and immediately unpacks it
+("Unpacking this structure we have the following defining identity") into
+maps `∪_i` of degree `i` with
+
+```
+α ∪_{i-1} β + β ∪_{i-1} α = ∂(α ∪_i β) + (∂α) ∪_i β + α ∪_i (∂β),    α ∪_{-1} β = 0.
+```
+
+A semi-simplicial cup-i construction is such a structure on `C^∨(X)` for
+every semi-simplicial set `X`, natural in `X`; it is simplicial if it is
+defined on all simplicial sets, naturally. An isomorphism is an automorphism
+of `W`, that is a choice `e_i ↦ T^{ε_i} e_i` for each `i`. The axioms
+non-zero, irreducible and free are stated on cochains (boxed formulas in
+`s:statement`), with simplices identified with their indicator cochains.
+
+### Design decisions (to approve)
+
+**D1. Semi-simplicial sets as functors.** `SemiSimplicialSet :=
+SemiSimplexCategoryᵒᵖ ⥤ Type`, using Mathlib's `SemiSimplexCategory`
+(objects `⦋n⦌ₛ`, morphisms the order embeddings `Fin (n+1) ↪o Fin (m+1)`).
+Mathlib has no semi-simplicial objects yet ("TODO" in that file), so the
+few general facts needed are proved here. A simplicial set `X : SSet`
+restricts along `SemiSimplexCategory.toSimplexCategory` to its underlying
+semi-simplicial set, which is how simpliciality is stated (D4). The
+representable `Δⁿ` is `yoneda.obj ⦋n⦌ₛ`; its `m`-simplices are the order
+embeddings `Fin (m+1) ↪o Fin (n+1)`, equivalently (by `Finset.orderEmbOfFin`)
+the subsets `S ⊆ {0,…,n}` of cardinality `m+1`, whose complement is the
+deleted-vertex set `U ∈ P^n_{n-m}` of `Main.lean`. This is the bijection
+`Ψ` of `st:chains_functor_equivalence`, here between `Δⁿ_m` and
+`P^n_{n-m}` directly. Faces `d_U x` of an `n`-simplex `x` are the images
+under `X` of the embedding with image `{0,…,n} ∖ U`, for `U ≠ {0,…,n}`.
+Universe level `0` throughout.
+
+**D2. Cochains, ungraded.** `Cochain X := (n : ℕ) → (X.obj (op ⦋n⦌ₛ) → F₂)`
+with the coboundary `(δα)_{n+1}(x) = ∑_j α_n(d_j x)`, `(δα)_0 = 0`, defined
+by pattern matching so that no natural-number subtraction appears. A cochain
+has degree `p` if it vanishes outside component `p`; the indicator cochain
+`x^∗` of an `n`-simplex `x` has degree `n`. Linear maps and bilinear maps
+between these function spaces are ordinary `F₂`-linear maps. Reason: the
+paper's cochains live in non-positive degrees and `∪_i` has degree `i`;
+putting all degrees in one space makes the identity above literally
+statable, and homogeneity ("`∪_i` has degree `i`": `α` of degree `p` and
+`β` of degree `q` give `α ∪_i β` of degree `p + q − i`, zero if `i > p + q`)
+becomes a property, exactly as `graded` is in `IsCupIConstruction`.
+Normalized cochains of a simplicial set are the cochains vanishing on
+degenerate simplices (`SSet.degenerate`); this is the dual of Mathlib's
+`normalizedChainComplex` and is all that D4 needs.
+
+**D3. The unpacked definition is the definition.** `CupIStructure X` is a
+family `cup : ℕ → Cochain X →ₗ Cochain X →ₗ Cochain X` (`cup i α β` is
+`α ∪_i β`) with two fields: `degree` (homogeneity as in D2) and `identity`
+(the display above, with `cup (i-1)` written through a `prev` as in
+`Family.prev`). A `CupIConstruction` is `CupIStructure X` for every
+`X : SemiSimplicialSet`, with `natural : ∀ f : X ⟶ Y, f^∗(α ∪_i β) =
+f^∗α ∪_i f^∗β`. The equivalence of this with a chain map
+`W ⊗_{F[Σ₂]} C^∨(X)^{⊗2} → C^∨(X)` in Mathlib's monoidal category of chain
+complexes is not part of deliverable 3 (it is the packaging the paper itself
+unpacks in one sentence); it is listed under deliverable 4, together with
+the description of `Aut(W)` (`s:statement`), should the owner want them.
+
+**D4. Simplicial means: preserves normalized cochains.** A construction is
+simplicial if for every simplicial set `X : SSet`, with `X'` its underlying
+semi-simplicial set, `α ∪_i β` is normalized whenever `α` and `β` are. This is
+the conclusion of the paper's definition ("a cup-i product structure on
+`C^∨(X)` for every simplicial set, natural"): the structure on normalized
+cochains is the restriction of the semi-simplicial one, and naturality for
+simplicial maps is a special case of semi-simplicial naturality. The
+criterion `l:simplicial_from_semisimplicial` (`IsSimplicial` in
+`Main.lean`) is then a theorem about this definition.
+
+**D5. Isomorphisms as twists.** Two constructions `C, C'` are isomorphic if
+there is `ε : ℕ → Bool` with `C'.cup X i α β = C.cup X i (if ε i then β else
+α) (if ε i then α else β)` for all `X, i, α, β`: the automorphism
+`e_i ↦ T^{ε_i} e_i` of `W` acts on `W ⊗_{F[Σ₂]} A^{⊗2}` by transposing the
+arguments of `∪_i` for the `i` with `ε_i = 1`. Identifying these `ε` with
+`Aut(W)` is deliverable 4.
+
+**D6. Axioms on cochains, verbatim.** With `x^∗` the indicator cochain:
+
+* non-zero: `∃ X i α β, α ∪_i β ≠ 0`;
+* irreducible: `(y₁^∗ ∪_i y₂^∗)(x) = 0` whenever `y` is a proper face of `x`
+  and `y₁, y₂` are faces of `y`;
+* free: `x^∗ ∪_i x'^∗ = x'^∗ ∪_i x^∗ → x^∗ ∪_i x'^∗ = 0` whenever `|x| ≠ i`
+  or `|x'| ≠ i`.
+
+### The theorem to state (`MainBridge.lean`)
+
+```
+theorem main_theorem_bridge :
+  (∃ C : CupIConstruction, C.IsNonzero ∧ C.IsIrreducible ∧ C.IsFree ∧ C.IsSimplicial) ∧
+  ∀ C C' : CupIConstruction,
+    C.IsNonzero → C.IsIrreducible → C.IsFree →
+    C'.IsNonzero → C'.IsIrreducible → C'.IsFree → C.IsIsomorphic C'
+```
+
+together with `IsIsomorphic.isSimplicial` (isomorphisms preserve
+simpliciality), so that the unique isomorphism class is simplicial, as the
+paper states. The existence witness is `ofFamily canonical`.
+
+### Lemmas (paper references) and files
+
+`Bridge/SemiSimplicial.lean` (D1): faces, `Δⁿ_m ≃ P^n_{n-m}`
+(`st:chains_functor_equivalence`, as a statement about simplices rather than
+chains), Yoneda for semi-simplicial sets (Mathlib's `yonedaEquiv`), the
+coface `δ_j : Δⁿ → Δⁿ⁺¹` and codegeneracy `σ_j` acting on `P^n`
+(`eq:codegeneracies`; this is where `coface` and `codegeneracy` of
+`Main.lean` are identified with the maps of the paper).
+
+`Bridge/Cochains.lean` (D2): cochains, coboundary, `δ ∘ δ = 0`, pullback
+along maps, indicator cochains, normalized cochains.
+
+`MainBridge.lean` (D3–D6, trusted): the definitions and
+`main_theorem_bridge`.
+
+`Bridge/Correspondence.lean` (`ss:naturality`, `ss:axioms_revisited`):
+
+* `toFamily C : Family`, `toFamily C i n (V, W) := (V^∗ ∪_i W^∗)([n])` on
+  `X = Δⁿ`, where `V^∗` is the indicator cochain of the face `d_V[n]`;
+* `ofFamily Δ : CupIConstruction`, `(α ∪_i β)(x) := ∑_{V,W} Δ_i[n](V,W)
+  α(d_V x) β(d_W x)` for `x ∈ X_n` (sum over `V, W ≠ {0,…,n}`; the terms with a
+  full-set factor are absent, as `graded` makes them zero), natural because
+  `d_V (f x) = f (d_V x)`;
+* `toFamily_ofFamily : toFamily (ofFamily Δ) = Δ` and
+  `ofFamily_toFamily : ofFamily (toFamily C) = C`, the latter by naturality
+  along `x : Δⁿ → X` (Yoneda), which is the content of `ss:naturality`;
+* `isCupIConstruction_toFamily`: the cochain identity and homogeneity of `C`
+  are equivalent to `IsCupIConstruction (toFamily C)` (both directions are
+  needed: `ofFamily` of a coefficient construction is a cup-i structure).
+
+`Bridge/Axioms.lean` (`l:dual_axioms`): `IsNonzero`, `IsIrreducible`,
+`IsFree` of `C` are equivalent to the coefficient-form predicates of
+`toFamily C`; `IsIsomorphic C C' ↔ ∃ ε, ∀ i n, toFamily C' i n =
+twist (ε i) (toFamily C i n)`.
+
+`Bridge/Simplicial.lean` (`l:simplicial_from_semisimplicial`):
+`C.IsSimplicial ↔ IsSimplicial (toFamily C)`. The direction used by the
+theorem is `←`: if `P(σ_j)^{⊗2} Δ_i[n] = 0` for all `j` then `α ∪_i β`
+vanishes on every degenerate simplex `s_j y` when `α, β` are normalized. The
+proof expands `(α ∪_i β)(s_j y)` by the formula of `ofFamily`, rewrites
+`d_V(s_j y)` by the simplicial identities, and groups the terms by their
+image under `P(σ_j)^{⊗2}`; terms whose image is `0` vanish because `α` or
+`β` is evaluated on a degenerate simplex, and the others cancel in pairs by
+the hypothesis. This is the one lemma of the bridge expected to need real
+work; it is isolated so that the rest of the bridge does not depend on it.
+
+`Bridge/Main.lean`: assembly of `main_theorem_bridge` from `main_theorem`.
+
+### Risks and conventions to watch
+
+* Mathlib's `SemiSimplexCategory.Hom` is irreducible; all computations go
+  through `homEquiv`. Faces are `Fin.succAboveOrderEmb`.
+* The correspondence `Fin (m+1) ↪o Fin (n+1) ≃ {S : Finset (Fin (n+1)) //
+  S.card = m+1}` is built from `Finset.orderEmbOfFin` and its uniqueness;
+  `Main.lean` records the complement `U`, so `d_U` is the face whose vertex
+  set is the complement. Off-by-one checks against the paper's `d_U[n]`
+  and `P(δ_j)(U) = δ_j(U) ∪ {j}` belong to `Bridge/SemiSimplicial.lean`.
+* `Cochain X` is a function type in two arguments, so equalities of cochains
+  are proved by `funext` twice; bilinear maps are stated with `→ₗ[F₂]`.
+* Degenerate simplices: `SSet.degenerate X n` is a `Set`; normalized cochains
+  are defined by vanishing on it. Nothing from Mathlib's
+  `normalizedChainComplex` (a coproduct in a general category) is needed.
+
+### Milestones
+
+1. Statements: D1–D6 and `main_theorem_bridge`, all lemmas above with
+   `sorry`, `lake build` passing, ledger rows added. Stop for review of
+   `MainBridge.lean` against `s:statement`.
+2. `Bridge/SemiSimplicial.lean` and `Bridge/Cochains.lean`.
+3. `Bridge/Correspondence.lean` and `Bridge/Axioms.lean`.
+4. `Bridge/Simplicial.lean`.
+5. `Bridge/Main.lean`; `#print axioms main_theorem_bridge`.
+
+Deliverable 4 (optional, not planned here): the chain-map packaging
+`W ⊗_{F[Σ₂]} A^{⊗2} → A` and `Aut(W) ≅ ∏_ℕ Σ₂`; `t:irreducible_implies_simplicial`;
+independence of the axioms (`s:examples`); Steenrod's formula (`t:steenrod cup-i`).
