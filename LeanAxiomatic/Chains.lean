@@ -92,6 +92,13 @@ lemma symmetrize_twist (ε : Bool) (ζ : TensorChain n) :
 lemma symmetrize_zero : symmetrize (0 : TensorChain n) = 0 :=
   rfl
 
+/-- A chain fixed by `T` is killed by `1 + T`, since `ζ + ζ = 0` in `F₂`. -/
+lemma symmetrize_eq_zero_of_transpose_eq {ζ : TensorChain n} (h : transpose ζ = ζ) :
+    symmetrize ζ = 0 := by
+  funext p
+  simp only [symmetrize, Pi.add_apply, h, Pi.zero_apply]
+  exact CharTwo.add_self_eq_zero _
+
 /-- `(1 + T)` is additive. -/
 lemma symmetrize_add (ζ η : TensorChain n) :
     symmetrize (ζ + η) = symmetrize ζ + symmetrize η := by
@@ -149,6 +156,102 @@ lemma tensorBoundary_transpose (ζ : TensorChain n) :
 lemma tensorBoundary_twist (ε : Bool) (ζ : TensorChain n) :
     tensorBoundary (twist ε ζ) = twist ε (tensorBoundary ζ) := by
   cases ε <;> simp [twist, tensorBoundary_transpose]
+
+/-! ### Coefficients of the boundary
+
+The coefficient of `X ⊗ Y` in `∂ζ` collects the coefficients of `ζ` at the
+basis elements `X∖x ⊗ Y` (`x ∈ X`) and `X ⊗ Y∖y` (`y ∈ Y`), since
+`X ∈ ∂(X∖x)` and `Y ∈ ∂(Y∖y)`. -/
+
+/-- `X` is a summand of `∂U` exactly when `U` has positive degree and `U = X ∖ x`
+for some `x ∈ X`. -/
+lemma mem_subsetBoundary {U X : DeletedVertices n} :
+    X ∈ subsetBoundary U ↔ U.card < n ∧ ∃ x ∈ X, X.erase x = U := by
+  unfold subsetBoundary
+  split_ifs with h
+  · simp only [Finset.mem_image, Finset.mem_sdiff, Finset.mem_univ, true_and, h]
+    constructor
+    · rintro ⟨u, hu, rfl⟩
+      exact ⟨u, Finset.mem_insert_self u U, Finset.erase_insert hu⟩
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨x, Finset.notMem_erase x X, Finset.insert_erase hx⟩
+  · simp [h]
+
+/-- The `U` with `X ∈ ∂U` are the `X ∖ x` for `x ∈ X`, provided `X` is not the
+full set (in which case `X ∖ x` has degree `0` and `∂(X ∖ x) = 0`). -/
+lemma filter_mem_subsetBoundary (X : DeletedVertices n) :
+    Finset.univ.filter (fun U => X ∈ subsetBoundary U) =
+      if X.card ≤ n then X.image X.erase else ∅ := by
+  ext U
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_subsetBoundary]
+  split_ifs with hX
+  · simp only [Finset.mem_image]
+    constructor
+    · rintro ⟨-, x, hx, rfl⟩
+      exact ⟨x, hx, rfl⟩
+    · rintro ⟨x, hx, rfl⟩
+      refine ⟨?_, x, hx, rfl⟩
+      -- `|X ∖ x| = |X| - 1 < n`
+      rw [Finset.card_erase_of_mem hx]
+      have := Finset.card_pos.mpr ⟨x, hx⟩
+      omega
+  · simp only [Finset.notMem_empty, iff_false, not_and, not_exists]
+    rintro hU x hx rfl
+    -- `|X ∖ x| < n` would give `|X| ≤ n`
+    rw [Finset.card_erase_of_mem hx] at hU
+    omega
+
+/-- The coefficient of `X ⊗ Y` in the linear extension of
+`V ⊗ W ↦ ∑_{V' ∈ β V} V' ⊗ W`, for any `β`: the sum of `⟨ζ; V ⊗ Y⟩` over the
+`V` with `X ∈ β V`. -/
+lemma sum_smul_sum_tensor_left_apply (β : DeletedVertices n → Finset (DeletedVertices n))
+    (ζ : TensorChain n) (X Y : DeletedVertices n) :
+    (∑ p, ζ p • ∑ V' ∈ β p.1, tensor V' p.2) (X, Y) =
+      ∑ V ∈ Finset.univ.filter (fun V => X ∈ β V), ζ (V, Y) := by
+  -- the coefficient of `X ⊗ Y` in `∑_{V' ∈ β V} V' ⊗ W` is `[Y = W] [X ∈ β V]`
+  have hcoef : ∀ V W : DeletedVertices n,
+      (∑ V' ∈ β V, tensor V' W) (X, Y) = if Y = W ∧ X ∈ β V then 1 else 0 := by
+    intro V W
+    simp only [Finset.sum_apply, tensor_apply, Prod.mk.injEq, ite_and, Finset.sum_ite_eq]
+    split_ifs <;> rfl
+  simp only [Finset.sum_apply, Pi.smul_apply, hcoef, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  -- summing over `(V, W)`, only `W = Y` contributes
+  rw [Fintype.sum_prod_type]
+  simp only [ite_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  rw [Finset.sum_filter]
+
+/-- The coefficient of `X ⊗ Y` in the linear extension of
+`V ⊗ W ↦ ∑_{W' ∈ β W} V ⊗ W'`, for any `β`: the sum of `⟨ζ; X ⊗ W⟩` over the
+`W` with `Y ∈ β W`. -/
+lemma sum_smul_sum_tensor_right_apply (β : DeletedVertices n → Finset (DeletedVertices n))
+    (ζ : TensorChain n) (X Y : DeletedVertices n) :
+    (∑ p, ζ p • ∑ W' ∈ β p.2, tensor p.1 W') (X, Y) =
+      ∑ W ∈ Finset.univ.filter (fun W => Y ∈ β W), ζ (X, W) := by
+  -- the coefficient of `X ⊗ Y` in `∑_{W' ∈ β W} V ⊗ W'` is `[X = V] [Y ∈ β W]`
+  have hcoef : ∀ V W : DeletedVertices n,
+      (∑ W' ∈ β W, tensor V W') (X, Y) = if X = V ∧ Y ∈ β W then 1 else 0 := by
+    intro V W
+    by_cases hXV : X = V
+    · subst hXV
+      simp [Finset.sum_apply, tensor_apply]
+    · simp [Finset.sum_apply, tensor_apply, hXV]
+  simp only [Finset.sum_apply, Pi.smul_apply, hcoef, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  -- summing over `(V, W)`, only `V = X` contributes
+  rw [Fintype.sum_prod_type_right]
+  simp only [ite_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  rw [Finset.sum_filter]
+
+/-- The coefficient of `X ⊗ Y` in `∂ζ` is
+`∑_{x ∈ X} ⟨ζ; X∖x ⊗ Y⟩ + ∑_{y ∈ Y} ⟨ζ; X ⊗ Y∖y⟩`, except that the first sum is
+absent when `X` is the full set (then `X ∖ x` has degree `0`), and likewise the
+second. -/
+lemma tensorBoundary_apply (ζ : TensorChain n) (X Y : DeletedVertices n) :
+    tensorBoundary ζ (X, Y) =
+      (if X.card ≤ n then ∑ x ∈ X, ζ (X.erase x, Y) else 0) +
+        (if Y.card ≤ n then ∑ y ∈ Y, ζ (X, Y.erase y) else 0) := by
+  simp only [tensorBoundary, boundaryOfBasis, smul_add, Finset.sum_add_distrib, Pi.add_apply,
+    sum_smul_sum_tensor_left_apply, sum_smul_sum_tensor_right_apply, filter_mem_subsetBoundary]
+  split_ifs <;> simp [Finset.sum_image (Finset.erase_injOn _)]
 
 /-! ### Cofaces -/
 

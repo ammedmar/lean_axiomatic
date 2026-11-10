@@ -51,6 +51,10 @@ proof phase began.
 | — | T, T^ε, 1 + T kill 0 | `transpose_zero`, `twist_zero`, `symmetrize_zero` | `Chains.lean` | proved |
 | — | T commutes with scalars and sums | `transpose_smul`, `transpose_sum` | `Chains.lean` | proved |
 | — | T ∂(V ⊗ W) = ∂(W ⊗ V) | `transpose_boundaryOfBasis` | `Chains.lean` | proved |
+| — | A chain fixed by T is killed by 1 + T | `symmetrize_eq_zero_of_transpose_eq` | `Chains.lean` | proved |
+| — | Summands of ∂U | `mem_subsetBoundary`, `filter_mem_subsetBoundary` | `Chains.lean` | proved |
+| — | Coefficients of a linear extension of V ⊗ W ↦ ∑ V' ⊗ W (resp. ∑ V ⊗ W') | `sum_smul_sum_tensor_left_apply`, `sum_smul_sum_tensor_right_apply` | `Chains.lean` | proved |
+| — | ⟨∂ζ; X ⊗ Y⟩ = ∑_{x∈X} ⟨ζ; X∖x ⊗ Y⟩ + ∑_{y∈Y} ⟨ζ; X ⊗ Y∖y⟩, factors of degree 0 excluded | `tensorBoundary_apply` | `Chains.lean` | proved |
 | — | Pushforwards and P(δⱼ)^{⊗2} are additive | `pushforward_add`, `cofacePush_add` | `Chains.lean` | proved |
 | — | P(δⱼ)^{⊗2} commutes with T | `cofacePush_transpose` | `Chains.lean` | proved |
 
@@ -79,22 +83,28 @@ proof phase began.
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `sec/irreducible.tex` | π_red ζ = 0 iff ζ irreducible | `reduciblePart_eq_zero_iff` | `Irreducible.lean` | stated |
-| `sec/irreducible.tex` | π_red is additive | `reduciblePart_add` | `Irreducible.lean` | stated |
-| — | Irreducible chains are closed under +, T^ε, 1 + T | `IsIrreducibleChain.add`, `.twist`, `.symmetrize` | `Irreducible.lean` | stated |
-| `sec/irreducible.tex` | Coefficients of a partition chain | `partitionChain_apply` | `Irreducible.lean` | stated |
-| `sec/irreducible.tex` | Partition chains are fixed by T | `transpose_partitionChain` | `Irreducible.lean` | stated |
-| `sec/irreducible.tex` | Sums of partition chains are killed by 1 + T | `symmetrize_sum_partitionChain` | `Irreducible.lean` | stated |
-| `sec/irreducible.tex` | Partition chains are irreducible | `isIrreducibleChain_partitionChain` | `Irreducible.lean` | stated |
-| `c:boundary_partition_chain` (`eq:boundary_partition_chain`) | ∂ζ_U = ∑_{ū ∉ U} ζ_{ū.U}, augmented | `augmentedBoundary_partitionChain` | `Irreducible.lean` | stated |
-| `eq:boundary_partition_chain`, ordinary complex | Same, ordinary boundary, for \|U\| < n | `tensorBoundary_partitionChain_of_card_lt` | `Irreducible.lean` | stated |
-| `eq:reducible_augmented_boundary` | Reducible coefficient when X ∩ Y = {k} | `augmentedBoundary_apply_of_inter_eq_singleton` | `Irreducible.lean` | stated |
-| `eq:reducible_augmented_boundary` | Reducible coefficient vanishes when \|X ∩ Y\| ≥ 2 | `augmentedBoundary_apply_of_one_lt_card_inter` | `Irreducible.lean` | stated |
-| `st:augmented_partition_subcomplex` (proof) | Invariance under basic moves | `apply_eq_apply_of_basic_move` | `Irreducible.lean` | stated |
-| `st:augmented_partition_subcomplex` (proof) | Constancy on partitions of a fixed union | `apply_eq_apply_of_union_eq` | `Irreducible.lean` | stated |
-| `st:augmented_partition_subcomplex` | Irreducible ζ has π_red(∂ζ) = 0 iff it is a sum of partition chains | `reduciblePart_augmentedBoundary_eq_zero_iff` | `Irreducible.lean` | stated |
-| `sec/irreducible.tex`, paragraph after `st:augmented_partition_subcomplex` | Ordinary and augmented boundaries have the same reducible part in degree ≥ n | `reduciblePart_tensorBoundary_eq` | `Irreducible.lean` | stated |
-| `sec/irreducible.tex`, same paragraph | Ordinary-complex version of `st:augmented_partition_subcomplex` | `exists_eq_sum_partitionChain` | `Irreducible.lean` | stated |
+| `sec/irreducible.tex` | π_red ζ = 0 iff ζ irreducible | `reduciblePart_eq_zero_iff` | `Irreducible.lean` | proved |
+| `sec/irreducible.tex` | π_red is additive | `reduciblePart_add` | `Irreducible.lean` | proved |
+| — | Irreducible chains are closed under +, T^ε, 1 + T | `IsIrreducibleChain.add`, `.twist`, `.symmetrize` | `Irreducible.lean` | proved |
+| `sec/irreducible.tex` | Coefficients of a partition chain | `partitionChain_apply` | `Irreducible.lean` | proved |
+| `sec/irreducible.tex` | Partition chains are fixed by T | `transpose_partitionChain` | `Irreducible.lean` | proved |
+| `sec/irreducible.tex` | Sums of partition chains are killed by 1 + T | `symmetrize_sum_partitionChain` | `Irreducible.lean` | proved |
+| `sec/irreducible.tex` | Partition chains are irreducible | `isIrreducibleChain_partitionChain` | `Irreducible.lean` | proved |
+| `c:boundary_partition_chain` (`eq:boundary_partition_chain`) | ∂ζ_U = ∑_{ū ∉ U} ζ_{ū.U}, augmented | `augmentedBoundary_partitionChain` | `Irreducible.lean` | proved |
+| `eq:boundary_partition_chain`, ordinary complex | Same, ordinary boundary, for \|U\| < n | `tensorBoundary_partitionChain_of_card_lt` | `Irreducible.lean` | proved |
+| `eq:reducible_augmented_boundary` | Reducible coefficient when X ∩ Y = {k} | `augmentedBoundary_apply_of_inter_eq_singleton` | `Irreducible.lean` | proved |
+| `eq:reducible_augmented_boundary` | Reducible coefficient vanishes when \|X ∩ Y\| ≥ 2 | `augmentedBoundary_apply_of_one_lt_card_inter` | `Irreducible.lean` | proved |
+| `st:augmented_partition_subcomplex` (proof) | Invariance under basic moves | `apply_eq_apply_of_basic_move` | `Irreducible.lean` | proved |
+| `st:augmented_partition_subcomplex` (proof) | Constancy on partitions of a fixed union | `apply_eq_apply_of_union_eq` | `Irreducible.lean` | proved |
+| `st:augmented_partition_subcomplex` | Irreducible ζ has π_red(∂ζ) = 0 iff it is a sum of partition chains | `reduciblePart_augmentedBoundary_eq_zero_iff` | `Irreducible.lean` | proved |
+| `sec/irreducible.tex`, paragraph after `st:augmented_partition_subcomplex` | Ordinary and augmented boundaries have the same reducible part in degree ≥ n (irreducibility, assumed in the paper, is not needed and was dropped from the statement) | `reduciblePart_tensorBoundary_eq` | `Irreducible.lean` | proved |
+| `sec/irreducible.tex`, same paragraph | Ordinary-complex version of `st:augmented_partition_subcomplex` | `exists_eq_sum_partitionChain` | `Irreducible.lean` | proved |
+| — | Irreducible chains are closed under finite sums | `IsIrreducibleChain.zero`, `IsIrreducibleChain.sum` | `Irreducible.lean` | proved |
+| — | Summands of ∂̂U | `mem_augmentedSubsetBoundary`, `filter_mem_augmentedSubsetBoundary` | `Irreducible.lean` | proved |
+| `eq:reducible_augmented_boundary` (general form) | ⟨∂̂ζ; X ⊗ Y⟩ = ∑_{x∈X} ⟨ζ; X∖x ⊗ Y⟩ + ∑_{y∈Y} ⟨ζ; X ⊗ Y∖y⟩ | `augmentedBoundary_apply` | `Irreducible.lean` | proved |
+| — | ∂̂ is additive and commutes with sums | `augmentedBoundary_add`, `augmentedBoundary_zero`, `augmentedBoundary_sum` | `Irreducible.lean` | proved |
+| `c:boundary_partition_chain` (proof, reducible terms) | π_red(∂̂ζ_U) = 0: the two reducible contributions cancel | `augmentedBoundary_partitionChain_apply_of_not_disjoint` | `Irreducible.lean` | proved |
+| `sec/irreducible.tex` ("agrees with its image in the ordinary complex") | ∂ = ∂̂ on chains whose factors have positive degree | `tensorBoundary_eq_augmentedBoundary` | `Irreducible.lean` | proved |
 | `t:irreducible_implies_simplicial` | Irreducible implies simplicial | — | — | open (not needed for the main theorem) |
 
 ## Freeness (`sec/freeness.tex`)
