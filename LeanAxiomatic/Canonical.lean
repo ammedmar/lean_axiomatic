@@ -134,6 +134,15 @@ lemma canonical_sub_diag (n : ℕ) :
   simp only [Function.Embedding.coeFn_mk, parityPart_singleton]
   rcases Nat.mod_two_eq_zero_or_one u.val with h | h <;> simp [h, Nat.add_mod]
 
+/-- The coefficients of `Δᶜⁿ_{n-1}[n]` at `∅ ⊗ {u}` and `{u} ⊗ ∅`: the first is `1`
+for `u` even, the second for `u` odd. -/
+lemma canonical_sub_diag_apply (n : ℕ) (u : Fin (n + 2)) :
+    canonical n (n + 1) (∅, {u}) = (if u.val % 2 = 0 then 1 else 0) ∧
+      canonical n (n + 1) ({u}, ∅) = (if u.val % 2 = 1 then 1 else 0) := by
+  simp only [canonical_apply, Finset.empty_union, Finset.union_empty, Finset.card_singleton,
+    parityPart_singleton]
+  rcases Nat.mod_two_eq_zero_or_one u.val with h | h <;> simp [h, Nat.add_mod, add_comm]
+
 /-- A summand `V ⊗ W` of `Δᶜⁿ_i[n]` is `U^0 ⊗ U^1` for `U = V ∪ W ∈ P^n_{n-i}`. -/
 lemma of_canonical_ne_zero {i : ℕ} {V W : DeletedVertices n} (h : canonical i n (V, W) ≠ 0) :
     (V ∪ W).card + i = n ∧ parityPart (V ∪ W) 0 = V ∧ parityPart (V ∪ W) 1 = W := by

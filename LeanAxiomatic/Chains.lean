@@ -19,6 +19,25 @@ namespace LeanAxiomatic
 
 variable {n : ℕ}
 
+/-! ### Characteristic two -/
+
+/-- `ζ + ζ = 0` in `P(Δⁿ)^{⊗2}`, as the coefficients are in `F₂`. -/
+lemma TensorChain.add_self (ζ : TensorChain n) : ζ + ζ = 0 := by
+  funext p
+  exact CharTwo.add_self_eq_zero _
+
+/-- `ζ + η + η = ζ` in `P(Δⁿ)^{⊗2}`. -/
+lemma TensorChain.add_add_cancel (ζ η : TensorChain n) : ζ + η + η = ζ := by
+  rw [add_assoc, TensorChain.add_self, add_zero]
+
+/-- `ζ + η = 0` exactly when `ζ = η` in `P(Δⁿ)^{⊗2}`. -/
+lemma TensorChain.add_eq_zero_iff {ζ η : TensorChain n} : ζ + η = 0 ↔ ζ = η := by
+  constructor
+  · intro h
+    rw [← TensorChain.add_add_cancel ζ η, h, zero_add]
+  · rintro rfl
+    exact TensorChain.add_self ζ
+
 /-! ### Basis elements and transposition -/
 
 /-- The coefficient of `V' ⊗ W'` in the basis element `V ⊗ W`. -/
@@ -63,6 +82,14 @@ lemma sum_tensor_apply (Λ : Finset (DeletedVertices n × DeletedVertices n))
     (∑ b ∈ Λ, tensor b.1 b.2) p = if p ∈ Λ then 1 else 0 := by
   simp [tensor, Finset.sum_apply, Pi.single_apply]
 
+/-- `T^0 ζ = ζ`. -/
+@[simp] lemma twist_false (ζ : TensorChain n) : twist false ζ = ζ :=
+  rfl
+
+/-- `T^1 ζ = T ζ`. -/
+@[simp] lemma twist_true (ζ : TensorChain n) : twist true ζ = transpose ζ :=
+  rfl
+
 /-- `T^ε` is additive. -/
 lemma twist_add (ε : Bool) (ζ η : TensorChain n) :
     twist ε (ζ + η) = twist ε ζ + twist ε η := by
@@ -84,6 +111,13 @@ lemma transpose_symmetrize (ζ : TensorChain n) :
     transpose (symmetrize ζ) = symmetrize ζ := by
   -- `T (ζ + T ζ) = T ζ + ζ`
   simp only [symmetrize, transpose_add, transpose_transpose, add_comm]
+
+/-- `T^ε (1 + T) ζ = (1 + T) ζ`. -/
+lemma twist_symmetrize (ε : Bool) (ζ : TensorChain n) :
+    twist ε (symmetrize ζ) = symmetrize ζ := by
+  cases ε
+  · rfl
+  · exact transpose_symmetrize ζ
 
 /-- `(1 + T) T^ε ζ = (1 + T) ζ`. -/
 lemma symmetrize_twist (ε : Bool) (ζ : TensorChain n) :
@@ -267,6 +301,31 @@ lemma pushforward_add {α β : Type*} [Fintype α] [DecidableEq β] (f : α → 
   funext b
   simp only [pushforward, Pi.add_apply, Finset.sum_add_distrib]
 
+/-- The linear map induced by a function on basis sets kills `0`. -/
+lemma pushforward_zero {α β : Type*} [Fintype α] [DecidableEq β] (f : α → β) :
+    pushforward f (0 : α → ZMod 2) = 0 := by
+  funext b
+  simp [pushforward]
+
+/-- The linear map induced by `f` sends the basis element `a` to the basis
+element `f a`. -/
+lemma pushforward_single {α β : Type*} [Fintype α] [DecidableEq α] [DecidableEq β] (f : α → β)
+    (a : α) : pushforward f (Pi.single a 1) = Pi.single (f a) 1 := by
+  funext b
+  simp only [pushforward, Pi.single_apply]
+  -- only `a` itself contributes, and it does so exactly when `f a = b`
+  rw [Finset.sum_ite_eq' (Finset.univ.filter fun a' => f a' = b) a (fun _ => (1 : ZMod 2))]
+  simp [eq_comm]
+
+/-- `P(δ_j)^{⊗2}` kills `0`. -/
+lemma cofacePush_zero (j : Fin (n + 2)) : cofacePush j (0 : TensorChain n) = 0 :=
+  pushforward_zero _
+
+/-- `P(δ_j)^{⊗2} (V ⊗ W) = P(δ_j)(V) ⊗ P(δ_j)(W)`. -/
+lemma cofacePush_tensor (j : Fin (n + 2)) (V W : DeletedVertices n) :
+    cofacePush j (tensor V W) = tensor (coface j V) (coface j W) :=
+  pushforward_single _ (V, W)
+
 /-- `P(δ_j)^{⊗2}` is additive. -/
 lemma cofacePush_add (j : Fin (n + 2)) (ζ η : TensorChain n) :
     cofacePush j (ζ + η) = cofacePush j ζ + cofacePush j η :=
@@ -275,6 +334,14 @@ lemma cofacePush_add (j : Fin (n + 2)) (ζ η : TensorChain n) :
 /-- `∑_j P(δ_j)^{⊗2}` is additive. -/
 lemma faceSum_add (ζ η : TensorChain n) : faceSum (ζ + η) = faceSum ζ + faceSum η := by
   simp only [faceSum, cofacePush_add, Finset.sum_add_distrib]
+
+/-- `∑_j P(δ_j)^{⊗2}` kills `0`. -/
+lemma faceSum_zero : faceSum (0 : TensorChain n) = 0 := by
+  simp [faceSum, cofacePush_zero]
+
+/-- `P(δ_j)(∅) = {j}`. -/
+lemma coface_empty (j : Fin (n + 2)) : coface j ∅ = {j} := by
+  simp [coface]
 
 /-- `P(δ_j)^{⊗2}` commutes with `T`, since it acts on both factors in the same way. -/
 lemma cofacePush_transpose (j : Fin (n + 2)) (ζ : TensorChain n) :

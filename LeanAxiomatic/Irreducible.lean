@@ -113,6 +113,23 @@ lemma partitionChain_apply (U V W : DeletedVertices n) :
   · rintro ⟨hVW, rfl⟩
     exact ⟨Finset.subset_union_left, (Finset.union_sdiff_cancel_left hVW).symm⟩
 
+/-- The coefficient of `V ⊗ W` in a sum of partition chains `∑_{U ∈ S} ζ_U` is `1`
+exactly when `V ∩ W = ∅` and `V ∪ W ∈ S`. -/
+lemma sum_partitionChain_apply (S : Finset (DeletedVertices n)) (V W : DeletedVertices n) :
+    (∑ U ∈ S, partitionChain U) (V, W) = if Disjoint V W ∧ V ∪ W ∈ S then 1 else 0 := by
+  simp only [Finset.sum_apply, partitionChain_apply, ite_and]
+  split_ifs <;> simp_all
+
+/-- The partition chain of a singleton: `ζ_{u} = {u} ⊗ ∅ + ∅ ⊗ {u}`. -/
+lemma partitionChain_singleton (u : Fin (n + 1)) :
+    partitionChain {u} = tensor {u} ∅ + tensor ∅ {u} := by
+  -- the subsets of `{u}` are `∅` and `{u}`
+  have hpow : ({u} : DeletedVertices n).powerset = {∅, {u}} := by
+    rw [← Finset.insert_empty, Finset.powerset_insert, Finset.powerset_empty]
+    rfl
+  rw [partitionChain, hpow, Finset.sum_pair (Finset.empty_ne_singleton u)]
+  simp [add_comm]
+
 /-- Partition chains are fixed by `T`. -/
 lemma transpose_partitionChain (U : DeletedVertices n) :
     transpose (partitionChain U) = partitionChain U := by
