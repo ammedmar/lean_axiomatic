@@ -3,13 +3,16 @@
 Each row links a result of the paper (version recorded in `README.md`) to its
 Lean declaration. Status is one of: **open** (not stated), **stated**
 (statement compiles, proof is `sorry`), **proved** (no `sorry`; axioms
-checked with `#print axioms`).
+checked with `#print axioms`), **proved\*** (complete proof, but `#print axioms`
+reports `sorryAx` because it uses `canonical_identity`, the only remaining
+`sorry`; it becomes **proved** when that theorem is).
 
 All Lean declarations are in the namespace `LeanAxiomatic`. Files are in
 `LeanAxiomatic/`. The statement phase for certificate version 1 (coefficient
 families, deliverable 1 of `FORMALIZATION_PLAN.md`) was completed on
 8 November 2026. The owner approved `Main.lean` on 9 November 2026 and the
-proof phase began.
+proof phase began. As of 10 November 2026 the only `sorry` is
+`canonical_identity` (`CanonicalIdentity.lean`).
 
 ## Chain complex W
 
@@ -23,7 +26,7 @@ proof phase began.
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
 | `ss:main_theorem` | Statement of the main theorem, coefficient form | `MainTheorem` (definition) | `Main.lean` | stated |
-| `ss:main_theorem` | Proof of the main theorem | `main_theorem` | `MainTheorem.lean` | stated |
+| `ss:main_theorem` | Proof of the main theorem | `main_theorem` | `MainTheorem.lean` | proved\* |
 
 ## Basic facts about chains (used without comment in the paper)
 
@@ -74,7 +77,7 @@ proof phase began.
 | — | A summand of Δᶜⁿ_i[n] is U⁰ ⊗ U¹ with U = V ∪ W ∈ Pⁿ_{n-i} | `of_canonical_ne_zero` | `Canonical.lean` | proved |
 | `sec/existence.tex` | Canonical elements are graded | `canonical_graded` | `Canonical.lean` | proved |
 | `sec/existence.tex`, citing `medina2025fast_sq` Thm 10 | Canonical elements satisfy the cup-i identity (supporting lemmas to be stated when planned) | `canonical_identity` | `CanonicalIdentity.lean` | stated |
-| `sec/existence.tex` | Canonical elements form a cup-i construction | `isCupIConstruction_canonical` | `Existence.lean` | stated (assembled from the two rows above) |
+| `sec/existence.tex` | Canonical elements form a cup-i construction | `isCupIConstruction_canonical` | `Existence.lean` | proved\* (assembled from the two rows above) |
 | `t:existence` | Non-zero | `isNonzero_canonical` | `Existence.lean` | proved |
 | `t:existence` | Irreducible | `isIrreducible_canonical` | `Existence.lean` | proved |
 | `t:existence` | Free | `isFree_canonical` | `Existence.lean` | proved |
@@ -127,28 +130,41 @@ proof phase began.
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `ss:i_geq_n` | Δ_i[n] = 0 for i > n | `eq_zero_of_lt` | `Proof.lean` | stated |
-| `ss:i_geq_n` | Δ_n[n] is 0 or ∅ ⊗ ∅ | `diag_eq_zero_or` | `Proof.lean` | stated |
-| `ss:i_geq_n`, first contradiction | Δ_n[n] = ∅⊗∅ ⇒ Δ_{n+1}[n+1] ≠ 0 | `diag_succ_ne_zero` | `Proof.lean` | stated |
-| `ss:i_geq_n`, second contradiction | Δ_{n+1}[n+1] = ∅⊗∅ ⇒ Δ_n[n] ≠ 0 | `diag_ne_zero_of_succ` | `Proof.lean` | stated |
-| `ss:i_geq_n`, zero case | All Δ_n[n] = 0 ⇒ Δ = 0 | `eq_zero_of_diag_eq_zero` | `Proof.lean` | stated |
-| `ss:i_geq_n` | Δ_n[n] = Δᶜⁿ_n[n] | `diag_eq_canonical` | `Proof.lean` | stated |
-| `ss:i_geq_n` | Δ_i[n] = Δᶜⁿ_i[n] for i ≥ n | `eq_canonical_of_le` | `Proof.lean` | stated |
-| `ss:i_equals_n_minus_1`, `ss:proof` (`eq:main proof a`) | π_red ∂ of the deviation vanishes | `reduciblePart_tensorBoundary_deviation` | `Proof.lean` | stated |
-| `ss:i_equals_n_minus_1`, `ss:proof` | The deviation is a sum of partition chains | `exists_deviation_eq_sum_partitionChain` | `Proof.lean` | stated |
-| `ss:i_equals_n_minus_1` | (1 + T)Δ_{n-1}[n] = (1 + T)Δᶜⁿ_{n-1}[n] | `symmetrize_sub_diag` | `Proof.lean` | stated |
-| `ss:i_equals_n_minus_1` | Δ_{n-1}[n] + Δᶜⁿ_{n-1}[n] = ∑_{ξ{u}=1} ζ_{u} | `sub_diag_add_canonical` | `Proof.lean` | stated |
-| `ss:i_equals_n_minus_1`, last paragraph | ∂∑_{u∈S} ζ_{u} = 0 ⇒ ξ constant | `eq_empty_or_eq_univ_of_tensorBoundary_eq_zero` | `Proof.lean` | stated |
-| `ss:i_equals_n_minus_1`, `eq:bd_triangle`, n = 1 | ∂(Δ_0[1] + Δᶜⁿ_0[1]) = 0 | `tensorBoundary_sub_diag_deviation_zero` | `Proof.lean` | stated |
-| `ss:i_equals_n_minus_1`, `eq:bd_triangle`, n ≥ 2 | Same, from the induction hypothesis | `tensorBoundary_sub_diag_deviation_succ` | `Proof.lean` | stated |
-| `ss:i_equals_n_minus_1` | Δ_{n-1}[n] = T^ε Δᶜⁿ_{n-1}[n] | `sub_diag` | `Proof.lean` | stated |
+| `ss:i_geq_n` | Δ_i[n] = 0 for i > n | `eq_zero_of_lt` | `Proof.lean` | proved |
+| `ss:i_geq_n` | Δ_n[n] is 0 or ∅ ⊗ ∅ | `diag_eq_zero_or` | `Proof.lean` | proved |
+| `ss:i_geq_n`, first contradiction | Δ_n[n] = ∅⊗∅ ⇒ Δ_{n+1}[n+1] ≠ 0 | `diag_succ_ne_zero` | `Proof.lean` | proved |
+| `ss:i_geq_n`, second contradiction | Δ_{n+1}[n+1] = ∅⊗∅ ⇒ Δ_n[n] ≠ 0 | `diag_ne_zero_of_succ` | `Proof.lean` | proved |
+| `ss:i_geq_n`, zero case | All Δ_n[n] = 0 ⇒ Δ = 0 | `eq_zero_of_diag_eq_zero` | `Proof.lean` | proved |
+| `ss:i_geq_n` | Δ_n[n] = Δᶜⁿ_n[n] | `diag_eq_canonical` | `Proof.lean` | proved |
+| `ss:i_geq_n` | Δ_i[n] = Δᶜⁿ_i[n] for i ≥ n | `eq_canonical_of_le` | `Proof.lean` | proved |
+| `ss:i_equals_n_minus_1`, `ss:proof` (`eq:main proof a`) | π_red ∂ of the deviation vanishes | `reduciblePart_tensorBoundary_deviation` | `Proof.lean` | proved\* |
+| `ss:i_equals_n_minus_1`, `ss:proof` | The deviation is a sum of partition chains | `exists_deviation_eq_sum_partitionChain` | `Proof.lean` | proved\* |
+| `ss:i_equals_n_minus_1` | (1 + T)Δ_{n-1}[n] = (1 + T)Δᶜⁿ_{n-1}[n] | `symmetrize_sub_diag` | `Proof.lean` | proved |
+| `ss:i_equals_n_minus_1` | Δ_{n-1}[n] + Δᶜⁿ_{n-1}[n] = ∑_{ξ{u}=1} ζ_{u} | `sub_diag_add_canonical` | `Proof.lean` | proved |
+| `ss:i_equals_n_minus_1`, last paragraph | ∂∑_{u∈S} ζ_{u} = 0 ⇒ ξ constant | `eq_empty_or_eq_univ_of_tensorBoundary_eq_zero` | `Proof.lean` | proved |
+| `ss:i_equals_n_minus_1`, `eq:bd_triangle`, n = 1 | ∂(Δ_0[1] + Δᶜⁿ_0[1]) = 0 | `tensorBoundary_sub_diag_deviation_zero` | `Proof.lean` | proved\* |
+| `ss:i_equals_n_minus_1`, `eq:bd_triangle`, n ≥ 2 | Same, from the induction hypothesis | `tensorBoundary_sub_diag_deviation_succ` | `Proof.lean` | proved\* |
+| `ss:i_equals_n_minus_1` | Δ_{n-1}[n] = T^ε Δᶜⁿ_{n-1}[n] | `sub_diag` | `Proof.lean` | proved\* |
 | `ss:proof` | Definition of ε_i from Δ_i[i+1] | `epsilon` (definition) | `Proof.lean` | — |
-| `ss:proof` | Δ_i[i+1] = T^{ε_i} Δᶜⁿ_i[i+1] | `sub_diag_eq_twist_epsilon` | `Proof.lean` | stated |
-| `ss:proof` | (1 + T)Δ_i[n] = (1 + T)Δᶜⁿ_i[n] from level i+1 | `symmetrize_eq_of_succ` | `Proof.lean` | stated |
-| `ss:proof`, counting step | 2^{n-i} > 2 forces ξ ≡ ε | `choice_eq_of_eq_sum_partitionChain` | `Proof.lean` | stated |
-| `ss:proof`, induction step | Propagation of T^{ε} from n to n+1 | `eq_twist_succ` | `Proof.lean` | stated |
-| `ss:proof` | Δ_i[n] = T^{ε_i} Δᶜⁿ_i[n] for all i, n | `eq_twist_epsilon` | `Proof.lean` | stated |
-| `s:proof` | Classification, coefficient form | `classification` | `Proof.lean` | stated |
+| `ss:proof` | Δ_i[i+1] = T^{ε_i} Δᶜⁿ_i[i+1] | `sub_diag_eq_twist_epsilon` | `Proof.lean` | proved\* |
+| `ss:proof` | (1 + T)Δ_i[n] = (1 + T)Δᶜⁿ_i[n] from level i+1 | `symmetrize_eq_of_succ` | `Proof.lean` | proved\* |
+| `ss:proof`, counting step | 2^{n-i} > 2 forces ξ ≡ ε | `choice_eq_of_eq_sum_partitionChain` | `Proof.lean` | proved |
+| `ss:proof`, induction step | Propagation of T^{ε} from n to n+1 | `eq_twist_succ` | `Proof.lean` | proved\* |
+| `ss:proof` | Δ_i[n] = T^{ε_i} Δᶜⁿ_i[n] for all i, n | `eq_twist_epsilon` | `Proof.lean` | proved\* |
+| `s:proof` | Classification, coefficient form | `classification` | `Proof.lean` | proved\* |
+| — | Δ_i[n] and Δ_{i-1}[n] are irreducible chains | `IsIrreducible.chain`, `IsIrreducible.prev` | `Proof.lean` | proved |
+| — | Summands of Δ_i[n] have degree ≥ n | `IsCupIConstruction.card_add_card_le` | `Proof.lean` | proved |
+| — | The identity solved for ∂Δ_i[n] | `IsCupIConstruction.tensorBoundary_eq` | `Proof.lean` | proved |
+| `ss:i_equals_n_minus_1`, `ss:proof` | ∂(Δ_i[n+1] + T^ε Δᶜⁿ_i[n+1]) = (1+T)Δ_{i-1}[n+1] + (1+T)Δᶜⁿ_{i-1}[n+1] | `tensorBoundary_deviation` | `Proof.lean` | proved\* |
+| `ss:i_geq_n`, `ss:i_equals_n_minus_1` | (1+T)Δᶜⁿ_{n-1}[n] = ∑_u ζ_{u}, and ∂(∅ ⊗ ∅) equals it | `symmetrize_canonical_sub_diag`, `tensorBoundary_tensor_empty_empty` | `Proof.lean` | proved |
+| `ss:i_geq_n` | ⟨∂ζ; {u} ⊗ {u}⟩ = ⟨ζ; ∅ ⊗ {u}⟩ + ⟨ζ; {u} ⊗ ∅⟩ | `tensorBoundary_apply_singleton_self` | `Proof.lean` | proved |
+| `ss:i_geq_n` | Δ_n[n] = ∅ ⊗ ∅ ⇒ (1+T)Δ_{n-1}[n] = (1+T)Δᶜⁿ_{n-1}[n] | `symmetrize_sub_diag_of_diag` | `Proof.lean` | proved |
+| `ss:i_geq_n` | Δ_n[n], Δ_{n+1}[n+1] both zero or both ∅ ⊗ ∅ | `diag_eq_zero_iff_succ` | `Proof.lean` | proved |
+| `ss:i_equals_n_minus_1` | Coefficients of ∑_{u∈S} ζ_{u} at ∅ ⊗ {w}, {w} ⊗ ∅ | `sum_partitionChain_singleton_apply` | `Proof.lean` | proved |
+| `ss:i_equals_n_minus_1` | eq:bd_triangle ⇒ ξ constant ⇒ Δ_{n-1}[n] = T^ε Δᶜⁿ_{n-1}[n] | `sub_diag_of_tensorBoundary_eq_zero` | `Proof.lean` | proved |
+| `ss:proof`, counting step | Coefficients of ∑_U U^ξ ⊗ U^ξ̄ at a partition of U₀ | `sum_twist_tensor_parityPart_apply` | `Proof.lean` | proved |
+| `ss:proof`, "2^{n-i} > 2" | A set with ≥ 2 elements has a partition other than p, Tp | `exists_partition_ne` | `Proof.lean` | proved |
+| `ss:proof`, "fixed by T" | T^ε Δᶜⁿ_i[n] = Δᶜⁿ_i[n] for n ≤ i | `twist_canonical_of_le` | `Proof.lean` | proved |
 
 ## Bridge to the paper's formulation (deliverable 3, not part of certificate version 1)
 
