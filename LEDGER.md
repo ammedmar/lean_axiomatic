@@ -8,7 +8,8 @@ checked with `#print axioms`).
 All Lean declarations are in the namespace `LeanAxiomatic`. Files are in
 `LeanAxiomatic/`. The statement phase for certificate version 1 (coefficient
 families, deliverable 1 of `FORMALIZATION_PLAN.md`) was completed on
-8 November 2026; proofs await the owner's approval of `Main.lean`.
+8 November 2026. The owner approved `Main.lean` on 9 November 2026 and the
+proof phase began.
 
 ## Chain complex W
 
@@ -28,25 +29,29 @@ families, deliverable 1 of `FORMALIZATION_PLAN.md`) was completed on
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| — | Coefficients of a basis element | `tensor_apply` | `Chains.lean` | stated |
-| — | T is an involution | `transpose_transpose` | `Chains.lean` | stated |
-| — | T is additive | `transpose_add` | `Chains.lean` | stated |
-| — | T(V ⊗ W) = W ⊗ V | `transpose_tensor` | `Chains.lean` | stated |
-| — | T^ε is additive | `twist_add` | `Chains.lean` | stated |
-| — | T^ε commutes with sums | `twist_sum` | `Chains.lean` | stated |
-| — | (1 + T)ζ is fixed by T | `transpose_symmetrize` | `Chains.lean` | stated |
-| — | (1 + T)T^ε = (1 + T) | `symmetrize_twist` | `Chains.lean` | stated |
-| — | 1 + T is additive | `symmetrize_add` | `Chains.lean` | stated |
-| `s:proof` ("used without further mention") | Symmetric basis elements have coefficient 0 in the image of 1 + T | `symmetrize_apply_self` | `Chains.lean` | stated |
-| — | ∂ is additive | `tensorBoundary_add` | `Chains.lean` | stated |
-| — | ∂0 = 0 | `tensorBoundary_zero` | `Chains.lean` | stated |
-| — | ∂ commutes with sums | `tensorBoundary_sum` | `Chains.lean` | stated |
-| — | ∂ of a basis element | `tensorBoundary_tensor` | `Chains.lean` | stated |
-| — | ∂ commutes with T | `tensorBoundary_transpose` | `Chains.lean` | stated |
-| — | ∂ commutes with T^ε | `tensorBoundary_twist` | `Chains.lean` | stated |
-| — | ∑ⱼ P(δⱼ)^{⊗2} is additive | `faceSum_add` | `Chains.lean` | stated |
-| `ss:i_equals_n_minus_1`, `ss:proof` | Coface maps commute with T | `faceSum_twist` | `Chains.lean` | stated |
-| `ss:i_equals_n_minus_1`, `ss:proof` | Δ_i ∂[n+1] determined by Δ_i[n], up to twist | `Family.onBoundary_succ_of_eq_twist` | `Chains.lean` | stated |
+| — | Coefficients of a basis element | `tensor_apply` | `Chains.lean` | proved |
+| — | T is an involution | `transpose_transpose` | `Chains.lean` | proved |
+| — | T is additive | `transpose_add` | `Chains.lean` | proved |
+| — | T(V ⊗ W) = W ⊗ V | `transpose_tensor` | `Chains.lean` | proved |
+| — | T^ε is additive | `twist_add` | `Chains.lean` | proved |
+| — | T^ε commutes with sums | `twist_sum` | `Chains.lean` | proved |
+| — | (1 + T)ζ is fixed by T | `transpose_symmetrize` | `Chains.lean` | proved |
+| — | (1 + T)T^ε = (1 + T) | `symmetrize_twist` | `Chains.lean` | proved |
+| — | 1 + T is additive | `symmetrize_add` | `Chains.lean` | proved |
+| `s:proof` ("used without further mention") | Symmetric basis elements have coefficient 0 in the image of 1 + T | `symmetrize_apply_self` | `Chains.lean` | proved |
+| — | ∂ is additive | `tensorBoundary_add` | `Chains.lean` | proved |
+| — | ∂0 = 0 | `tensorBoundary_zero` | `Chains.lean` | proved |
+| — | ∂ commutes with sums | `tensorBoundary_sum` | `Chains.lean` | proved |
+| — | ∂ of a basis element | `tensorBoundary_tensor` | `Chains.lean` | proved |
+| — | ∂ commutes with T | `tensorBoundary_transpose` | `Chains.lean` | proved |
+| — | ∂ commutes with T^ε | `tensorBoundary_twist` | `Chains.lean` | proved |
+| — | ∑ⱼ P(δⱼ)^{⊗2} is additive | `faceSum_add` | `Chains.lean` | proved |
+| `ss:i_equals_n_minus_1`, `ss:proof` | Coface maps commute with T | `faceSum_twist` | `Chains.lean` | proved |
+| `ss:i_equals_n_minus_1`, `ss:proof` | Δ_i ∂[n+1] determined by Δ_i[n], up to twist | `Family.onBoundary_succ_of_eq_twist` | `Chains.lean` | proved |
+| — | T commutes with scalars and sums | `transpose_smul`, `transpose_sum` | `Chains.lean` | proved |
+| — | T ∂(V ⊗ W) = ∂(W ⊗ V) | `transpose_boundaryOfBasis` | `Chains.lean` | proved |
+| — | Pushforwards and P(δⱼ)^{⊗2} are additive | `pushforward_add`, `cofacePush_add` | `Chains.lean` | proved |
+| — | P(δⱼ)^{⊗2} commutes with T | `cofacePush_transpose` | `Chains.lean` | proved |
 
 ## Canonical construction (`sec/existence.tex`)
 
