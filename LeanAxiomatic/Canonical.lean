@@ -15,12 +15,37 @@ variable {n : ℕ}
 /-- `U^0` and `U^1` together make up `U`. -/
 lemma parityPart_zero_union_one (U : DeletedVertices n) :
     parityPart U 0 ∪ parityPart U 1 = U := by
-  sorry
+  ext u
+  -- `ind_U(u)` is a remainder modulo `2`, so it is `0` or `1`
+  have hmod : indexParity U u = 0 ∨ indexParity U u = 1 := Nat.mod_two_eq_zero_or_one _
+  simp only [parityPart, Finset.mem_union, Finset.mem_filter]
+  constructor
+  · rintro (⟨hu, _⟩ | ⟨hu, _⟩) <;> exact hu
+  · intro hu
+    rcases hmod with h | h
+    · exact Or.inl ⟨hu, h⟩
+    · exact Or.inr ⟨hu, h⟩
 
 /-- `U^0` and `U^1` are disjoint. -/
 lemma disjoint_parityPart_zero_one (U : DeletedVertices n) :
     Disjoint (parityPart U 0) (parityPart U 1) := by
-  sorry
+  rw [Finset.disjoint_left]
+  intro u h₀ h₁
+  simp only [parityPart, Finset.mem_filter] at h₀ h₁
+  -- `ind_U(u)` cannot be both `0` and `1`
+  exact absurd (h₀.2.symm.trans h₁.2) zero_ne_one
+
+/-- The parity split `U ↦ (U^0, U^1)`, which parameterizes the summands
+`U^0 ⊗ U^1` of the canonical elements. -/
+def paritySplit (U : DeletedVertices n) : DeletedVertices n × DeletedVertices n :=
+  (parityPart U 0, parityPart U 1)
+
+/-- The parity split is injective, since `U = U^0 ∪ U^1` ("they are parameterized
+by `U = U^0 ∪ U^1`", `sec/freeness.tex`). -/
+lemma paritySplit_injective : Function.Injective (paritySplit (n := n)) := by
+  intro U U' h
+  simp only [paritySplit, Prod.mk.injEq] at h
+  rw [← parityPart_zero_union_one U, ← parityPart_zero_union_one U', h.1, h.2]
 
 /-- The coefficient of `V ⊗ W` in `Δᶜⁿ_i[n]` is `1` exactly when `U = V ∪ W` has
 `n - i` elements and `V = U^0`, `W = U^1`. -/

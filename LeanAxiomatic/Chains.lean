@@ -35,6 +35,10 @@ lemma transpose_add (ζ η : TensorChain n) :
     transpose (ζ + η) = transpose ζ + transpose η :=
   rfl
 
+/-- `T 0 = 0`. -/
+lemma transpose_zero : transpose (0 : TensorChain n) = 0 :=
+  rfl
+
 /-- `T` commutes with scalars. -/
 lemma transpose_smul (a : ZMod 2) (ζ : TensorChain n) :
     transpose (a • ζ) = a • transpose ζ :=
@@ -58,6 +62,10 @@ lemma twist_add (ε : Bool) (ζ η : TensorChain n) :
     twist ε (ζ + η) = twist ε ζ + twist ε η := by
   cases ε <;> simp [twist, transpose_add]
 
+/-- `T^ε 0 = 0`. -/
+lemma twist_zero (ε : Bool) : twist ε (0 : TensorChain n) = 0 := by
+  cases ε <;> rfl
+
 /-- `T^ε` commutes with finite sums. -/
 lemma twist_sum {ι : Type*} (s : Finset ι) (ε : Bool) (f : ι → TensorChain n) :
     twist ε (∑ k ∈ s, f k) = ∑ k ∈ s, twist ε (f k) := by
@@ -79,6 +87,10 @@ lemma symmetrize_twist (ε : Bool) (ζ : TensorChain n) :
   · -- `(1 + T) T ζ = T ζ + T T ζ = T ζ + ζ`
     show transpose ζ + transpose (transpose ζ) = ζ + transpose ζ
     rw [transpose_transpose, add_comm]
+
+/-- `(1 + T) 0 = 0`. -/
+lemma symmetrize_zero : symmetrize (0 : TensorChain n) = 0 :=
+  rfl
 
 /-- `(1 + T)` is additive. -/
 lemma symmetrize_add (ζ η : TensorChain n) :

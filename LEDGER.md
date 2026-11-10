@@ -48,6 +48,7 @@ proof phase began.
 | — | ∑ⱼ P(δⱼ)^{⊗2} is additive | `faceSum_add` | `Chains.lean` | proved |
 | `ss:i_equals_n_minus_1`, `ss:proof` | Coface maps commute with T | `faceSum_twist` | `Chains.lean` | proved |
 | `ss:i_equals_n_minus_1`, `ss:proof` | Δ_i ∂[n+1] determined by Δ_i[n], up to twist | `Family.onBoundary_succ_of_eq_twist` | `Chains.lean` | proved |
+| — | T, T^ε, 1 + T kill 0 | `transpose_zero`, `twist_zero`, `symmetrize_zero` | `Chains.lean` | proved |
 | — | T commutes with scalars and sums | `transpose_smul`, `transpose_sum` | `Chains.lean` | proved |
 | — | T ∂(V ⊗ W) = ∂(W ⊗ V) | `transpose_boundaryOfBasis` | `Chains.lean` | proved |
 | — | Pushforwards and P(δⱼ)^{⊗2} are additive | `pushforward_add`, `cofacePush_add` | `Chains.lean` | proved |
@@ -57,8 +58,9 @@ proof phase began.
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `sec/existence.tex` | U = U⁰ ∪ U¹ | `parityPart_zero_union_one` | `Canonical.lean` | stated |
-| `sec/existence.tex` | U⁰ ∩ U¹ = ∅ | `disjoint_parityPart_zero_one` | `Canonical.lean` | stated |
+| `sec/existence.tex` | U = U⁰ ∪ U¹ | `parityPart_zero_union_one` | `Canonical.lean` | proved |
+| `sec/existence.tex` | U⁰ ∩ U¹ = ∅ | `disjoint_parityPart_zero_one` | `Canonical.lean` | proved |
+| `sec/freeness.tex` ("parameterized by U = U⁰ ∪ U¹") | The parity split U ↦ (U⁰, U¹) and its injectivity | `paritySplit`, `paritySplit_injective` | `Canonical.lean` | proved |
 | `sec/existence.tex` | Coefficients of the canonical elements | `canonical_apply` | `Canonical.lean` | stated |
 | `sec/existence.tex` | Canonical elements vanish for i > n | `canonical_eq_zero_of_lt` | `Canonical.lean` | stated |
 | `ss:canonical_special_cases` | Δᶜⁿ_n[n] = ∅ ⊗ ∅ | `canonical_self` | `Canonical.lean` | stated |
@@ -99,10 +101,13 @@ proof phase began.
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `l:dual_axioms` (2), as used in `sec/freeness.tex` | Free constructions have free-support chains for i ≠ n | `IsFree.isFreeChain` | `Freeness.lean` | stated |
-| `l:freeness` | Free chain determined by its symmetrization up to transposition of summands | `existsUnique_eq_sum_twist` | `Freeness.lean` | stated |
-| `c:free_zero` | Free chain with (1 + T)ζ = 0 is zero | `eq_zero_of_symmetrize_eq_zero` | `Freeness.lean` | stated |
-| `c:free_xi` | Free chain with (1 + T)ζ = (1 + T)Δᶜⁿ_i[n] is ∑ U^ξ ⊗ U^ξ̄ (assumes i < n) | `exists_eq_sum_twist_parityPart` | `Freeness.lean` | stated |
+| `l:dual_axioms` (2), as used in `sec/freeness.tex` | Free constructions have free-support chains for i ≠ n | `IsFree.isFreeChain` | `Freeness.lean` | proved |
+| `l:freeness` | Free chain determined by its symmetrization up to transposition of summands | `existsUnique_eq_sum_twist` | `Freeness.lean` | proved |
+| `c:free_zero` | Free chain with (1 + T)ζ = 0 is zero | `eq_zero_of_symmetrize_eq_zero` | `Freeness.lean` | proved |
+| `c:free_xi` | Free chain with (1 + T)ζ = (1 + T)Δᶜⁿ_i[n] is ∑ U^ξ ⊗ U^ξ̄ (assumes i < n) | `exists_eq_sum_twist_parityPart` | `Freeness.lean` | proved |
+| `l:freeness` (proof), "⟨(1+T)ζ; b⟩ = ⟨ζ; b⟩ + ⟨ζ; Tb⟩" | Coefficients of ∑_{b∈Λ} b and of its symmetrization | `sum_tensor_apply`, `symmetrize_sum_tensor_apply` | `Freeness.lean` | proved |
+| `l:freeness` (proof) | Coefficients of ∑_{b∈Λ} T^{ξ(b)} b | `twist_tensor`, `sum_twist_tensor_apply` | `Freeness.lean` | proved |
+| `sec/freeness.tex`, paragraph before `c:free_zero` | The U⁰ ⊗ U¹ (U ≠ ∅) are not symmetric and pairwise not transposes | `paritySplit_swap_ne` | `Freeness.lean` | proved |
 
 ## Main proof (`sec/proof.tex`)
 
