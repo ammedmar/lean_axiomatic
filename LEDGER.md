@@ -251,16 +251,19 @@ casts from the face relations.
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
 | `ss:naturality`, `ss:axioms_revisited` | The coefficient family of a construction | `toFamily` | `Bridge/Correspondence.lean` | definition |
-| `ss:naturality`, `ss:axioms_revisited` | It is a cup-i construction in coefficient form | `isCupIConstruction_toFamily` | `Bridge/Correspondence.lean` | stated |
+| `ss:naturality`, `ss:axioms_revisited` | It is a cup-i construction in coefficient form | `isCupIConstruction_toFamily` | `Bridge/Correspondence.lean` | proved |
 | `ss:naturality` (`Δ_i(x) = P(x)^{⊗2} Δ_i[m]`) | The products defined by a family, bilinear | `faceTerm`, `faceTerm_add`, `faceTerm_smul`, `ofFamilyCup`, `ofFamilyCup_apply` | `Bridge/Correspondence.lean` | proved / definitions |
-| `ss:naturality` | Degree, identity and naturality of these products | `ofFamilyCup_degree`, `ofFamilyCup_identity`, `ofFamilyCup_natural` | `Bridge/Correspondence.lean` | stated |
+| `ss:naturality` | The three terms of the identity as pairings with `Δ_i ∂[n]` and the two halves of `∂Δ_i[n]`; the left side as a pairing with `(1+T)Δ_{i-1}[n]` | `faceTerm_δ`, `faceTerm_coboundary`, `coboundary_ofFamilyCup`, `ofFamilyCup_coboundary_left`, `ofFamilyCup_coboundary_right`, `ofFamilyCup_identity_formula`, `ofFamilyCup_prev_formula` | `Bridge/Correspondence.lean` | proved |
+| `ss:naturality` | Degree, identity and naturality of these products | `ofFamilyCup_degree`, `ofFamilyCup_identity`, `ofFamilyCup_natural` | `Bridge/Correspondence.lean` | proved |
 | `ss:naturality` | The construction of a coefficient family | `ofFamily` | `Bridge/Correspondence.lean` | definition |
-| `ss:naturality`, first sentence | A construction is determined by its values on the `Δₛ[n]` | `CupIConstruction.ext_of_eq_on_stdSimplex` | `Bridge/Correspondence.lean` | stated |
-| `ss:naturality` | The two assignments are inverse | `toFamily_ofFamily`, `ofFamily_toFamily_stdSimplex`, `ofFamily_toFamily`, `toFamily_injective` | `Bridge/Correspondence.lean` | stated (`ofFamily_toFamily`, `toFamily_injective` derived) |
-| `s:statement` (non-zero) | Non-zero ↔ non-zero family | `isNonzero_iff` | `Bridge/Axioms.lean` | stated |
-| `l:dual_axioms` (1), (2) | Irreducible, free ↔ coefficient form | `isIrreducible_iff`, `isFree_iff` | `Bridge/Axioms.lean` | stated |
-| `s:statement` (automorphisms of W) | Isomorphic ↔ twist of families | `isIsomorphic_iff` | `Bridge/Axioms.lean` | stated |
-| `ss:main_theorem` ("Furthermore, it is simplicial") | Isomorphisms preserve simpliciality | `CupIConstruction.IsIsomorphic.isSimplicial` | `Bridge/Axioms.lean` | stated |
+| `ss:naturality`, first sentence | A construction is determined by its values on the `Δₛ[n]` | `CupIConstruction.ext_of_eq_on_stdSimplex` | `Bridge/Correspondence.lean` | proved |
+| D2 (finiteness), `ss:axioms_revisited` | Basis cochains `d_U[n]^∗` of `Δₛ[n]`, their coefficients, and the expansion of every cochain of `Δₛ[n]` | `stdSimplex.basisCochain`, `faceTerm_basisCochain`, `cochain_eq_sum_basisCochain`, `sum_mul_faceTerm_basisCochain` | `Bridge/Correspondence.lean` | proved |
+| `ss:naturality` (`Δ_i(x) = P(x)^{⊗2}Δ_i[m]`) | The products of a construction are those of its coefficient family | `cup_eq_ofFamilyCup` | `Bridge/Correspondence.lean` | proved |
+| `ss:naturality` | The two assignments are inverse | `toFamily_ofFamily`, `ofFamily_toFamily_stdSimplex`, `ofFamily_toFamily`, `toFamily_injective` | `Bridge/Correspondence.lean` | proved |
+| `s:statement` (non-zero) | Non-zero ↔ non-zero family | `isNonzero_iff` | `Bridge/Axioms.lean` | proved |
+| `l:dual_axioms` (1), (2) | Irreducible, free ↔ coefficient form | `isIrreducible_iff`, `isFree_iff` | `Bridge/Axioms.lean` | stated; **the `←` directions are false** with the axioms quantified over all semi-simplicial sets (12 November 2026, see the plan) |
+| `s:statement` (automorphisms of W) | Isomorphic ↔ twist of families | `isIsomorphic_iff` | `Bridge/Axioms.lean` | proved |
+| `ss:main_theorem` ("Furthermore, it is simplicial") | Isomorphisms preserve simpliciality | `CupIConstruction.IsIsomorphic.isSimplicial` | `Bridge/Axioms.lean` | proved |
 | `eq:codegeneracies`, simplicial identities | Faces of a degenerate simplex | `deletedFace_σ` | `Bridge/Simplicial.lean` | stated |
 | `l:simplicial_from_semisimplicial` | Simplicial ↔ codegeneracy criterion | `isSimplicial_iff` | `Bridge/Simplicial.lean` | stated |
 

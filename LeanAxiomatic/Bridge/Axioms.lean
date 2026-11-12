@@ -15,7 +15,20 @@ namespace LeanAxiomatic
 /-- Non-zero constructions have non-zero coefficient families: the products on `X` are
 determined by the family through `ofFamily_toFamily`. -/
 theorem isNonzero_iff (C : CupIConstruction) : C.IsNonzero ↔ IsNonzero (toFamily C) := by
-  sorry
+  constructor
+  · -- a non-zero product has a non-zero coefficient in its formula
+    rintro ⟨X, i, α, β, h⟩
+    rw [cup_eq_ofFamilyCup] at h
+    obtain ⟨n, hn⟩ := Function.ne_iff.mp h
+    obtain ⟨x, hx⟩ := Function.ne_iff.mp hn
+    rw [ofFamilyCup_apply] at hx
+    obtain ⟨p, -, hp⟩ := Finset.exists_ne_zero_of_sum_ne_zero hx
+    exact ⟨i, n, fun h0 => hp (by rw [h0, Pi.zero_apply, zero_mul])⟩
+  · -- a non-zero coefficient is the value of a product of basis cochains
+    rintro ⟨i, n, h⟩
+    obtain ⟨p, hp⟩ := Function.ne_iff.mp h
+    exact ⟨Δₛ[n], i, stdSimplex.basisCochain n p.1, stdSimplex.basisCochain n p.2,
+      fun h0 => hp (by unfold toFamily; rw [h0]; rfl)⟩
 
 /-- `l:dual_axioms` (1): irreducibility is `V ∩ W = ∅` for every summand `V ⊗ W` of
 every `Δ_i[n]`. -/
@@ -31,12 +44,38 @@ theorem isFree_iff (C : CupIConstruction) : C.IsFree ↔ IsFree (toFamily C) := 
 `ε : ℕ → {0, 1}` independent of `n`. -/
 theorem isIsomorphic_iff (C C' : CupIConstruction) :
     C.IsIsomorphic C' ↔ ∃ ε : ℕ → Bool, ∀ i n, toFamily C' i n = twist (ε i) (toFamily C i n) := by
-  sorry
+  constructor
+  · -- exchanging the arguments of `∪_i` transposes the coefficients
+    rintro ⟨ε, hε⟩
+    refine ⟨ε, fun i n => ?_⟩
+    funext ⟨V, W⟩
+    unfold toFamily
+    rw [hε]
+    cases ε i <;> rfl
+  · -- conversely, through the formula for the products in terms of the coefficients
+    rintro ⟨ε, hε⟩
+    refine ⟨ε, fun X i α β => ?_⟩
+    have hfam : toFamily C' = fun i n => twist (ε i) (toFamily C i n) := funext₂ hε
+    rw [cup_eq_ofFamilyCup C', cup_eq_ofFamilyCup C, hfam]
+    funext n x
+    cases h : ε i
+    · simp only [h, Bool.false_eq_true, ite_false, ofFamilyCup_apply, twist_false]
+    · simp only [h, ite_true, ofFamilyCup_apply, twist_true]
+      -- the transposed family pairs with `β ⊗ α`
+      refine Fintype.sum_equiv (Equiv.prodComm _ _) _ _ (fun p => ?_)
+      change toFamily C i n (p.2, p.1) * (faceTerm α x p.1 * faceTerm β x p.2) =
+        toFamily C i n (p.2, p.1) * (faceTerm β x p.2 * faceTerm α x p.1)
+      rw [mul_comm (faceTerm α x p.1)]
 
 /-- Exchanging the arguments of `∪_i` preserves the vanishing on degenerate simplices, so
 isomorphic constructions are simplicial together. -/
 theorem CupIConstruction.IsIsomorphic.isSimplicial {C C' : CupIConstruction}
     (h : C.IsIsomorphic C') (hC : C.IsSimplicial) : C'.IsSimplicial := by
-  sorry
+  obtain ⟨ε, hε⟩ := h
+  intro X i α β hα hβ
+  rw [hε]
+  split_ifs
+  · exact hC X i β α hβ hα
+  · exact hC X i α β hα hβ
 
 end LeanAxiomatic
