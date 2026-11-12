@@ -193,40 +193,45 @@ identity").
 Design in `FORMALIZATION_PLAN.md` (D1–D6). `MainBridge.lean` is the second
 trusted statement file; it imports only Mathlib and the definition files
 `Bridge/SemiSimplicial.lean`, `Bridge/Faces.lean`, `Bridge/Cochains.lean`.
-Statement phase completed on 10 November 2026; proofs await the owner's review
-of `MainBridge.lean`.
+Statement phase completed on 10 November 2026; the owner approved
+`MainBridge.lean` on 12 November 2026 and the proofs began. The dimension of a
+face `d_U x` is now given by a hypothesis `|{0,…,n} ∖ U| = m + 1` instead of
+being computed as `n - |U|` (recorded in the plan, D1), which removes all
+casts from the face relations.
 
 ### Semi-simplicial sets (`Bridge/SemiSimplicial.lean`, Mathlib style, Mathlib only)
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `sec/preliminaries.tex` | Cofaces of the semi-simplex category and compatibility with `SimplexCategory.δ` | `SemiSimplexCategory.δ`, `homEquiv_δ`, `toSimplexCategory_map_δ` | `Bridge/SemiSimplicial.lean` | δ, `homEquiv_δ` proved; `toSimplexCategory_map_δ` stated |
+| `sec/preliminaries.tex` | Cofaces of the semi-simplex category and compatibility with `SimplexCategory.δ` | `SemiSimplexCategory.δ`, `homEquiv_δ`, `toSimplexCategory_map_δ` | `Bridge/SemiSimplicial.lean` | proved |
+| `e:cosimplicial identities` | `δ_j δ_i = δ_i δ_{j-1}` for `i < j`, and `d_i d_{j+1} = d_j d_i` | `SemiSimplexCategory.δ_comp_δ`, `SemiSimplicialObject.δ_comp_δ` | `Bridge/SemiSimplicial.lean` | proved |
 | `st:chains_functor_equivalence` (on morphisms) | Morphisms `⦋m⦌ₛ ⟶ ⦋n⦌ₛ` ↔ subsets of cardinality m+1 | `homOfFinset`, `image`, `homEquivFinset`, `image_homOfFinset` | `Bridge/SemiSimplicial.lean` | proved |
-| — | Image of `δ i` is the complement of `{i}` | `image_δ` | `Bridge/SemiSimplicial.lean` | stated |
+| — | Image of `δ i` is the complement of `{i}` | `image_δ` | `Bridge/SemiSimplicial.lean` | proved |
 | `s:statement` ("contravariant functors from the injective simplex category") | Semi-simplicial objects, face maps `d_i` and faces along a subset of retained vertices | `SemiSimplicialObject`, `.δ`, `.face`, `face_naturality` | `Bridge/SemiSimplicial.lean` | proved |
-| — | Faces along the full set and composition of faces | `face_univ`, `face_face` | `Bridge/SemiSimplicial.lean` | stated |
-| `s:statement` ("simplicial sets without degeneracy maps") | Underlying semi-simplicial object of a simplicial object; `SSet.toSemiSSet` | `SimplicialObject.toSemiSimplicialObject`, `toSemiSimplicialObject_δ`, `SSet.toSemiSSet` | `Bridge/SemiSimplicial.lean` | definitions; `toSemiSimplicialObject_δ` stated |
+| — | Faces along the full set and composition of faces | `face_univ`, `face_face` | `Bridge/SemiSimplicial.lean` | proved |
+| `s:statement` ("simplicial sets without degeneracy maps") | Underlying semi-simplicial object of a simplicial object; `SSet.toSemiSSet` | `SimplicialObject.toSemiSimplicialObject`, `toSemiSimplicialObject_δ`, `SSet.toSemiSSet` | `Bridge/SemiSimplicial.lean` | proved |
 | `sec/preliminaries.tex` (standard simplicial set), `ss:naturality` | Semi-simplicial sets, standard semi-simplices `Δₛ[n]`, their simplices as morphisms, Yoneda | `SemiSSet`, `stdSimplex`, `stdSimplex.objEquiv`, `yonedaEquiv`, `stdSimplex.top` | `Bridge/SemiSimplicial.lean` | definitions |
-| `ss:naturality` (pointwise Yoneda) | The map classifying `x` sends `[n]` to `x` and `f` to `X.map f.op x` | `yonedaEquiv_symm_app_top`, `yonedaEquiv_symm_app` | `Bridge/SemiSimplicial.lean` | stated |
-| D2 (finiteness) | `Δₛ[n]` has finitely many simplices, none above dimension n | `stdSimplex.isEmpty_obj`, `Finite` instance | `Bridge/SemiSimplicial.lean` | stated |
+| `ss:naturality` (pointwise Yoneda) | The map classifying `x` sends `[n]` to `x` and `f` to `X.map f.op x`; functoriality of `Δₛ[n]` on simplices | `yonedaEquiv_symm_app_top`, `yonedaEquiv_symm_app`, `stdSimplex.map_app_objEquiv_symm`, `stdSimplex.obj_map_objEquiv_symm` | `Bridge/SemiSimplicial.lean` | proved |
+| D2 (finiteness) | `Δₛ[n]` has finitely many simplices, none above dimension n | `stdSimplex.isEmpty_obj`, `stdSimplex.fintypeObj` | `Bridge/SemiSimplicial.lean` | proved |
 
 ### Faces by deleted vertices (`Bridge/Faces.lean`)
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `sec/preliminaries.tex` (`d_U`) | The face `d_U x` of dimension n − \|U\| | `card_univ_sdiff_eq`, `deletedFace` | `Bridge/Faces.lean` | proved / definition |
-| — | `d_∅ x = x`, `d_{j} = d_j`, naturality of `d_U` | `deletedFace_empty`, `deletedFace_singleton`, `deletedFace_naturality` | `Bridge/Faces.lean` | stated |
-| `sec/preliminaries.tex` ("(proper) face") | `y = d_U x` for some (non-empty) `U` | `IsFace`, `IsProperFace`, `IsFace.refl`, `IsProperFace.lt` | `Bridge/Faces.lean` | definitions; `refl` proved, `lt` stated |
-| `st:chains_functor_equivalence` (on simplices) | Every simplex of `Δₛ[n]` is `d_U [n]` for a unique `U` | `stdSimplex.deletedFace`, `stdSimplex.deletedFace_injective`, `stdSimplex.exists_eq_deletedFace` | `Bridge/Faces.lean` | stated |
+| `sec/preliminaries.tex` (`d_U`) | The face `d_U x`, of the dimension `m` with \|{0,…,n} ∖ U\| = m + 1 | `card_univ_sdiff_eq`, `deletedFace`, `deletedFace_congr` | `Bridge/Faces.lean` | proved |
+| `st:chains_functor_equivalence` (proof), `∂ d_U[n] = ∑ d_{ū.U}[n]` | `d_j (d_U x) = d_{U ∪ {v}} x` for `v` the `j`-th retained vertex | `retainedVertex`, `card_univ_sdiff_insert`, `δ_deletedFace` | `Bridge/Faces.lean` | proved |
+| — | `d_∅ x = x`, `d_{j} = d_j`, naturality of `d_U` | `deletedFace_empty`, `deletedFace_singleton`, `deletedFace_naturality` | `Bridge/Faces.lean` | proved |
+| `sec/preliminaries.tex` ("(proper) face") | `y = d_U x` for some (non-empty) `U` | `IsFace`, `IsProperFace`, `IsFace.refl`, `IsProperFace.lt` | `Bridge/Faces.lean` | proved |
+| `st:chains_functor_equivalence` (on simplices) | Every simplex of `Δₛ[n]` is `d_U [n]` for a unique `U` | `stdSimplex.deletedFace`, `stdSimplex.deletedFace_injective`, `stdSimplex.exists_eq_deletedFace` | `Bridge/Faces.lean` | proved |
 
 ### Cochains (`Bridge/Cochains.lean`)
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `sec/preliminaries.tex` (normalized cochains) | Cochains, degree, coboundary `δ = ∑ d_j^∗`, `δδ = 0`, degree of `δα` | `Cochain`, `Cochain.HasDegree`, `coboundary`, `coboundary_coboundary`, `HasDegree.coboundary` | `Bridge/Cochains.lean` | definitions; the two lemmas stated |
-| `s:statement` (naturality) | Pullback of cochains and its compatibility with `δ` | `pullback`, `pullback_coboundary` | `Bridge/Cochains.lean` | definition; lemma stated |
-| `s:statement` ("identify simplices with their cochain basis elements") | Indicator cochains | `indicator`, `indicator_hasDegree`, `indicator_apply` | `Bridge/Cochains.lean` | definition; lemmas stated |
-| D2 (finiteness) | Cochains of a finite semi-simplicial set are sums of indicators | `eq_sum_indicator_of_finite` | `Bridge/Cochains.lean` | stated |
+| `sec/preliminaries.tex` (normalized cochains) | Cochains, degree, coboundary `δ = ∑ d_j^∗`, `δδ = 0`, degree of `δα` | `Cochain`, `Cochain.HasDegree`, `coboundary`, `coboundary_coboundary`, `HasDegree.coboundary` | `Bridge/Cochains.lean` | proved |
+| `s:statement` (naturality) | Pullback of cochains and its compatibility with `δ` | `pullback`, `pullback_coboundary` | `Bridge/Cochains.lean` | proved |
+| `s:statement` ("identify simplices with their cochain basis elements") | Indicator cochains | `indicator`, `indicator_hasDegree`, `indicator_apply` | `Bridge/Cochains.lean` | proved |
+| D2 (finiteness) | Cochains of a finite semi-simplicial set are sums of indicators | `eq_sum_indicator_of_finite` | `Bridge/Cochains.lean` | proved |
 | `sec/preliminaries.tex` (normalized cochains of a simplicial set), D4 | Vanishing on degenerate simplices | `SSet.VanishesOnDegenerate` | `Bridge/Cochains.lean` | definition |
 
 ### Trusted statement (`MainBridge.lean`)

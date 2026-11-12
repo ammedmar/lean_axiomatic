@@ -3,6 +3,7 @@ import Mathlib.AlgebraicTopology.SimplicialObject.Basic
 import Mathlib.AlgebraicTopology.SimplicialSet.Basic
 import Mathlib.CategoryTheory.Yoneda
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Semi-simplicial objects and semi-simplicial sets
@@ -52,8 +53,18 @@ lemma homEquiv_δ {n : ℕ} (i : Fin (n + 2)) : homEquiv (δ i) = Fin.succAboveO
 /-- The coface `δ i` of the semi-simplex category maps to the coface `δ i` of the
 simplex category. -/
 lemma toSimplexCategory_map_δ {n : ℕ} (i : Fin (n + 2)) :
-    toSimplexCategory.map (δ i) = SimplexCategory.δ i := by
-  sorry
+    toSimplexCategory.map (δ i) = SimplexCategory.δ i :=
+  rfl
+
+/-- The cosimplicial identity `δ_j δ_i = δ_i δ_{j-1}` for `i < j` (`e:cosimplicial identities`),
+in the form `δ i ≫ δ j.succ = δ j ≫ δ i.castSucc` for `i ≤ j`, transported from
+`SimplexCategory.δ_comp_δ` along the faithful functor `toSimplexCategory`. -/
+lemma δ_comp_δ {n : ℕ} {i j : Fin (n + 2)} (H : i ≤ j) :
+    δ i ≫ δ j.succ = δ j ≫ δ i.castSucc := by
+  apply toSimplexCategory.map_injective
+  rw [Functor.map_comp, Functor.map_comp, toSimplexCategory_map_δ, toSimplexCategory_map_δ,
+    toSimplexCategory_map_δ, toSimplexCategory_map_δ]
+  exact SimplexCategory.δ_comp_δ H
 
 /-- The morphism `⦋m⦌ₛ ⟶ ⦋n⦌ₛ` whose image is the subset `S` of cardinality `m + 1`. -/
 def homOfFinset {m n : ℕ} (S : Finset (Fin (n + 1))) (h : S.card = m + 1) : ⦋m⦌ₛ ⟶ ⦋n⦌ₛ :=
@@ -63,6 +74,12 @@ def homOfFinset {m n : ℕ} (S : Finset (Fin (n + 1))) (h : S.card = m + 1) : �
 lemma homEquiv_homOfFinset {m n : ℕ} (S : Finset (Fin (n + 1))) (h : S.card = m + 1) :
     homEquiv (homOfFinset S h) = S.orderEmbOfFin h :=
   homEquiv.apply_symm_apply _
+
+/-- `homOfFinset` depends only on the subset, not on the proof of its cardinality. -/
+lemma homOfFinset_congr {m n : ℕ} {S S' : Finset (Fin (n + 1))} (hS : S = S')
+    (h : S.card = m + 1) : homOfFinset S h = homOfFinset S' (hS ▸ h) := by
+  subst hS
+  rfl
 
 /-- The image of a morphism `⦋m⦌ₛ ⟶ ⦋n⦌ₛ`, a subset of `Fin (n + 1)` of cardinality `m + 1`. -/
 def image {m n : ℕ} (f : ⦋m⦌ₛ ⟶ ⦋n⦌ₛ) : Finset (Fin (n + 1)) :=
@@ -105,9 +122,15 @@ lemma image_homOfFinset {m n : ℕ} (S : Finset (Fin (n + 1))) (h : S.card = m +
     image (homOfFinset S h) = S :=
   congrArg Subtype.val (homEquivFinset.right_inv ⟨S, h⟩)
 
+@[simp]
+lemma homOfFinset_image {m n : ℕ} (f : ⦋m⦌ₛ ⟶ ⦋n⦌ₛ) :
+    homOfFinset (image f) (card_image f) = f :=
+  homEquivFinset.left_inv f
+
 /-- The image of the coface `δ i` is the complement of `{i}`. -/
 lemma image_δ {n : ℕ} (i : Fin (n + 2)) : image (δ i) = Finset.univ.erase i := by
-  sorry
+  ext j
+  simp [Fin.exists_succAbove_eq_iff]
 
 end SemiSimplexCategory
 
@@ -134,16 +157,33 @@ variable {C} (X : SemiSimplicialObject C)
 def δ {n : ℕ} (i : Fin (n + 2)) : X _⦋n + 1⦌ₛ ⟶ X _⦋n⦌ₛ :=
   X.map (SemiSimplexCategory.δ i).op
 
+/-- The semi-simplicial identity `d_i d_{j+1} = d_j d_i` for `i ≤ j`. -/
+lemma δ_comp_δ {n : ℕ} {i j : Fin (n + 2)} (H : i ≤ j) :
+    X.δ j.succ ≫ X.δ i = X.δ i.castSucc ≫ X.δ j := by
+  simp only [δ, ← X.map_comp, ← op_comp, SemiSimplexCategory.δ_comp_δ H]
+
 /-- The face map attached to a subset `S` of `Fin (n + 1)` of cardinality `m + 1`: the
 image under `X` of the morphism `⦋m⦌ₛ ⟶ ⦋n⦌ₛ` with image `S`. On a simplex `x` it gives
 the face of `x` spanned by the vertices in `S`. -/
 def face {m n : ℕ} (S : Finset (Fin (n + 1))) (h : S.card = m + 1) : X _⦋n⦌ₛ ⟶ X _⦋m⦌ₛ :=
   X.map (SemiSimplexCategory.homOfFinset S h).op
 
+/-- `face` depends only on the subset, not on the proof of its cardinality. -/
+lemma face_congr {m n : ℕ} {S S' : Finset (Fin (n + 1))} (hS : S = S') (h : S.card = m + 1) :
+    X.face S h = X.face S' (hS ▸ h) := by
+  subst hS
+  rfl
+
 /-- The face along the full set is the identity. -/
 lemma face_univ {n : ℕ} (h : (Finset.univ : Finset (Fin (n + 1))).card = n + 1) :
     X.face Finset.univ h = 𝟙 _ := by
-  sorry
+  -- the only order embedding `Fin (n + 1) ↪o Fin (n + 1)` is the identity
+  have hid : SemiSimplexCategory.homOfFinset Finset.univ h = 𝟙 ⦋n⦌ₛ := by
+    apply SemiSimplexCategory.hom_ext
+    rw [SemiSimplexCategory.homEquiv_homOfFinset, SemiSimplexCategory.homEquiv_id]
+    exact (Finset.orderEmbOfFin_unique' h (f := RelEmbedding.refl _)
+      (fun x => Finset.mem_univ x)).symm
+  rw [face, hid, op_id, X.map_id]
 
 /-- Faces compose: the face spanned by `T` of the face spanned by `S` is the face
 spanned by the image of `T` in `S`. -/
@@ -151,9 +191,23 @@ lemma face_face {k m n : ℕ} (S : Finset (Fin (n + 1))) (hS : S.card = m + 1)
     (T : Finset (Fin (m + 1))) (hT : T.card = k + 1) :
     X.face S hS ≫ X.face T hT =
       X.face (T.map (S.orderEmbOfFin hS).toEmbedding) (by simp [hT]) := by
-  sorry
+  -- the composite of the order embeddings with images `T` and `S` has image the image of `T`
+  have hcomp : SemiSimplexCategory.homOfFinset T hT ≫ SemiSimplexCategory.homOfFinset S hS =
+      SemiSimplexCategory.homOfFinset (T.map (S.orderEmbOfFin hS).toEmbedding) (by simp [hT]) := by
+    apply SemiSimplexCategory.hom_ext
+    rw [SemiSimplexCategory.homEquiv_comp, SemiSimplexCategory.homEquiv_homOfFinset,
+      SemiSimplexCategory.homEquiv_homOfFinset, SemiSimplexCategory.homEquiv_homOfFinset]
+    apply Finset.orderEmbOfFin_unique'
+    intro x
+    exact Finset.mem_map_of_mem _ (Finset.orderEmbOfFin_mem T hT x)
+  rw [face, face, face, ← X.map_comp, ← op_comp, hcomp]
 
 variable {X} {Y : SemiSimplicialObject C}
+
+/-- Maps of semi-simplicial objects commute with the face maps `d_i`. -/
+lemma δ_naturality (f : X ⟶ Y) {n : ℕ} (i : Fin (n + 2)) :
+    X.δ i ≫ f.app _ = f.app _ ≫ Y.δ i :=
+  f.naturality _
 
 /-- Maps of semi-simplicial objects commute with faces. -/
 lemma face_naturality (f : X ⟶ Y) {m n : ℕ} (S : Finset (Fin (n + 1))) (h : S.card = m + 1) :
@@ -178,8 +232,8 @@ lemma SimplicialObject.toSemiSimplicialObject_obj (X : SimplicialObject C) :
 object. -/
 lemma SimplicialObject.toSemiSimplicialObject_δ (X : SimplicialObject C) {n : ℕ}
     (i : Fin (n + 2)) :
-    SemiSimplicialObject.δ (SemiSimplexCategory.toSimplexCategory.op ⋙ X) i = X.δ i := by
-  sorry
+    SemiSimplicialObject.δ (SemiSimplexCategory.toSimplexCategory.op ⋙ X) i = X.δ i :=
+  rfl
 
 end CategoryTheory
 
@@ -212,6 +266,23 @@ def stdSimplex.objEquiv {n : SemiSimplexCategory} {m : SemiSimplexCategoryᵒᵖ
     (stdSimplex.{u}.obj n).obj m ≃ (m.unop ⟶ n) :=
   Equiv.ulift.{u, 0}
 
+/-- The functoriality of the standard semi-simplices on simplices: a map
+`Δₛ[m] ⟶ Δₛ[n]` induced by `f : ⦋m⦌ₛ ⟶ ⦋n⦌ₛ` sends the simplex `g` to `g ≫ f`. -/
+lemma stdSimplex.map_app_objEquiv_symm {k : SemiSimplexCategoryᵒᵖ} {m n : SemiSimplexCategory}
+    (f : m ⟶ n) (g : k.unop ⟶ m) :
+    (stdSimplex.{u}.map f).app k (stdSimplex.objEquiv.symm g) =
+      stdSimplex.objEquiv.symm (g ≫ f) := by
+  simp only [stdSimplex, stdSimplex.objEquiv, uliftYoneda_map_app]
+  rfl
+
+/-- The functoriality of a standard semi-simplex on simplices: the face map along
+`g : k ⟶ m` sends the simplex `f : m ⟶ n` of `Δₛ[n]` to `g ≫ f`. -/
+lemma stdSimplex.obj_map_objEquiv_symm {k m n : SemiSimplexCategory} (g : k ⟶ m) (f : m ⟶ n) :
+    (stdSimplex.{u}.obj n).map g.op (stdSimplex.objEquiv.symm f) =
+      stdSimplex.objEquiv.symm (g ≫ f) := by
+  simp only [stdSimplex, stdSimplex.objEquiv, uliftYoneda_obj_map]
+  rfl
+
 /-- The canonical bijection `(Δₛ[n] ⟶ X) ≃ X _⦋n⦌ₛ`: a map from the standard
 `n`-semi-simplex is determined by the image of its top simplex. -/
 def yonedaEquiv {X : SemiSSet.{u}} {n : SemiSimplexCategory} :
@@ -226,19 +297,29 @@ def stdSimplex.top (n : ℕ) : Δₛ[n] _⦋n⦌ₛ :=
 @[simp]
 lemma yonedaEquiv_symm_app_top {X : SemiSSet.{u}} {n : ℕ} (x : X _⦋n⦌ₛ) :
     (yonedaEquiv.symm x).app _ (stdSimplex.top n) = x := by
-  sorry
+  change X.map (𝟙 _).op x = x
+  rw [op_id, X.map_id]
+  rfl
 
 /-- Yoneda, pointwise: the map classifying `x` sends the simplex `f : ⦋m⦌ₛ ⟶ ⦋n⦌ₛ`
 of `Δₛ[n]` to the face `X.map f.op x` of `x`. -/
 lemma yonedaEquiv_symm_app {X : SemiSSet.{u}} {m n : ℕ} (x : X _⦋n⦌ₛ) (f : ⦋m⦌ₛ ⟶ ⦋n⦌ₛ) :
-    (yonedaEquiv.symm x).app _ (stdSimplex.objEquiv.symm f) = X.map f.op x := by
-  sorry
+    (yonedaEquiv.symm x).app _ (stdSimplex.objEquiv.symm f) = X.map f.op x :=
+  rfl
 
 /-- The standard semi-simplex `Δₛ[n]` has no `m`-simplices for `m > n`. -/
 lemma stdSimplex.isEmpty_obj {m n : ℕ} (h : n < m) : IsEmpty (Δₛ[n] _⦋m⦌ₛ) := by
-  sorry
+  constructor
+  intro x
+  -- an order embedding `Fin (m + 1) ↪o Fin (n + 1)` forces `m + 1 ≤ n + 1`
+  have := Fintype.card_le_of_embedding
+    (SemiSimplexCategory.homEquiv (stdSimplex.objEquiv x)).toEmbedding
+  simp only [Fintype.card_fin] at this
+  omega
 
-instance {m n : ℕ} : Finite (Δₛ[n] _⦋m⦌ₛ) := by
-  sorry
+/-- The `m`-simplices of `Δₛ[n]` form a finite type, being in bijection with the subsets of
+`Fin (n + 1)` of cardinality `m + 1`. -/
+instance stdSimplex.fintypeObj {m n : ℕ} : Fintype (Δₛ[n] _⦋m⦌ₛ) :=
+  Fintype.ofEquiv _ (stdSimplex.objEquiv.trans SemiSimplexCategory.homEquivFinset).symm
 
 end SemiSSet

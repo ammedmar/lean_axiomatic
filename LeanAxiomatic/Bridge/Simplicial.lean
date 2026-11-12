@@ -17,15 +17,14 @@ namespace LeanAxiomatic
 `s_j y` are degenerate or are faces of `y`, according to whether the deleted vertices `U`
 contain neither or at least one of `j`, `j + 1`; this is the simplicial identity behind
 `eq:codegeneracies`. -/
-theorem deletedFace_σ (X : SSet.{0}) {n : ℕ} (y : X _⦋n⦌) (j : Fin (n + 1))
-    (U : Finset (Fin (n + 2))) (hU : U ≠ Finset.univ) :
+theorem deletedFace_σ (X : SSet.{0}) {m n : ℕ} (y : X _⦋n⦌) (j : Fin (n + 1))
+    (U : Finset (Fin (n + 2))) (h : (Finset.univ \ U).card = m + 1) :
     (j.castSucc ∉ U ∧ j.succ ∉ U ∧
-        deletedFace (X := X.toSemiSSet) (X.σ j y) U hU ∈ X.degenerate _) ∨
-      ((j.castSucc ∈ U ∨ j.succ ∈ U) ∧ ∀ (U' : Finset (Fin (n + 1)))
-        (hU' : U' ≠ Finset.univ), codegeneracy j U = some U' →
-          ∃ h : n - U'.card = n + 1 - U.card,
-            h ▸ deletedFace (X := X.toSemiSSet) y U' hU' =
-              deletedFace (X := X.toSemiSSet) (X.σ j y) U hU) := by
+        deletedFace (X := X.toSemiSSet) (X.σ j y) U h ∈ X.degenerate m) ∨
+      ((j.castSucc ∈ U ∨ j.succ ∈ U) ∧ ∀ (U' : Finset (Fin (n + 1))),
+        codegeneracy j U = some U' → ∃ h' : (Finset.univ \ U').card = m + 1,
+          deletedFace (X := X.toSemiSSet) y U' h' =
+            deletedFace (X := X.toSemiSSet) (X.σ j y) U h) := by
   sorry
 
 /-- `l:simplicial_from_semisimplicial`: a construction is simplicial if and only if its

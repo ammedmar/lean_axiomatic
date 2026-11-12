@@ -437,7 +437,9 @@ simplicial objects, `SemiSSet`, the standard semi-simplices `Δₛ[n]`
 
 `Bridge/Faces.lean` (D1, project conventions): the paper's faces `d_U x`
 indexed by deleted vertices (`deletedFace`, the face along the complement of
-`U`), `IsFace`, `IsProperFace`, and `Δⁿ_m ≃ P^n_{n-m}` in the form "every
+`U`; its dimension `m` is given by the hypothesis `|{0,…,n} ∖ U| = m + 1`
+rather than computed as `n - |U|`, so that the face relations need no casts
+between `X _⦋n - |U|⦌ₛ` and `X _⦋m⦌ₛ`), `IsFace`, `IsProperFace`, and `Δⁿ_m ≃ P^n_{n-m}` in the form "every
 simplex of `Δₛ[n]` is `d_U [n]` for a unique `U`"
 (`st:chains_functor_equivalence`, on simplices). The identification of
 `coface` and `codegeneracy` of `Main.lean` with `P(δ_j)` and `P(σ_j)` belongs

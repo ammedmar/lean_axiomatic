@@ -33,8 +33,8 @@ namespace LeanAxiomatic
 the full set (then `d_V[n]` is not a simplex). -/
 noncomputable def toFamily (C : CupIConstruction) : Family := fun i n p =>
   if h : p.1 ≠ Finset.univ ∧ p.2 ≠ Finset.univ then
-    C.cup Δₛ[n] i (indicator (stdSimplex.deletedFace n p.1 h.1))
-      (indicator (stdSimplex.deletedFace n p.2 h.2)) n (stdSimplex.top n)
+    C.cup Δₛ[n] i (indicator (stdSimplex.deletedFace n p.1 (card_univ_sdiff_eq p.1 h.1)))
+      (indicator (stdSimplex.deletedFace n p.2 (card_univ_sdiff_eq p.2 h.2))) n (stdSimplex.top n)
   else 0
 
 /-- The coefficient family of a construction is a cup-i construction in coefficient form:
@@ -50,7 +50,7 @@ variable {X : SemiSSet.{0}}
 
 /-- The value `α(d_V x)` of a cochain on the face `d_V x`, and `0` if `V` is the full set. -/
 def faceTerm (α : Cochain X) {n : ℕ} (x : X _⦋n⦌ₛ) (V : Finset (Fin (n + 1))) : ZMod 2 :=
-  if h : V ≠ Finset.univ then α (n - V.card) (deletedFace x V h) else 0
+  if h : V ≠ Finset.univ then α (n - V.card) (deletedFace x V (card_univ_sdiff_eq V h)) else 0
 
 lemma faceTerm_add (α β : Cochain X) {n : ℕ} (x : X _⦋n⦌ₛ) (V : Finset (Fin (n + 1))) :
     faceTerm (α + β) x V = faceTerm α x V + faceTerm β x V := by
