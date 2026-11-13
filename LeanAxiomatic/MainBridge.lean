@@ -91,20 +91,32 @@ semi-simplicial set. -/
 def IsNonzero (C : CupIConstruction) : Prop :=
   ∃ (X : SemiSSet.{0}) (i : ℕ) (α β : Cochain X), C.cup X i α β ≠ 0
 
-/-- Irreducible: `(y₁^∗ ∪_i y₂^∗)(x) = 0` whenever `y` is a proper face of the simplex
-`x` and `y₁`, `y₂` are faces of `y` (possibly equal to `y`). -/
-def IsIrreducible (C : CupIConstruction) : Prop :=
-  ∀ (X : SemiSSet.{0}) {n : ℕ} (x : X _⦋n⦌ₛ) {m : ℕ} (y : X _⦋m⦌ₛ), IsProperFace y x →
-    ∀ {m₁ : ℕ} (y₁ : X _⦋m₁⦌ₛ) {m₂ : ℕ} (y₂ : X _⦋m₂⦌ₛ), IsFace y₁ y → IsFace y₂ y →
-      ∀ i, C.cup X i (indicator y₁) (indicator y₂) n x = 0
+/-- Irreducible (`s:statement`), stated on the standard semi-simplices: for every `n` and
+`i`, every proper face `y` of the top simplex `[n]` of `Δₛ[n]`, and all faces `y₁`, `y₂` of
+`y` (possibly equal to `y`), `(y₁^∗ ∪_i y₂^∗)([n]) = 0`.
 
-/-- Free: for simplices `x`, `x'` with `|x| ≠ i` or `|x'| ≠ i`,
-`x^∗ ∪_i x'^∗ = x'^∗ ∪_i x^∗` implies `x^∗ ∪_i x'^∗ = 0`. -/
+The paper states this for a simplex `x` of an arbitrary semi-simplicial set `X`. By
+naturality a construction is determined by its values on the `Δₛ[n]`, but this condition
+does not transfer to arbitrary `X`, where distinct faces of a simplex may coincide: on the
+semi-simplicial set with one `2`-simplex `x` all of whose edges are a single edge `e`, the
+canonical construction has `(e^∗ ∪_0 e^∗)(x) = e^∗(d_2 x) e^∗(d_0 x) = 1`. The paper's
+proof of `l:dual_axioms` works on `[n]` in `Δⁿ`, which is the condition stated here
+(`FORMALIZATION_PLAN.md`, D6). -/
+def IsIrreducible (C : CupIConstruction) : Prop :=
+  ∀ (n : ℕ) {m : ℕ} (y : Δₛ[n] _⦋m⦌ₛ), IsProperFace y (stdSimplex.top n) →
+    ∀ {m₁ : ℕ} (y₁ : Δₛ[n] _⦋m₁⦌ₛ) {m₂ : ℕ} (y₂ : Δₛ[n] _⦋m₂⦌ₛ), IsFace y₁ y → IsFace y₂ y →
+      ∀ i, C.cup Δₛ[n] i (indicator y₁) (indicator y₂) n (stdSimplex.top n) = 0
+
+/-- Free (`s:statement`), stated on the standard semi-simplices: for simplices `x`, `x'` of
+`Δₛ[n]` with `|x| ≠ i` or `|x'| ≠ i`, `x^∗ ∪_i x'^∗ = x'^∗ ∪_i x^∗` (as cochains of `Δₛ[n]`)
+implies `x^∗ ∪_i x'^∗ = 0`. As for irreducibility, the paper's condition on arbitrary
+semi-simplicial sets does not transfer from the `Δₛ[n]` (the same example gives
+`e^∗ ∪_0 e^∗ = e^∗ ∪_0 e^∗ ≠ 0` with `|e| = 1 ≠ 0`). -/
 def IsFree (C : CupIConstruction) : Prop :=
-  ∀ (X : SemiSSet.{0}) (i : ℕ) {m : ℕ} (x : X _⦋m⦌ₛ) {m' : ℕ} (x' : X _⦋m'⦌ₛ),
+  ∀ (n i : ℕ) {m : ℕ} (x : Δₛ[n] _⦋m⦌ₛ) {m' : ℕ} (x' : Δₛ[n] _⦋m'⦌ₛ),
     (m ≠ i ∨ m' ≠ i) →
-      C.cup X i (indicator x) (indicator x') = C.cup X i (indicator x') (indicator x) →
-        C.cup X i (indicator x) (indicator x') = 0
+      C.cup Δₛ[n] i (indicator x) (indicator x') = C.cup Δₛ[n] i (indicator x') (indicator x) →
+        C.cup Δₛ[n] i (indicator x) (indicator x') = 0
 
 /-- Simplicial: for every simplicial set `X`, the products of `C` on the cochains of
 the underlying semi-simplicial set preserve the normalized cochains, those vanishing on

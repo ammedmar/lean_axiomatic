@@ -389,19 +389,39 @@ there is `ε : ℕ → Bool` with `C'.cup X i α β = C.cup X i (if ε i then β
 arguments of `∪_i` for the `i` with `ε_i = 1`. Identifying these `ε` with
 `Aut(W)` is deliverable 4.
 
-**D6. Axioms on cochains, verbatim.** With `x^∗` the indicator cochain, and
-with the face relations of `sec/preliminaries.tex`: `y` is a face of `x`
-(`IsFace y x`) if `y = d_U x` for some set `U` of deleted vertices, where `U`
-may be empty, so that `x` is a face of itself; `y` is a proper face of `x`
-(`IsProperFace y x`) if `y = d_U x` for some non-empty `U`, which excludes
-`x` itself (a proper face has smaller dimension):
+**D6. Axioms on cochains, on the standard semi-simplices.** With `x^∗` the
+indicator cochain, and with the face relations of `sec/preliminaries.tex`: `y`
+is a face of `x` (`IsFace y x`) if `y = d_U x` for some set `U` of deleted
+vertices, where `U` may be empty, so that `x` is a face of itself; `y` is a
+proper face of `x` (`IsProperFace y x`) if `y = d_U x` for some non-empty `U`,
+which excludes `x` itself (a proper face has smaller dimension):
 
 * non-zero: `∃ X i α β, α ∪_i β ≠ 0`;
-* irreducible: `(y₁^∗ ∪_i y₂^∗)(x) = 0` whenever `y` is a proper face of `x`
-  and `y₁, y₂` are faces of `y`, where `y₁` and `y₂` may equal `y` (and each
-  other);
-* free: `x^∗ ∪_i x'^∗ = x'^∗ ∪_i x^∗ → x^∗ ∪_i x'^∗ = 0` whenever `|x| ≠ i`
-  or `|x'| ≠ i`.
+* irreducible: for every `n`, every proper face `y` of the top simplex `[n]`
+  of `Δₛ[n]`, and all faces `y₁, y₂` of `y` (which may equal `y` and each
+  other), `(y₁^∗ ∪_i y₂^∗)([n]) = 0`;
+* free: for every `n` and simplices `x, x'` of `Δₛ[n]` with `|x| ≠ i` or
+  `|x'| ≠ i`, `x^∗ ∪_i x'^∗ = x'^∗ ∪_i x^∗` as cochains of `Δₛ[n]` implies
+  `x^∗ ∪_i x'^∗ = 0`.
+
+*Revision of 12 November 2026.* The paper states irreducibility and freeness
+for the simplices of an arbitrary semi-simplicial set `X`, and the first
+version of `MainBridge.lean` did the same. That reading is false for the
+canonical construction: on the semi-simplicial set with one `2`-simplex `x`,
+one edge `e` (`d_0 x = d_1 x = d_2 x = e`) and one vertex, the Alexander–Whitney
+formula gives `(e^∗ ∪_0 e^∗)(x) = e^∗(d_2 x) e^∗(d_0 x) = 1`, although `e` is a
+proper face of `x` and a face of itself, and `e^∗ ∪_0 e^∗ = e^∗ ∪_0 e^∗ ≠ 0`
+with `|e| = 1 ≠ 0`. By naturality a construction is determined by its values
+on the `Δₛ[n]`, but these two axioms do not transfer: on a general `X`,
+`(y₁^∗ ∪_i y₂^∗)(x)` is a sum over all pairs `(V, W)` with `d_V x = y₁` and
+`d_W x = y₂`, and distinct disjoint pairs can give the same faces. The paper's
+proof of `l:dual_axioms` works on `[n]` in `Δⁿ`; the axioms are therefore
+stated on the `Δₛ[n]`, as above, where they are equivalent to the coefficient
+forms of `Main.lean` (`isIrreducible_iff`; for freeness, coefficient-free
+implies cochain-free, and cochain-free together with irreducible implies
+coefficient-free, which is what the main theorem needs). `IsSimplicial` is
+unaffected: the vanishing on degenerate simplices does transfer from the
+codegeneracy criterion to every simplicial set.
 
 ### The theorem to state (`MainBridge.lean`)
 
@@ -475,9 +495,10 @@ along maps, indicator cochains, normalized cochains.
   are equivalent to `IsCupIConstruction (toFamily C)` (both directions are
   needed: `ofFamily` of a coefficient construction is a cup-i structure).
 
-`Bridge/Axioms.lean` (`l:dual_axioms`): `IsNonzero`, `IsIrreducible`,
-`IsFree` of `C` are equivalent to the coefficient-form predicates of
-`toFamily C`; `IsIsomorphic C C' ↔ ∃ ε, ∀ i n, toFamily C' i n =
+`Bridge/Axioms.lean` (`l:dual_axioms`): `IsNonzero`, `IsIrreducible` of `C`
+are equivalent to the coefficient-form predicates of `toFamily C`;
+`IsFree (toFamily C) → C.IsFree` and `C.IsIrreducible → C.IsFree →
+IsFree (toFamily C)`; `IsIsomorphic C C' ↔ ∃ ε, ∀ i n, toFamily C' i n =
 twist (ε i) (toFamily C i n)`.
 
 `Bridge/Simplicial.lean` (`l:simplicial_from_semisimplicial`):

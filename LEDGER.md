@@ -240,7 +240,7 @@ casts from the face relations.
 | --- | --- | --- | --- | --- |
 | `s:statement` ("Unpacking this structure") | Cup-i product structure on `C^∨(X)`: products, degree, defining identity | `cupPrev`, `CupIStructure` | `MainBridge.lean` | definition |
 | `s:statement` | Semi-simplicial cup-i construction (naturality) | `CupIConstruction`, `.cup` | `MainBridge.lean` | definition |
-| `s:statement` (axioms) | Non-zero, irreducible, free | `CupIConstruction.IsNonzero`, `.IsIrreducible`, `.IsFree` | `MainBridge.lean` | definitions |
+| `s:statement` (axioms), D6 (revised 12 November 2026: irreducible and free are stated on the `Δₛ[n]`, the paper's version over all semi-simplicial sets being false for the canonical construction) | Non-zero, irreducible, free | `CupIConstruction.IsNonzero`, `.IsIrreducible`, `.IsFree` | `MainBridge.lean` | definitions |
 | `s:statement` (simplicial), D4 | Preservation of normalized cochains | `CupIConstruction.IsSimplicial` | `MainBridge.lean` | definition |
 | `s:statement` (isomorphism, automorphisms of W), D5 | Isomorphism as a twist `ε : ℕ → {0,1}` | `CupIConstruction.IsIsomorphic` | `MainBridge.lean` | definition |
 | `ss:main_theorem` | The main theorem in the paper's formulation | `MainTheoremBridge` (definition) | `MainBridge.lean` | stated |
@@ -261,7 +261,8 @@ casts from the face relations.
 | `ss:naturality` (`Δ_i(x) = P(x)^{⊗2}Δ_i[m]`) | The products of a construction are those of its coefficient family | `cup_eq_ofFamilyCup` | `Bridge/Correspondence.lean` | proved |
 | `ss:naturality` | The two assignments are inverse | `toFamily_ofFamily`, `ofFamily_toFamily_stdSimplex`, `ofFamily_toFamily`, `toFamily_injective` | `Bridge/Correspondence.lean` | proved |
 | `s:statement` (non-zero) | Non-zero ↔ non-zero family | `isNonzero_iff` | `Bridge/Axioms.lean` | proved |
-| `l:dual_axioms` (1), (2) | Irreducible, free ↔ coefficient form | `isIrreducible_iff`, `isFree_iff` | `Bridge/Axioms.lean` | stated; **the `←` directions are false** with the axioms quantified over all semi-simplicial sets (12 November 2026, see the plan) |
+| `l:dual_axioms` (1) | Irreducible ↔ coefficient form | `isIrreducible_iff` | `Bridge/Axioms.lean` | stated |
+| `l:dual_axioms` (2) | Coefficient-free ⇒ free; free and irreducible ⇒ coefficient-free | `isFree_of_isFree_toFamily`, `isFree_toFamily_of_isFree` | `Bridge/Axioms.lean` | stated |
 | `s:statement` (automorphisms of W) | Isomorphic ↔ twist of families | `isIsomorphic_iff` | `Bridge/Axioms.lean` | proved |
 | `ss:main_theorem` ("Furthermore, it is simplicial") | Isomorphisms preserve simpliciality | `CupIConstruction.IsIsomorphic.isSimplicial` | `Bridge/Axioms.lean` | proved |
 | `eq:codegeneracies`, simplicial identities | Faces of a degenerate simplex | `deletedFace_σ` | `Bridge/Simplicial.lean` | stated |

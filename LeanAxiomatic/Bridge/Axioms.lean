@@ -31,13 +31,30 @@ theorem isNonzero_iff (C : CupIConstruction) : C.IsNonzero ↔ IsNonzero (toFami
       fun h0 => hp (by unfold toFamily; rw [h0]; rfl)⟩
 
 /-- `l:dual_axioms` (1): irreducibility is `V ∩ W = ∅` for every summand `V ⊗ W` of
-every `Δ_i[n]`. -/
+every `Δ_i[n]`: the faces `y₁, y₂` of a proper face `y = d_U [n]` are `d_V [n]`, `d_W [n]`
+with `U ⊆ V ∩ W`, and `(y₁^∗ ∪_i y₂^∗)([n]) = ⟨Δ_i[n]; V ⊗ W⟩`. -/
 theorem isIrreducible_iff (C : CupIConstruction) :
     C.IsIrreducible ↔ IsIrreducible (toFamily C) := by
   sorry
 
-/-- `l:dual_axioms` (2): freeness is `V ⊗ W ∈ Λ(i, n) → W ⊗ V ∉ Λ(i, n)` for `i ≠ n`. -/
-theorem isFree_iff (C : CupIConstruction) : C.IsFree ↔ IsFree (toFamily C) := by
+/-- `l:dual_axioms` (2), one direction: a construction whose coefficient family is free is
+free. For `x = d_V [n]`, `x' = d_W [n]`, the cochains `x^∗ ∪_i x'^∗` and `x'^∗ ∪_i x^∗` take, on
+a simplex `z = d_U [n]` of `Δₛ[n]`, the values `⟨Δ_i[k]; V' ⊗ W'⟩` and `⟨Δ_i[k]; W' ⊗ V'⟩` for
+the unique faces `d_{V'} z = x`, `d_{W'} z = x'` (or `0`); if these are equal they vanish by
+freeness, since `|x| ≠ i` or `|x'| ≠ i` forces `k ≠ i`. -/
+theorem isFree_of_isFree_toFamily (C : CupIConstruction) (h : IsFree (toFamily C)) :
+    C.IsFree := by
+  sorry
+
+/-- `l:dual_axioms` (2), the other direction, for irreducible constructions: if `C` is free
+and irreducible then its coefficient family is free. For a summand `V ⊗ W` of `Δ_i[n]` with
+`i ≠ n`, irreducibility gives `V ∩ W = ∅`, so `[n]` is the only simplex of `Δₛ[n]` having both
+`d_V [n]` and `d_W [n]` as faces; hence `d_V[n]^∗ ∪_i d_W[n]^∗ = ⟨Δ_i[n]; V ⊗ W⟩ [n]^∗` and
+`d_W[n]^∗ ∪_i d_V[n]^∗ = ⟨Δ_i[n]; W ⊗ V⟩ [n]^∗`, and freeness forbids both coefficients
+being `1`. (Without irreducibility the two cochains could differ on a lower face while
+both coefficients are `1`; the paper's `l:dual_axioms` does not discuss this case.) -/
+theorem isFree_toFamily_of_isFree (C : CupIConstruction) (hirr : C.IsIrreducible)
+    (hfree : C.IsFree) : IsFree (toFamily C) := by
   sorry
 
 /-- Isomorphisms of constructions are the twists of coefficient families by an
