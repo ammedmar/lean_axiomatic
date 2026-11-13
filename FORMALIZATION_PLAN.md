@@ -501,16 +501,21 @@ are equivalent to the coefficient-form predicates of `toFamily C`;
 IsFree (toFamily C)`; `IsIsomorphic C C' ↔ ∃ ε, ∀ i n, toFamily C' i n =
 twist (ε i) (toFamily C i n)`.
 
-`Bridge/Simplicial.lean` (`l:simplicial_from_semisimplicial`):
-`C.IsSimplicial ↔ IsSimplicial (toFamily C)`. The direction used by the
-theorem is `←`: if `P(σ_j)^{⊗2} Δ_i[n] = 0` for all `j` then `α ∪_i β`
-vanishes on every degenerate simplex `s_j y` when `α, β` are normalized. The
-proof expands `(α ∪_i β)(s_j y)` by the formula of `ofFamily`, rewrites
-`d_V(s_j y)` by the simplicial identities, and groups the terms by their
-image under `P(σ_j)^{⊗2}`; terms whose image is `0` vanish because `α` or
-`β` is evaluated on a degenerate simplex, and the others cancel in pairs by
-the hypothesis. This is the one lemma of the bridge expected to need real
-work; it is isolated so that the rest of the bridge does not depend on it.
+`Bridge/Simplicial.lean` (`l:simplicial_from_semisimplicial`): the
+direction used by the theorem, `IsSimplicial (toFamily C) → C.IsSimplicial`
+(`isSimplicial_of_isSimplicial_toFamily`): if `P(σ_j)^{⊗2} Δ_i[n] = 0` for
+all `j` then `α ∪_i β` vanishes on every degenerate simplex `s_j y` when
+`α, β` are normalized. The proof expands `(α ∪_i β)(s_j y)` by the formula
+of `ofFamily`, rewrites `d_V(s_j y)` by the simplicial identities
+(`deletedFace_σ`), and groups the terms by their image under
+`P(σ_j)^{⊗2}`; terms whose image is `0` vanish because `α` or `β` is
+evaluated on a degenerate simplex, and the others are the pairing of
+`P(σ_j)^{⊗2} Δ_i[n + 1] = 0` with the terms of `(α ∪_i β)(y)`
+(`ofFamilyCup_σ`). The converse (simplicial ⇒ criterion), which the paper's
+lemma also asserts, is not needed by the main theorem and is left open
+(13 November 2026): it would evaluate `(d_V[n]^∗ ∪_i d_W[n]^∗)(s_j[n])` on
+Mathlib's simplicial set `Δ[n]`, where the faces of the identity simplex
+are non-degenerate and pairwise distinct.
 
 `Bridge/Main.lean`: assembly of `main_theorem_bridge` from `main_theorem`.
 
@@ -535,10 +540,14 @@ work; it is isolated so that the rest of the bridge does not depend on it.
    `sorry`, `lake build` passing, ledger rows added. Stop for review of
    `MainBridge.lean` against `s:statement`. (Completed 10 November 2026; the
    review is pending.)
-2. `Bridge/SemiSimplicial.lean` and `Bridge/Cochains.lean`.
-3. `Bridge/Correspondence.lean` and `Bridge/Axioms.lean`.
-4. `Bridge/Simplicial.lean`.
-5. `Bridge/Main.lean`; `#print axioms main_theorem_bridge`.
+2. `Bridge/SemiSimplicial.lean` and `Bridge/Cochains.lean`. (Completed
+   11 November 2026.)
+3. `Bridge/Correspondence.lean` and `Bridge/Axioms.lean`. (Completed
+   12 November 2026, with D6 revised.)
+4. `Bridge/Simplicial.lean`. (Completed 13 November 2026, in the direction
+   used by the theorem.)
+5. `Bridge/Main.lean`; `#print axioms main_theorem_bridge`. (Completed
+   13 November 2026: `propext`, `Classical.choice`, `Quot.sound` only.)
 
 Deliverable 4 (optional, not planned here): the chain-map packaging
 `W ⊗_{F[Σ₂]} A^{⊗2} → A` and `Aut(W) ≅ ∏_ℕ Σ₂`; `t:irreducible_implies_simplicial`;

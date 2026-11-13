@@ -11,7 +11,9 @@ families, deliverable 1 of `FORMALIZATION_PLAN.md`) was completed on
 8 November 2026. The owner approved `Main.lean` on 9 November 2026 and the
 proof phase began. On 10 November 2026 the proof of `main_theorem` was
 completed: the build has no `sorry` and no warnings, and `#print axioms
-main_theorem` reports `propext`, `Classical.choice`, `Quot.sound` only.
+main_theorem` reports `propext`, `Classical.choice`, `Quot.sound` only. On
+13 November 2026 the proof of `main_theorem_bridge` (deliverable 3, the
+paper's formulation) was completed with the same checks.
 
 ## Chain complex W
 
@@ -245,7 +247,7 @@ casts from the face relations.
 | `s:statement` (simplicial), D4 | Preservation of normalized cochains | `CupIConstruction.IsSimplicial` | `MainBridge.lean` | definition |
 | `s:statement` (isomorphism, automorphisms of W), D5 | Isomorphism as a twist `ε : ℕ → {0,1}` | `CupIConstruction.IsIsomorphic` | `MainBridge.lean` | definition |
 | `ss:main_theorem` | The main theorem in the paper's formulation | `MainTheoremBridge` (definition) | `MainBridge.lean` | stated |
-| `ss:main_theorem` | Its proof | `main_theorem_bridge` | `Bridge/Main.lean` | stated |
+| `ss:main_theorem` | Its proof | `main_theorem_bridge` | `Bridge/Main.lean` | proved |
 
 ### Correspondence with coefficient families (`Bridge/Correspondence.lean`, `Bridge/Axioms.lean`, `Bridge/Simplicial.lean`)
 

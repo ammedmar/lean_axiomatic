@@ -16,6 +16,31 @@ namespace LeanAxiomatic
 /-- **Main theorem** (`ss:main_theorem`), in the paper's formulation: see
 `MainTheoremBridge`. -/
 theorem main_theorem_bridge : MainTheoremBridge := by
-  sorry
+  obtain ⟨⟨hΔ, hnz, hirr, hfree, hsimp⟩, huniq⟩ := main_theorem
+  refine ⟨⟨ofFamily canonical hΔ, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  -- existence: the construction with coefficients `Δ_i[n]`, through the translations of the axioms
+  · rw [isNonzero_iff, toFamily_ofFamily]
+    exact hnz
+  · rw [isIrreducible_iff, toFamily_ofFamily]
+    exact hirr
+  · refine isFree_of_isFree_toFamily _ ?_
+    rw [toFamily_ofFamily]
+    exact hfree
+  · refine isSimplicial_of_isSimplicial_toFamily _ ?_
+    rw [toFamily_ofFamily]
+    exact hsimp
+  -- uniqueness: the coefficient families of two such constructions are twists of `Δ_i[n]`
+  · intro C C' hnzC hirrC hfreeC hnzC' hirrC' hfreeC'
+    obtain ⟨ε, hε⟩ := huniq _ (isCupIConstruction_toFamily C) ((isNonzero_iff C).mp hnzC)
+      ((isIrreducible_iff C).mp hirrC) (isFree_toFamily_of_isFree C hirrC hfreeC)
+    obtain ⟨ε', hε'⟩ := huniq _ (isCupIConstruction_toFamily C') ((isNonzero_iff C').mp hnzC')
+      ((isIrreducible_iff C').mp hirrC') (isFree_toFamily_of_isFree C' hirrC' hfreeC')
+    rw [isIsomorphic_iff]
+    refine ⟨fun i => xor (ε i) (ε' i), fun i n => ?_⟩
+    rw [hε', hε]
+    beta_reduce
+    cases ε i <;> cases ε' i <;> simp [transpose_transpose]
+  -- simpliciality is preserved by isomorphism
+  · exact fun _ _ h hC => h.isSimplicial hC
 
 end LeanAxiomatic
