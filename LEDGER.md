@@ -267,8 +267,11 @@ casts from the face relations.
 | `l:dual_axioms` (2) | Coefficient-free ⇒ free; free and irreducible ⇒ coefficient-free | `isFree_of_isFree_toFamily`, `isFree_toFamily_of_isFree` | `Bridge/Axioms.lean` | proved |
 | `s:statement` (automorphisms of W) | Isomorphic ↔ twist of families | `isIsomorphic_iff` | `Bridge/Axioms.lean` | proved |
 | `ss:main_theorem` ("Furthermore, it is simplicial") | Isomorphisms preserve simpliciality | `CupIConstruction.IsIsomorphic.isSimplicial` | `Bridge/Axioms.lean` | proved |
-| `eq:codegeneracies`, simplicial identities | Faces of a degenerate simplex | `deletedFace_σ` | `Bridge/Simplicial.lean` | stated |
-| `l:simplicial_from_semisimplicial` | Simplicial ↔ codegeneracy criterion | `isSimplicial_iff` | `Bridge/Simplicial.lean` | stated |
+| `eq:codegeneracies` (fibres of `σ_j`), `P(σ_j)` on deleted vertices | `σ_j u = v` iff `u ∈ {v, v + 1}` as allowed by `j`; `P(σ_j) U = 0` iff `U` contains neither `j` nor `j + 1`; otherwise `P(σ_j) U` retains the images under `σ_j` of the vertices retained by `U`, as many as `U` | `predAbove_eq_iff`, `mem_image_predAbove`, `codegeneracy_eq_none_iff`, `univ_sdiff_of_codegeneracy_eq_some`, `predAbove_injOn`, `card_univ_sdiff_of_codegeneracy_eq_some` | `Bridge/Simplicial.lean` | proved |
+| `eq:codegeneracies`, simplicial identities | Faces of a degenerate simplex: `d_U (s_j y)` is degenerate when `U` retains `j` and `j + 1` (the composite `σ_j ∘ d_U` is not injective, so factors through a codegeneracy), and is `d_{P(σ_j) U} y` otherwise (the composite is the order embedding with that image) | `faceHom`, `deletedFace_σ_eq_map`, `deletedFace_σ_mem_degenerate`, `deletedFace_σ_eq_deletedFace`, `deletedFace_σ` | `Bridge/Simplicial.lean` | proved |
+| `l:simplicial_from_semisimplicial` (terms of `(α ∪_i β)(s_j y)`) | A term with `P(σ_j) U = 0` vanishes for normalized `α`; a term with `P(σ_j) U = U'` is the term of `(α ∪_i β)(y)` for `U'`; `(α ∪_i β)(s_j y)` is the pairing of `P(σ_j)^{⊗2} Δ_i[n + 1]` with the terms of `(α ∪_i β)(y)` | `faceTerm_σ_of_eq_none`, `faceTerm_σ_of_eq_some`, `optionTerm`, `ofFamilyCup_σ` | `Bridge/Simplicial.lean` | proved |
+| `l:simplicial_from_semisimplicial`, direction used in the main theorem | Codegeneracy criterion ⇒ simplicial | `isSimplicial_of_isSimplicial_toFamily` | `Bridge/Simplicial.lean` | proved |
+| `l:simplicial_from_semisimplicial`, converse | Simplicial ⇒ codegeneracy criterion (not needed for `main_theorem_bridge`; would evaluate `(d_V[n]^∗ ∪_i d_W[n]^∗)(s_j[n])` on Mathlib's `Δ[n]`) | — | — | open |
 
 ## Not part of deliverables 1–3
 
