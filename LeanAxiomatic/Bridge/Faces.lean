@@ -124,6 +124,71 @@ lemma δ_deletedFace {m n : ℕ} (x : X _⦋n⦌ₛ) (U : Finset (Fin (n + 1)))
   rw [← hcomp, op_comp, X.map_comp]
   rfl
 
+/-- Faces of faces: `d_{U'} (d_U x) = d_V x`, where `V` is the complement of the image, under
+the enumeration of the retained vertices of `d_U x`, of the retained vertices of `d_{U'}`. -/
+lemma deletedFace_deletedFace {k m n : ℕ} (x : X _⦋n⦌ₛ) (U : Finset (Fin (n + 1)))
+    (h : (Finset.univ \ U).card = m + 1) (U' : Finset (Fin (m + 1)))
+    (h' : (Finset.univ \ U').card = k + 1) :
+    deletedFace (deletedFace x U h) U' h' =
+      deletedFace x (Finset.univ \
+        (Finset.univ \ U').map ((Finset.univ \ U).orderEmbOfFin h).toEmbedding)
+        (by rw [Finset.sdiff_sdiff_eq_self (Finset.subset_univ _), Finset.card_map, h']) := by
+  unfold deletedFace
+  have hff := congrArg (fun g => g x)
+    (X.face_face (Finset.univ \ U) h (Finset.univ \ U') h')
+  change X.face _ h' (X.face _ h x) = X.face _ _ x at hff
+  rw [hff, X.face_congr (Finset.sdiff_sdiff_eq_self (Finset.subset_univ _))]
+
+/-- A face of `d_U x` is a face `d_V x` with `U ⊆ V`. -/
+lemma exists_subset_of_isFace_deletedFace {k m n : ℕ} {x : X _⦋n⦌ₛ} {U : Finset (Fin (n + 1))}
+    {h : (Finset.univ \ U).card = m + 1} {y : X _⦋k⦌ₛ}
+    (hy : ∃ (U' : Finset (Fin (m + 1))) (h' : (Finset.univ \ U').card = k + 1),
+      deletedFace (deletedFace x U h) U' h' = y) :
+    ∃ (V : Finset (Fin (n + 1))) (hV : (Finset.univ \ V).card = k + 1),
+      U ⊆ V ∧ deletedFace x V hV = y := by
+  obtain ⟨U', h', rfl⟩ := hy
+  rw [deletedFace_deletedFace]
+  refine ⟨_, _, ?_, rfl⟩
+  -- the retained vertices of the face lie outside `U`
+  intro u hu
+  rw [Finset.mem_sdiff]
+  refine ⟨Finset.mem_univ u, fun hmem => ?_⟩
+  rw [Finset.mem_map] at hmem
+  obtain ⟨j, -, rfl⟩ := hmem
+  exact (Finset.mem_sdiff.mp (Finset.orderEmbOfFin_mem _ h j)).2 hu
+
+/-- Conversely, `d_V x` with `U ⊆ V` is a face of `d_U x`: delete, among the retained
+vertices of `d_U x`, those lying in `V`. -/
+lemma exists_deletedFace_eq_of_subset {k m n : ℕ} (x : X _⦋n⦌ₛ) {U V : Finset (Fin (n + 1))}
+    (hUV : U ⊆ V) (hU : (Finset.univ \ U).card = m + 1) (hV : (Finset.univ \ V).card = k + 1) :
+    ∃ (U' : Finset (Fin (m + 1))) (h' : (Finset.univ \ U').card = k + 1),
+      deletedFace (deletedFace x U hU) U' h' = deletedFace x V hV := by
+  set e := (Finset.univ \ U).orderEmbOfFin hU with he
+  -- the retained vertices of `d_V x`, as indices among those of `d_U x`
+  set T : Finset (Fin (m + 1)) := Finset.univ.filter (fun j => e j ∈ Finset.univ \ V) with hT
+  have hmap : T.map e.toEmbedding = Finset.univ \ V := by
+    ext v
+    simp only [Finset.mem_map, hT, Finset.mem_filter, Finset.mem_univ, true_and,
+      RelEmbedding.coe_toEmbedding]
+    constructor
+    · rintro ⟨j, hj, rfl⟩
+      exact hj
+    · intro hv
+      have hvU : v ∈ Finset.univ \ U :=
+        Finset.sdiff_subset_sdiff (Finset.Subset.refl _) hUV hv
+      rw [← Finset.mem_coe, ← Finset.range_orderEmbOfFin _ hU] at hvU
+      obtain ⟨j, rfl⟩ := hvU
+      exact ⟨j, hv, rfl⟩
+  have hcard : (Finset.univ \ (Finset.univ \ T)).card = k + 1 := by
+    rw [Finset.sdiff_sdiff_eq_self (Finset.subset_univ _), ← Finset.card_map e.toEmbedding, hmap,
+      hV]
+  refine ⟨Finset.univ \ T, hcard, ?_⟩
+  rw [deletedFace_deletedFace]
+  have hVeq : Finset.univ \ (Finset.univ \ (Finset.univ \ T)).map e.toEmbedding = V := by
+    rw [Finset.sdiff_sdiff_eq_self (Finset.subset_univ _), hmap,
+      Finset.sdiff_sdiff_eq_self (Finset.subset_univ _)]
+  rw [deletedFace_congr x hVeq]
+
 /-- `y` is a face of `x` (`sec/preliminaries.tex`): `y = d_U x` for some `U`,
 possibly empty, so that `x` is a face of itself. -/
 def IsFace {m n : ℕ} (y : X _⦋m⦌ₛ) (x : X _⦋n⦌ₛ) : Prop :=
@@ -176,6 +241,22 @@ lemma stdSimplex.deletedFace_injective {m : ℕ} (n : ℕ) {U U' : Finset (Fin (
   -- `U` is the complement of the image
   rw [← Finset.sdiff_sdiff_eq_self (Finset.subset_univ U), himage,
     Finset.sdiff_sdiff_eq_self (Finset.subset_univ U')]
+
+/-- Distinct `V₁`, `V₂` give distinct faces of a simplex `d_U [n]` of `Δₛ[n]`. -/
+lemma stdSimplex.deletedFace_deletedFace_injective {k m n : ℕ} (U : Finset (Fin (n + 1)))
+    (hU : (Finset.univ \ U).card = m + 1) {V₁ V₂ : Finset (Fin (m + 1))}
+    (h₁ : (Finset.univ \ V₁).card = k + 1) (h₂ : (Finset.univ \ V₂).card = k + 1)
+    (heq : SemiSSet.deletedFace (stdSimplex.deletedFace n U hU) V₁ h₁ =
+      SemiSSet.deletedFace (stdSimplex.deletedFace n U hU) V₂ h₂) : V₁ = V₂ := by
+  unfold stdSimplex.deletedFace at heq
+  rw [deletedFace_deletedFace, deletedFace_deletedFace] at heq
+  have h0 := stdSimplex.deletedFace_injective n _ _ heq
+  -- the complements of the images agree, hence the images, hence the sets
+  have h1 := congrArg (fun S => Finset.univ \ S) h0
+  simp only [Finset.sdiff_sdiff_eq_self (Finset.subset_univ _)] at h1
+  have h2 := Finset.map_injective _ h1
+  have h3 := congrArg (fun S => Finset.univ \ S) h2
+  simpa only [Finset.sdiff_sdiff_eq_self (Finset.subset_univ _)] using h3
 
 /-- Every `m`-simplex of `Δₛ[n]` is a face `d_U [n]`. -/
 lemma stdSimplex.exists_eq_deletedFace {m n : ℕ} (x : Δₛ[n] _⦋m⦌ₛ) :

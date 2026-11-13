@@ -222,6 +222,7 @@ casts from the face relations.
 | `st:chains_functor_equivalence` (proof), `∂ d_U[n] = ∑ d_{ū.U}[n]` | `d_j (d_U x) = d_{U ∪ {v}} x` for `v` the `j`-th retained vertex | `retainedVertex`, `card_univ_sdiff_insert`, `δ_deletedFace` | `Bridge/Faces.lean` | proved |
 | — | `d_∅ x = x`, `d_{j} = d_j`, naturality of `d_U` | `deletedFace_empty`, `deletedFace_singleton`, `deletedFace_naturality` | `Bridge/Faces.lean` | proved |
 | `sec/preliminaries.tex` ("(proper) face") | `y = d_U x` for some (non-empty) `U` | `IsFace`, `IsProperFace`, `IsFace.refl`, `IsProperFace.lt` | `Bridge/Faces.lean` | proved |
+| `sec/preliminaries.tex` (faces of faces) | `d_{U'} (d_U x) = d_V x`; the faces of `d_U x` are the `d_V x` with `U ⊆ V`; distinct `V₁, V₂` give distinct faces of a simplex of `Δₛ[n]` | `deletedFace_deletedFace`, `exists_subset_of_isFace_deletedFace`, `exists_deletedFace_eq_of_subset`, `stdSimplex.deletedFace_deletedFace_injective` | `Bridge/Faces.lean` | proved |
 | `st:chains_functor_equivalence` (on simplices) | Every simplex of `Δₛ[n]` is `d_U [n]` for a unique `U` | `stdSimplex.deletedFace`, `stdSimplex.deletedFace_injective`, `stdSimplex.exists_eq_deletedFace` | `Bridge/Faces.lean` | proved |
 
 ### Cochains (`Bridge/Cochains.lean`)
@@ -261,8 +262,9 @@ casts from the face relations.
 | `ss:naturality` (`Δ_i(x) = P(x)^{⊗2}Δ_i[m]`) | The products of a construction are those of its coefficient family | `cup_eq_ofFamilyCup` | `Bridge/Correspondence.lean` | proved |
 | `ss:naturality` | The two assignments are inverse | `toFamily_ofFamily`, `ofFamily_toFamily_stdSimplex`, `ofFamily_toFamily`, `toFamily_injective` | `Bridge/Correspondence.lean` | proved |
 | `s:statement` (non-zero) | Non-zero ↔ non-zero family | `isNonzero_iff` | `Bridge/Axioms.lean` | proved |
-| `l:dual_axioms` (1) | Irreducible ↔ coefficient form | `isIrreducible_iff` | `Bridge/Axioms.lean` | stated |
-| `l:dual_axioms` (2) | Coefficient-free ⇒ free; free and irreducible ⇒ coefficient-free | `isFree_of_isFree_toFamily`, `isFree_toFamily_of_isFree` | `Bridge/Axioms.lean` | stated |
+| `l:dual_axioms` (1) | Irreducible ↔ coefficient form | `isIrreducible_iff` | `Bridge/Axioms.lean` | proved |
+| — | Coefficients as values on faces of `[n]`; a non-zero value of `d_V[n]^∗` on `d_{V₁} z` means `d_{V₁} z = d_V[n]`, which forces `U ⊆ V` for `z = d_U[n]` | `toFamily_eq_zero_of_univ`, `toFamily_eq_cup_indicator`, `faceTerm_indicator_ne_zero`, `faceTerm_indicator_of_eq`, `subset_of_deletedFace_eq` | `Bridge/Axioms.lean` | proved |
+| `l:dual_axioms` (2) | Coefficient-free ⇒ free; free and irreducible ⇒ coefficient-free | `isFree_of_isFree_toFamily`, `isFree_toFamily_of_isFree` | `Bridge/Axioms.lean` | proved |
 | `s:statement` (automorphisms of W) | Isomorphic ↔ twist of families | `isIsomorphic_iff` | `Bridge/Axioms.lean` | proved |
 | `ss:main_theorem` ("Furthermore, it is simplicial") | Isomorphisms preserve simpliciality | `CupIConstruction.IsIsomorphic.isSimplicial` | `Bridge/Axioms.lean` | proved |
 | `eq:codegeneracies`, simplicial identities | Faces of a degenerate simplex | `deletedFace_σ` | `Bridge/Simplicial.lean` | stated |
