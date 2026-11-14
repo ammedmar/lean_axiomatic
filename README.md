@@ -59,11 +59,17 @@ of the blueprint with the references between Lean declarations, read from the
 `.ilean` files, and checks the `\lean` names without loading Lean.
 
 `docgen/` is a separate Lake project for building the API documentation
-locally, with doc-gen4 pinned to `v4.34.1`, so that doc-gen4 is not a dependency
-of the formalization. It is not initialised: `lake update doc-gen4` there clones
-doc-gen4 and four small packages into the package folder; then
-`lake build LeanAxiomatic:docs`. On GitHub the documentation is built by the
-workflow, which does not use this folder.
+locally, with doc-gen4 pinned to `v4.34.1` (`docgen/lake-manifest.json`), so
+that doc-gen4 is not a dependency of the formalization. From `docgen/`:
+
+```sh
+lake build LeanAxiomatic:docs TrustPolicy:docs   # .lake/build/doc/index.html
+python3 -m http.server -d .lake/build/doc        # then open http://localhost:8000
+```
+
+The first build also documents Mathlib and is long; later builds only redo this
+project. On GitHub the documentation is built by the workflow, which does not
+use this folder.
 
 ## Paper version
 
@@ -169,16 +175,17 @@ terminal. `.venv/` is not version controlled.
 The single workflow `.github/workflows/ci.yml` runs on every push and does,
 once each: the check that `LeanAxiomatic.lean` imports every file,
 `lake build --wfail` (with Mathlib's compiled files downloaded, not built),
-`lake test`, `lake lint`, the blueprint (pdf and web) and `checkdecls`. On
-`main` it also builds the API documentation with doc-gen4 and the home page
-`home_page/`. The first documentation build for a given Mathlib version is long,
-since it covers Mathlib; later ones reuse GitHub's cache.
+`lake test`, `lake lint`, the blueprint (pdf and web), `checkdecls` and the
+home page `home_page/`. The API documentation is not built there until
+publication, because it covers Mathlib and is long; until then, build it
+locally in `docgen/`.
 
 Publishing is one switch. While GitHub Pages is disabled the workflow publishes
 nothing and still succeeds. To publish (the repository must be public, or on a
 plan with Pages for private repositories): Settings → Pages → Source:
-**GitHub Actions**. From then on every push to `main` deploys the home page,
-the blueprint, its pdf and the API documentation to
+**GitHub Actions**. From then on every push to `main` also builds the API
+documentation (the first time is long; later runs reuse GitHub's cache) and
+deploys the home page, the blueprint, its pdf and the API documentation to
 <https://ammedmar.github.io/lean_axiomatic>. To publish without waiting for the
 next push, open the latest run on `main` under Actions and choose "Re-run all
 jobs".
