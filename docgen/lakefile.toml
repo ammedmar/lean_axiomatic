@@ -1,17 +1,17 @@
 # Local build of the API documentation with doc-gen4.
 # Mirrors the `docbuild` project that leanprover-community/docgen-action creates
 # in CI, so doc-gen4 is not a dependency of the formalization itself.
-# Not yet initialised: fetching doc-gen4 needs `lake update` in this folder,
-# which writes docgen/lake-manifest.json and clones doc-gen4, MD4Lean,
-# BibtexQuery, UnicodeBasic and leansqlite into the shared folder (doc-gen4
-# v4.34.1 uses the same Cli revision as Mathlib, e92c9f1). Ask the owner first.
+# Not yet initialised: fetching doc-gen4 needs `lake update doc-gen4` in this
+# folder, which writes docgen/lake-manifest.json and clones doc-gen4, MD4Lean,
+# BibtexQuery, UnicodeBasic and leansqlite into the package folder (on the
+# owner's Mac, the shared folder; ask the owner first).
 # Then, from this folder:  lake build LeanAxiomatic:docs
 # Output: .lake/build/doc/index.html
 name = "docgen"
 reservoir = false
 version = "0.1.0"
-# Same shared dependency folder as the project (lean/.lean-packages).
-packagesDir = "../../.lean-packages"
+# The project's package folder, as in docgen-action's `docbuild`.
+packagesDir = "../.lake/packages"
 
 [[require]]
 scope = "leanprover"
