@@ -51,6 +51,8 @@ jobs:
 
       # Installs Lean, downloads Mathlib's compiled files (no Mathlib build),
       # then runs `lake build --wfail`, `lake test` and `lake lint`.
+      # GitHub's own cache is not used: it would store several GB per commit to
+      # save a build of under a minute, and crowd out the documentation cache.
       - name: Build, test (trust policy) and lint
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
         with:
@@ -58,6 +60,7 @@ jobs:
           build-args: "--wfail"
           test: true
           lint: true
+          use-github-cache: false
 
       # The one switch for publication: deploy only if Pages is enabled with
       # "GitHub Actions" as its source, and only from `main`.
