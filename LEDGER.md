@@ -284,7 +284,7 @@ Statement phase completed on 13 November 2026; the owner's review of
 | --- | --- | --- | --- | --- |
 | `s:examples` | Statement: for each axiom, a simplicial construction satisfying the other two and not that one | `IndependenceOfAxioms` (definition) | `Independence.lean` | stated |
 | `s:examples` ("cannot be removed from our main theorem") | Statement: without any one axiom there are two non-isomorphic simplicial constructions satisfying the other two | `UniquenessFailsWithoutEachAxiom` (definition) | `Independence.lean` | stated |
-| `s:examples`, removing non-zero | The zero family is a cup-i construction, irreducible, free, simplicial, and not non-zero | `isCupIConstruction_zero`, `not_isNonzero_zero`, `isIrreducible_zero`, `isFree_zero`, `isSimplicial_zero` | `Examples/Zero.lean` | stated |
+| `s:examples`, removing non-zero | The zero family is a cup-i construction, irreducible, free, simplicial, and not non-zero | `isCupIConstruction_zero`, `not_isNonzero_zero`, `isIrreducible_zero`, `isFree_zero`, `isSimplicial_zero` | `Examples/Zero.lean` | proved |
 | `st:transposing` (used without comment in its proof) | Linear extension from basis elements | `TensorChain.sum_smul_tensor`, `tensorBoundary_smul`, `cofacePush_smul`, `cofacePush_sum`, `cofacePush_eq_sum` | `Examples/Operations.lean` | proved |
 | `st:transposing` (`∂∂ = 0`) | The boundary of `P(Δⁿ)^{⊗2}` squares to zero; in `F₂` a symmetric function sums to zero over ordered pairs of distinct elements | `sum_sum_erase_eq_zero`, `tensorBoundary_tensorBoundary` | `Examples/Operations.lean` | proved |
 | `st:transposing` (`∂(Δ_i∂) = (∂Δ_i)∂`) | `P(δ_j)^{⊗2}` is a chain map | `coface_injective`, `coface_insert`, `coface_insert_self`, `subsetBoundary_coface`, `cofacePush_boundaryOfBasis`, `tensorBoundary_cofacePush`, `tensorBoundary_faceSum` | `Examples/Operations.lean` | proved |
@@ -292,8 +292,8 @@ Statement phase completed on 13 November 2026; the owner's review of
 | `st:transposing`, `ss:non_free` | `1 + T` commutes with `∂` and the cofaces, `(1 + T)² = 0`, `T = 1 + (1 + T)` | `tensorBoundary_symmetrize`, `faceSum_symmetrize`, `symmetrize_symmetrize`, `transpose_eq_add_symmetrize`, `TensorChain.add_add_add_cancel` | `Examples/Operations.lean` | proved |
 | `st:transposing` (degrees) | A summand of `∂ζ` or `ζ∂` comes from a summand of `ζ` with one deleted vertex less (in total, resp. in each factor) | `exists_of_tensorBoundary_ne_zero`, `exists_of_faceSum_ne_zero` | `Examples/Operations.lean` | proved |
 | `ss:non_free` | The family `(1 + T)Δ` | `symmetrized` | `Examples/NonFree.lean` | definition |
-| `ss:non_free` | `(1 + T)Δ` is a cup-i construction, simplicial and irreducible when `Δ` is | `isCupIConstruction_symmetrized`, `isSimplicial_symmetrized`, `isIrreducible_symmetrized` | `Examples/NonFree.lean` | stated |
-| `ss:non_free` | `(1 + T)Δᶜⁿ` is non-zero and not free | `isNonzero_symmetrized_canonical`, `not_isFree_symmetrized_canonical` | `Examples/NonFree.lean` | stated |
+| `ss:non_free` | `(1 + T)Δ` is a cup-i construction, simplicial and irreducible when `Δ` is | `of_symmetrized_ne_zero`, `isCupIConstruction_symmetrized`, `codegeneracyPush_add`, `codegeneracyPush_transpose`, `isSimplicial_symmetrized`, `isIrreducible_symmetrized` | `Examples/NonFree.lean` | proved |
+| `ss:non_free` | `(1 + T)Δᶜⁿ` is non-zero and not free | `symmetrized_canonical_zero_one`, `isNonzero_symmetrized_canonical`, `not_isFree_symmetrized_canonical` | `Examples/NonFree.lean` | proved |
 | `st:transposing` | The family `Δ̃`, with `i₀ = k + 1` | `transposing` | `Examples/NonIrreducible.lean` | definition |
 | `st:transposing` | `Δ̃` is a cup-i construction | `isCupIConstruction_transposing` | `Examples/NonIrreducible.lean` | stated |
 | `s:examples`, removing irreducible | `Δ̃` is simplicial when `Δ` is | `isSimplicial_transposing` | `Examples/NonIrreducible.lean` | stated |
