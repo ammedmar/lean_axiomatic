@@ -17,6 +17,10 @@ blueprint/lean_decls
 blueprint/src/*.paux
 blueprint/src/*.aux
 blueprint/src/*.log
+__pycache__/
+
+# Local Python environment for leanblueprint (see README)
+.venv/
 
 # Home page and API documentation build outputs
 home_page/_site/
