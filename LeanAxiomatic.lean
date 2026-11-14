@@ -17,6 +17,7 @@ import LeanAxiomatic.Bridge.Axioms
 import LeanAxiomatic.Bridge.Simplicial
 import LeanAxiomatic.Bridge.Main
 import LeanAxiomatic.Independence
+import LeanAxiomatic.Examples.Operations
 import LeanAxiomatic.Examples.Zero
 import LeanAxiomatic.Examples.NonFree
 import LeanAxiomatic.Examples.NonIrreducible
