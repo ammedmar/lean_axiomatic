@@ -653,7 +653,7 @@ the canonical construction (all axioms hold) when `n₀ = k`.
 
 ### Risks
 
-* **Freeness of `transposedCanonical`.** The paper computes `Δ̃_0[3]` and
+* (Settled, see the deviations below.) **Freeness of `transposedCanonical`.** The paper computes `Δ̃_0[3]` and
   `Δ̃_0[4]` with ComCH. `native_decide` is forbidden, and `decide` on chains of
   `P(Δ⁴)^{⊗2}` (1024 basis elements, sums over them in `tensorBoundary` and
   `faceSum`) may be too slow for the kernel. Fallback: a structural argument
@@ -674,10 +674,42 @@ the canonical construction (all axioms hold) when `n₀ = k`.
 
 1. Statements: `Independence.lean` and all lemmas above with `sorry`,
    `lake build` passing, ledger rows added. Stop for review of
-   `Independence.lean` against `s:examples`. (Completed 13 November 2026; the
-   review is pending.)
+   `Independence.lean` against `s:examples`. (Completed and approved by the
+   owner on 13 November 2026.)
 2. `Examples/Zero.lean`, `Examples/NonFree.lean`, and the preservation lemmas.
+   (Completed 13 November 2026.)
 3. `Examples/NonIrreducible.lean`: the example's axioms, then `st:transposing`,
-   then simpliciality.
+   then simpliciality. (Completed 13 November 2026, with the deviations below.)
 4. `Examples/Main.lean`; `#print axioms independence_of_axioms` and
-   `uniqueness_fails_without_each_axiom`.
+   `uniqueness_fails_without_each_axiom`. (Completed 13 November 2026.)
+
+### Deviations recorded during the proof phase (13 November 2026)
+
+- **`native_decide`.** The owner allowed it for the finite computations of this
+  deliverable, provided it does not enter the main proof (`CLAUDE.md`). It is
+  used in four lemmas of `Examples/NonIrreducible.lean`, which replace the
+  paper's ComCH computation of `Δ̃_0[3]` and `Δ̃_0[4]`: one coefficient of
+  `Δ̃_0[3]`, the freeness of `Δ̃_0[3]` and of `Δ̃_0[4]`, and the codegeneracy
+  criterion for `Δ̃_1[3]`, `Δ̃_0[3]`, `Δ̃_0[4]`. `decide` fails on these (already
+  on a single coefficient). Consequently `independence_of_axioms` and
+  `uniqueness_fails_without_each_axiom` depend on four compiler-evaluation
+  axioms in addition to the three standard ones; `main_theorem` and
+  `main_theorem_bridge` do not, since nothing they depend on imports
+  `Examples/`. The first and third examples (zero, `(1 + T)Δᶜⁿ`) and
+  `st:transposing` itself use no `native_decide`.
+- **Simpliciality of `Δ̃`.** The general lemma `isSimplicial_transposing`
+  (for every simplicial `Δ`, `i₀`, `n₀`), stated in the statement phase, was
+  removed. Only the example is needed, and its three modified components are
+  checked by the computation above. The paper's general argument
+  (`P(σ_j)^{⊗2}` commutes with `T` and `∂`; cosimplicial identities for
+  `σ_j δ_m`) remains open; it would need `P(σ_j)^{⊗2}` as a chain map and the
+  identities `σ_j δ_m` on deleted-vertex sets.
+- **Proof of `st:transposing`.** Instead of the paper's five cases, the proof
+  writes the identity as `dΔ = 0` with `(dΔ)_i[n] = ∂Δ_i[n] + Δ_i∂[n] +
+  (1 + T)Δ_{i-1}[n]`, proves `d(dg) = 0` for every family `g`
+  (`perturbation_identity`), and shows `Δ̃ = Δ + dg` for `g` concentrated in
+  `g_{i₀-1}[n₀] = Δ_{i₀}[n₀]` (`transposing_eq`). The five cases are the
+  components of `d(dg) = 0`. The statement proved is the paper's.
+- **New file `Examples/Operations.lean`.** `∂∂ = 0`, the cofaces as chain maps
+  and `Δ_i∂∂ = 0`, which the paper's proof uses without comment and the main
+  theorem did not need, are proved there.
