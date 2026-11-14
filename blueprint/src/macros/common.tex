@@ -1,18 +1,277 @@
-% In this file you should put all LaTeX macros and settings to be used both by
-% the pdf version and the web version.
-% This should be most of your macros.
-
-% The theorem-like environments defined below are those that appear by default
-% in the dependency graph. See the README of leanblueprint if you need help to
-% customize this. 
-% The configuration below use the theorem counter for all those environments
-% (this is what the [theorem] arguments mean) and never resets it.
-% If you want for instance to number them within chapters then you can add
-% [chapter] at the end of the next line.
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
+% Macros and settings shared by the pdf and web versions of the blueprint.
+%
+% Theorem environments. The paper (amsart) numbers results with the subsection
+% counter; here the paper's sections are chapters and its subsections are
+% sections, so results share the section counter and keep the paper's numbers
+% (Lemma 3.3 is Lemma 3.3 in both).
+%
+% The paper has no definition environments: its definitions are paragraphs.
+% They are wrapped in `definition` environments to make them blueprint nodes.
+% Results added by the blueprint (formalization-only entries, the
+% classification of Section 7, the independence of Section 8) and the paper's
+% unnumbered theorems use `utheorem` and `ulemma`, added to the dependency graph
+% by the `thms` option in web.tex. These three environments share a counter
+% numbered by letters within each chapter (Definition 2.A, Theorem 7.A), so
+% that the paper's numbers are unchanged. (They cannot be unnumbered: plasTeX
+% attaches the label of an unnumbered environment to the enclosing section.)
+\newtheorem{theorem}[section]{Theorem}
+\newtheorem{proposition}[section]{Proposition}
+\newtheorem{lemma}[section]{Lemma}
+\newtheorem{corollary}[section]{Corollary}
+\newtheorem{utheorem}{Theorem}[chapter]
+\renewcommand{\theutheorem}{\thechapter.\Alph{utheorem}}
+\newtheorem{ulemma}[utheorem]{Lemma}
 
 \theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
+\newtheorem{definition}[utheorem]{Definition}
+\newtheorem{remark}[section]{Remark}
+\newtheorem*{remark*}{Remark}
+
+% Notes on the formalization, inside or after paper text. They are not part of
+% the paper.
+\newcommand{\formalnote}[1]{\par\smallskip\noindent\textit{Formalization note.} #1\par\smallskip}
+
+% ---------------------------------------------------------------------------
+% Macros of the paper: paper/aux/usualcmds.tex (after its theorem
+% environments) and paper/aux/commands.tex. Macros that plasTeX cannot process
+% (paired delimiters, colors, hyphenation, to-do notes) are in macros/print.tex,
+% with web equivalents in macros/web.tex.
+% ---------------------------------------------------------------------------
+% From usualcmds.tex
+% basics
+\DeclareMathOperator{\face}{d}
+\DeclareMathOperator{\dege}{s}
+\DeclareMathOperator{\bd}{\partial}
+\DeclareMathOperator{\sign}{sign}
+\newcommand{\ot}{\otimes}
+\DeclareMathOperator{\EZ}{EZ}
+\DeclareMathOperator{\AW}{AW}
+
+% sets and spaces
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\renewcommand{\k}{\Bbbk}
+\newcommand{\Sym}{\mathbb{S}}
+\newcommand{\cyc}{\mathbb{C}}
+\newcommand{\Ftwo}{{\mathbb{F}_2}}
+\newcommand{\Fp}{{\mathbb{F}_p}}
+\newcommand{\Cp}{{\cyc_p}}
+\newcommand{\gsimplex}{\mathbb{\Delta}}
+\newcommand{\gcube}{\mathbb{I}}
+
+% categories
+\newcommand{\Cat}{\mathsf{Cat}}
+\newcommand{\Fun}{\mathsf{Fun}}
+\newcommand{\Set}{\mathsf{Set}}
+\newcommand{\Top}{\mathsf{Top}}
+\newcommand{\CW}{\mathsf{CW}}
+\newcommand{\Ch}{\mathsf{Ch}}
+\newcommand{\simplex}{\triangle}
+\newcommand{\sSet}{\mathsf{sSet}}
+\newcommand{\cube}{\square}
+\newcommand{\cSet}{\mathsf{cSet}}
+\newcommand{\Alg}{\mathsf{Alg}}
+\newcommand{\coAlg}{\mathsf{coAlg}}
+\newcommand{\biAlg}{\mathsf{biAlg}}
+\newcommand{\sGrp}{\mathsf{sGrp}}
+\newcommand{\Mon}{\mathsf{Mon}}
+\newcommand{\SymMod}{\mathsf{Mod}_{\Sym}}
+\newcommand{\SymBimod}{\mathsf{biMod}_{\Sym}}
+\newcommand{\operads}{\mathsf{Oper}}
+\newcommand{\props}{\mathsf{Prop}}
+
+% operators
+\DeclareMathOperator{\free}{F}
+\DeclareMathOperator{\forget}{U}
+\DeclareMathOperator{\yoneda}{\mathcal{Y}}
+\DeclareMathOperator{\Sing}{Sing}
+\newcommand{\loops}{\Omega}
+\DeclareMathOperator{\cobar}{\mathbf{\Omega}}
+\DeclareMathOperator{\proj}{\pi}
+\DeclareMathOperator{\incl}{\iota}
+\DeclareMathOperator{\Sq}{Sq}
+\DeclareMathOperator{\ind}{ind}
+
+% chains
+\DeclareMathOperator{\chains}{N}
+\DeclareMathOperator{\cochains}{N^{\vee}}
+\DeclareMathOperator{\gchains}{C}
+
+% other
+\newcommand{\id}{\mathsf{id}}
+\renewcommand{\th}{\mathrm{th}}
+\newcommand{\op}{\mathrm{op}}
+\DeclareMathOperator*{\colim}{colim}
+\DeclareMathOperator{\coker}{coker}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\coEnd}{\mathrm{coEnd}}
+\newcommand{\xla}[1]{\xleftarrow{#1}}
+\newcommand{\xra}[1]{\xrightarrow{#1}}
+\newcommand{\defeq}{\coloneqq}
+
+% pdf
+\newcommand{\pdfEinfty}{\texorpdfstring{${E_\infty}$}{E-infty}}
+
+% mathrm
+\newcommand{\rA}{\mathrm{A}}
+\newcommand{\rB}{\mathrm{B}}
+\newcommand{\rC}{\mathrm{C}}
+\newcommand{\rD}{\mathrm{D}}
+\newcommand{\rE}{\mathrm{E}}
+\newcommand{\rF}{\mathrm{F}}
+\newcommand{\rG}{\mathrm{G}}
+\newcommand{\rH}{\mathrm{H}}
+\newcommand{\rI}{\mathrm{I}}
+\newcommand{\rJ}{\mathrm{J}}
+\newcommand{\rK}{\mathrm{K}}
+\newcommand{\rL}{\mathrm{L}}
+\newcommand{\rM}{\mathrm{M}}
+\newcommand{\rN}{\mathrm{N}}
+\newcommand{\rO}{\mathrm{O}}
+\newcommand{\rP}{\mathrm{P}}
+\newcommand{\rQ}{\mathrm{Q}}
+\newcommand{\rR}{\mathrm{R}}
+\newcommand{\rS}{\mathrm{S}}
+\newcommand{\rT}{\mathrm{T}}
+\newcommand{\rU}{\mathrm{U}}
+\newcommand{\rV}{\mathrm{V}}
+\newcommand{\rW}{\mathrm{W}}
+\newcommand{\rX}{\mathrm{X}}
+\newcommand{\rY}{\mathrm{Y}}
+\newcommand{\rZ}{\mathrm{Z}}
+% mathcal
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+% mathsf
+\newcommand{\sA}{\mathsf{A}}
+\newcommand{\sB}{\mathsf{B}}
+\newcommand{\sC}{\mathsf{C}}
+\newcommand{\sD}{\mathsf{D}}
+\newcommand{\sE}{\mathsf{E}}
+\newcommand{\sF}{\mathsf{F}}
+\newcommand{\sG}{\mathsf{G}}
+\newcommand{\sH}{\mathsf{H}}
+\newcommand{\sI}{\mathsf{I}}
+\newcommand{\sJ}{\mathsf{J}}
+\newcommand{\sK}{\mathsf{K}}
+\newcommand{\sL}{\mathsf{L}}
+\newcommand{\sM}{\mathsf{M}}
+\newcommand{\sN}{\mathsf{N}}
+\newcommand{\sO}{\mathsf{O}}
+\newcommand{\sP}{\mathsf{P}}
+\newcommand{\sQ}{\mathsf{Q}}
+\newcommand{\sR}{\mathsf{R}}
+\newcommand{\sS}{\mathsf{S}}
+\newcommand{\sT}{\mathsf{T}}
+\newcommand{\sU}{\mathsf{U}}
+\newcommand{\sV}{\mathsf{V}}
+\newcommand{\sW}{\mathsf{W}}
+\newcommand{\sX}{\mathsf{X}}
+\newcommand{\sY}{\mathsf{Y}}
+\newcommand{\sZ}{\mathsf{Z}}
+% mathbb
+\newcommand{\bA}{\mathbb{A}}
+\newcommand{\bB}{\mathbb{B}}
+\newcommand{\bC}{\mathbb{C}}
+\newcommand{\bD}{\mathbb{D}}
+\newcommand{\bE}{\mathbb{E}}
+\newcommand{\bF}{\mathbb{F}}
+\newcommand{\bG}{\mathbb{G}}
+\newcommand{\bH}{\mathbb{H}}
+\newcommand{\bI}{\mathbb{I}}
+\newcommand{\bJ}{\mathbb{J}}
+\newcommand{\bK}{\mathbb{K}}
+\newcommand{\bL}{\mathbb{L}}
+\newcommand{\bM}{\mathbb{M}}
+\newcommand{\bN}{\mathbb{N}}
+\newcommand{\bO}{\mathbb{O}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\bQ}{\mathbb{Q}}
+\newcommand{\bR}{\mathbb{R}}
+\newcommand{\bS}{\mathbb{S}}
+\newcommand{\bT}{\mathbb{T}}
+\newcommand{\bU}{\mathbb{U}}
+\newcommand{\bV}{\mathbb{V}}
+\newcommand{\bW}{\mathbb{W}}
+\newcommand{\bX}{\mathbb{X}}
+\newcommand{\bY}{\mathbb{Y}}
+\newcommand{\bZ}{\mathbb{Z}}
+% mathfrak
+\newcommand{\fA}{\mathfrak{A}}
+\newcommand{\fB}{\mathfrak{B}}
+\newcommand{\fC}{\mathfrak{C}}
+\newcommand{\fD}{\mathfrak{D}}
+\newcommand{\fE}{\mathfrak{E}}
+\newcommand{\fF}{\mathfrak{F}}
+\newcommand{\fG}{\mathfrak{G}}
+\newcommand{\fH}{\mathfrak{H}}
+\newcommand{\fI}{\mathfrak{I}}
+\newcommand{\fJ}{\mathfrak{J}}
+\newcommand{\fK}{\mathfrak{K}}
+\newcommand{\fL}{\mathfrak{L}}
+\newcommand{\fM}{\mathfrak{M}}
+\newcommand{\fN}{\mathfrak{N}}
+\newcommand{\fO}{\mathfrak{O}}
+\newcommand{\fP}{\mathfrak{P}}
+\newcommand{\fQ}{\mathfrak{Q}}
+\newcommand{\fR}{\mathfrak{R}}
+\newcommand{\fS}{\mathfrak{S}}
+\newcommand{\fT}{\mathfrak{T}}
+\newcommand{\fU}{\mathfrak{U}}
+\newcommand{\fV}{\mathfrak{V}}
+\newcommand{\fW}{\mathfrak{W}}
+\newcommand{\fX}{\mathfrak{X}}
+\newcommand{\fY}{\mathfrak{Y}}
+\newcommand{\fZ}{\mathfrak{Z}}
+
+% From commands.tex
+% Write new commands below
+\newcommand{\canonical}{\triangle^{\!\mathrm{cn}}}
+\DeclareMathOperator{\pired}{\pi_{\text{red}}}
+\DeclareMathOperator{\piirred}{\pi^{\perp}_{\text{red}}}
+\newcommand{\F}{\Ftwo}
+\renewcommand{\P}{\mathrm{P}}
+\newcommand{\D}{\mathrm{D}}
+\newcommand{\p}{\mathrm{p}}
+\newcommand{\q}{\mathrm{q}}
+\DeclareMathOperator*{\displaytensor}{\otimes}
+\let\union\cup
+\renewcommand{\cup}{\smallsmile}
+\DeclareMathOperator{\cbd}{\delta}
+\newcommand{\EZop}{\cZ}
+\newcommand{\Med}{\cM}
+\newcommand{\UM}{\forget(\cM)}
+\renewcommand{\simplex}{\mathbb{\Delta}}
+\newcommand{\barxi}{{\bar{\xi}}}
+\newcommand{\bareta}{{\bar{\eta}}}
+\newcommand{\barzeta}{{\bar{\zeta}}}
+\DeclareMathOperator{\TR}{TR}
+\newcommand{\coeff}[2]{\langle #1 ; #2 \rangle}
+\newcommand{\AWd}{{\mathrm{AW}}}

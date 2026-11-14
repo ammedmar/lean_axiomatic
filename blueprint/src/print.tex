@@ -1,33 +1,44 @@
-% This file makes a printable version of the blueprint
-% It should include all the \usepackage needed for the pdf version.
-% The template version assume you want to use a modern TeX compiler
-% such as xeLaTeX or luaLaTeX including support for unicode
-% and Latin Modern Math font with standard bugfixes applied.
-% It also uses expl3 in order to support macros related to the dependency graph.
-% It also includes standard AMS packages (and their improved version
-% mathtools) as well as support for links with a sober decoration
-% (no ugly rectangles around links).
-% It is otherwise a very minimal preamble (you should probably at least
-% add cleveref and tikz-cd).
+% This file makes a printable version of the blueprint.
+% Compiled with pdfLaTeX (see latexmkrc) and the packages of the paper
+% (paper/aux/packages.tex), since the paper uses mathbbol for \mathbb{\Delta},
+% which is incompatible with unicode-math.
 
 \documentclass[a4paper]{report}
 
 \usepackage{geometry}
-
 \usepackage{expl3}
 
-\usepackage{amssymb, amsthm, mathtools}
-\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=magenta, citecolor=blue]{hyperref}
+% Font encoding and typography (as in the paper)
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
 
-\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+% Mathematics (as in the paper)
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathbbol}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz-cd}
+\usepackage{csquotes}
+\usepackage[shortcuts]{extdash}
+\usepackage{enumitem}
+
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=magenta,citecolor=blue]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% Equations are numbered consecutively, as in the paper (amsart).
+\counterwithout{equation}{chapter}
 
 \input{macros/common}
 \input{macros/print}
 
-\title{An axiomatic characterization of Steenrod's cup-i products}
+\title{An axiomatic characterization of Steenrod's cup-$i$ products\\[1ex]
+\large Blueprint of the Lean formalization}
 \author{Anibal M. Medina-Mardones}
 
 \begin{document}
 \maketitle
+\tableofcontents
 \input{content}
 \end{document}

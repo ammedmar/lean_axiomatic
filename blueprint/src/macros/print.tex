@@ -20,10 +20,49 @@
 % latex prints a warning if the label is not defined, but nothing is shown in the pdf file.
 % It uses LaTeX3 programming, this is why we use the expl3 package.
 \ExplSyntaxOn
+% The references are typeset in a box that is discarded, so that \uses does not
+% start a paragraph at the beginning of a theorem.
 \NewDocumentCommand{\uses}{m}
- {\clist_map_inline:nn{#1}{\vphantom{\ref{##1}}}%
+ {\setbox0=\hbox{\clist_map_inline:nn{#1}{\ref{##1}}}%
   \ignorespaces}
 \NewDocumentCommand{\proves}{m}
- {\clist_map_inline:nn{#1}{\vphantom{\ref{##1}}}%
+ {\setbox0=\hbox{\clist_map_inline:nn{#1}{\ref{##1}}}%
   \ignorespaces}
 \ExplSyntaxOff
+
+% ---------------------------------------------------------------------------
+% Macros of the paper that only the pdf version can process
+% (from paper/aux/usualcmds.tex).
+% ---------------------------------------------------------------------------
+% hyphenation
+\hyphenation{co-chain}
+\hyphenation{co-chains}
+\hyphenation{co-al-ge-bra}
+\hyphenation{co-al-ge-bras}
+\hyphenation{co-bound-ary}
+\hyphenation{co-bound-aries}
+\hyphenation{Func-to-rial-i-ty}
+\hyphenation{colim-it}
+\hyphenation{di-men-sional}
+
+% pair delimiters (mathtools)
+\DeclarePairedDelimiter\bars{\lvert}{\rvert}
+\DeclarePairedDelimiter\norm{\lVert}{\rVert}
+\DeclarePairedDelimiter\angles{\langle}{\rangle}
+\DeclarePairedDelimiter\set{\{}{\}}
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
+
+\colorlet{DefinitionGreen}{PineGreen!100!black}
+\newcommand{\defn}[1]{{\color{DefinitionGreen}\emph{#1}}}
+% comments
+\newcommand{\anibal}[1]{\todo[Anibal\!]{#1}}
+\newcommand{\codex}[1]{\todo[Codex\!]{#1}}
+\newcommand{\TBW}{\noindent TBW\todo{TBW}}
+
+
+% Section references as in the paper: the paper's sections are chapters here.
+\crefname{chapter}{Section}{Sections}
+\Crefname{chapter}{Section}{Sections}
+\crefname{section}{\S\kern-.3em}{sections}
+\Crefname{section}{\S\kern-.3em}{Sections}

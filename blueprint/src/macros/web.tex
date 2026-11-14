@@ -3,3 +3,24 @@
 % version in macros/print.tex.
 % Typically the printed version could have more fancy decorations.
 % This will probably be a very short file.
+
+% ---------------------------------------------------------------------------
+% Web equivalents of the macros of macros/print.tex (plasTeX has no
+% \DeclarePairedDelimiter, no named colors, no to-do notes).
+% The optional argument is the size, as in \set[\big]{...}.
+% ---------------------------------------------------------------------------
+\newcommand{\bars}[2][]{#1\lvert #2 #1\rvert}
+\newcommand{\norm}[2][]{#1\lVert #2 #1\rVert}
+\newcommand{\angles}[2][]{#1\langle #2 #1\rangle}
+\newcommand{\set}[2][]{#1\{ #2 #1\}}
+\newcommand{\ceil}[2][]{#1\lceil #2 #1\rceil}
+\newcommand{\floor}[2][]{#1\lfloor #2 #1\rfloor}
+\newcommand{\defn}[1]{\emph{#1}}
+\newcommand{\anibal}[1]{}
+\newcommand{\codex}[1]{}
+\newcommand{\TBW}{TBW}
+% MathJax does not load mathtools' \mathclap by default.
+\newcommand{\mathclap}[1]{#1}
+
+% plasTeX names the counter of utheorem, ulemma and definition after utheorem.
+\newcommand{\utheoremname}{Theorem}
