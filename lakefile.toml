@@ -17,5 +17,10 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.34.1"
 
+# Checks that every \lean{...} name in the blueprint exists (`lake exe checkdecls`)
+[[require]]
+name = "checkdecls"
+git = "https://github.com/PatrickMassot/checkdecls.git"
+
 [[lean_lib]]
 name = "LeanAxiomatic"
