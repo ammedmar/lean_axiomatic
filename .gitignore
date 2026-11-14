@@ -22,3 +22,4 @@ blueprint/src/*.log
 home_page/_site/
 home_page/.jekyll-cache/
 docbuild/.lake/
+docgen/.lake/
