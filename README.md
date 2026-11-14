@@ -29,18 +29,31 @@ different version should be given its own `packagesDir`.
 
 ## Paper version
 
-The formalization follows the manuscript *An axiomatic characterization of
-Steenrod's cup-i products* at commit `d35c41b` ("Sent to PEMS", tag
-`arXiv6`) of its own repository. References to sections, lemmas, and
-equations in this project are to that version. Update this line, and the
-references, whenever a later version is adopted.
+The formalization follows the revised manuscript *An axiomatic characterization
+of Steenrod's cup-i products* of 14 November 2026, a copy of which is in `paper/`
+(not version controlled here). This revision states irreducibility and freeness
+on the standard semi-simplices, proves `l:dual_axioms` (2) without extra
+hypotheses, and corrects `sec/examples.tex` accordingly. It supersedes commit
+`d35c41b` ("Sent to PEMS", tag `arXiv6`) of the paper's repository, which the
+formalization followed until 12 November 2026. References to sections, lemmas,
+and equations in this project are to the revised version. Record the paper's
+commit here once the revision is committed, and update this paragraph whenever
+a later version is adopted.
 
 ## Proof policy
 
 - Every completed theorem is checked with `#print axioms`; it may depend only
   on Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- `native_decide` is not used: it trusts the compiler rather than Lean's
-  kernel.
+- `native_decide` is not used, with one exception. It evaluates a decidable
+  statement with compiled code instead of Lean's kernel, and records each such
+  evaluation as an extra axiom (named `…._native.native_decide.ax_…`).
+  Exception: the finite computations of the independence of the axioms
+  (`sec/examples.tex`, the ComCH computation of `Δ̃_0[3]` and `Δ̃_0[4]`), in
+  `LeanAxiomatic/Examples/NonIrreducible.lean` only. These are the four lemmas
+  marked **proved (native_decide)** in `LEDGER.md`, together with the results
+  depending on them, including `independence_of_axioms`. `native_decide` must
+  never enter the dependencies of `main_theorem` or `main_theorem_bridge`,
+  which depend only on the three standard axioms.
 - `sorry` is allowed during development only for statements listed as open in
   the progress ledger. Before a milestone is declared complete, the build
   must pass with no warnings.
