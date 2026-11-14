@@ -317,6 +317,36 @@ other rows depend on the three standard axioms only.
 | `s:examples` | Independence of the axioms | `independence_of_axioms` | `Examples/Main.lean` | proved (native_decide) |
 | `s:examples` | No axiom can be removed from the main theorem | `uniqueness_fails_without_each_axiom` | `Examples/Main.lean` | proved (native_decide) |
 
+## Blueprint (`blueprint/`, 14 November 2026)
+
+The blueprint links every node to the declarations above with `\lean{…}`; the
+paper labels keep their names. The labels below are added by the blueprint:
+paragraphs of the paper wrapped as definitions, statements the paper makes
+without a theorem environment, and the formalization-only chapter
+(`blueprint/src/formalization.tex`). They introduce no new declarations.
+
+| Blueprint label | Content | Lean declarations | Status |
+| --- | --- | --- | --- |
+| `def:W` | The complex W (`s:statement`) | `W` | definition |
+| `def:cup_i_structure` | Cup-i product structure, unpacked (D3) | `cupPrev`, `CupIStructure` | definition |
+| `def:cup_i_construction` | (Semi-)simplicial construction, isomorphism | `CupIConstruction`, `.IsIsomorphic`, `.IsSimplicial` | definition |
+| `def:nonzero`, `def:axioms` | The axioms (`s:statement`) | `CupIConstruction.IsNonzero`, `.IsIrreducible`, `.IsFree` | definitions |
+| `t:main` | Main theorem (`ss:main_theorem`) | `MainTheoremBridge`, `main_theorem_bridge` | proved |
+| `def:coefficient_data` | Coefficient form and correspondence (`ss:naturality`, `ss:axioms_revisited`) | `Family`, `IsCupIConstruction`, `IsNonzero`, `IsIrreducible`, `IsFree`, `toFamily`, `ofFamily`, … | proved / definitions |
+| `def:canonical` | Canonical construction (`sec/existence.tex`) | `position`, `indexParity`, `parityPart`, `canonical` | definition |
+| `def:partition_chain`, `def:irreducible_chain` | Partition chains, irreducible chains (`s:irreducible`) | `partitionChain`, `augmentedBoundary`, `IsIrreducibleChain`, `reduciblePart`, … | proved / definitions |
+| `t:classification` | Classification (`s:proof`) | `classification`, `eq_twist_epsilon`, `eq_canonical_of_le`, `sub_diag` | proved |
+| `t:independence` | Independence of the axioms (`s:examples`) | `independence_of_axioms`, `uniqueness_fails_without_each_axiom` | proved (native_decide) |
+| `t:main_coefficients` | Main theorem, coefficient form | `MainTheorem`, `main_theorem` | proved |
+| `def:bridge` | Modelling choices D1–D6 | `SemiSSet`, `SemiSSet.stdSimplex`, `SemiSSet.deletedFace`, `SemiSSet.Cochain`, … | definitions |
+| `lem:canonical_identity` | Defining identity of the canonical construction | `canonical_identity`, `canonical_graded`, `isCupIConstruction_canonical` | proved |
+| `t:steenrod cup-i`, `t:real cup-i`, `l:steenrod_recursive` | Results of `s:others` (unnumbered or unlabelled in the paper) | — | open (not part of the deliverables) |
+
+In the blueprint, `l:simplicial_from_semisimplicial` and
+`st:chains_functor_equivalence` are not marked as formalized: only the direction
+of the former used for the main theorem is proved, and the latter is formalized
+on simplices and faces, without the chain complexes.
+
 ## Not part of deliverables 1–3 and 5
 
 | Paper reference | Content | Lean declaration | File | Status |
