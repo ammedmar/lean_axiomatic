@@ -1,0 +1,89 @@
+# The single workflow of this repository. On every push it checks, in order:
+#   1. that every Lean file is part of the build,
+#   2. the Lean build (no warnings allowed), which includes the trust policy,
+#   3. the trust policy on its own (`lake test`) and the linters (`lake lint`),
+#   4. the blueprint (pdf and web) and that the Lean names it cites exist,
+#   5. on `main` only: the API documentation and the home page.
+# If GitHub Pages is enabled for the repository (Settings → Pages → Source:
+# GitHub Actions), a push to `main` also publishes home page, blueprint, pdf and
+# API documentation. While Pages is disabled, nothing is published and the
+# workflow still succeeds. See "Building, checking and publishing" in README.md.
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+# A new push to a branch cancels the run in progress for that branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write      # read whether Pages is enabled; deploy to Pages
+  id-token: write   # required by the Pages deployment
+
+jobs:
+  check:
+    name: Build, check and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.0
+        with:
+          tool-cache: false
+          android: true
+          dotnet: false
+          haskell: false
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Check that LeanAxiomatic.lean imports every file of the library
+        run: |
+          diff <(find LeanAxiomatic -name '*.lean' | sed 's|/|.|g; s|\.lean$||' | sort) \
+               <(sed -n 's/^import //p' LeanAxiomatic.lean | sort)
+
+      # Installs Lean, downloads Mathlib's compiled files (no Mathlib build),
+      # then runs `lake build --wfail`, `lake test` and `lake lint`.
+      - name: Build, test (trust policy) and lint
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          build: true
+          build-args: "--wfail"
+          test: true
+          lint: true
+
+      # The one switch for publication: deploy only if Pages is enabled with
+      # "GitHub Actions" as its source, and only from `main`.
+      - name: Check whether GitHub Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$build_type" = "workflow" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "GitHub Pages is enabled: this run publishes the site."
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Not publishing (Pages: '${build_type:-disabled}', ref: ${{ github.ref }})."
+          fi
+
+      # Builds the blueprint (pdf and web) and runs `lake exe checkdecls`; on a
+      # push to `main` also builds the API documentation (doc-gen4) and the home
+      # page, and deploys everything if the previous step said so.
+      - name: Blueprint, declaration check, API documentation, home page
+        uses: leanprover-community/docgen-action@dacc1acc2a3f532cc577266979ba9c36c7593f7c # 2026-10-05
+        with:
+          blueprint: true
+          homepage: home_page
+          # home_page/Gemfile.lock (Jekyll 3.9) needs Ruby 3.1
+          ruby-version: "3.1"
+          api-docs: ${{ github.ref == 'refs/heads/main' }}
+          deploy: ${{ steps.pages.outputs.deploy }}
