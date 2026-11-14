@@ -1,6 +1,11 @@
 name = "lean_axiomatic"
 version = "0.1.0"
-defaultTargets = ["LeanAxiomatic"]
+# `lake build` builds the formalization and checks the trust policy
+defaultTargets = ["LeanAxiomatic", "TrustPolicy"]
+# `lake test` checks the trust policy alone (allowed axioms of the main results)
+testDriver = "TrustPolicy"
+# `lake lint` runs the Batteries/Mathlib environment linters on the library
+lintDriver = "batteries/runLinter"
 
 [leanOptions]
 autoImplicit = false
@@ -23,3 +28,7 @@ rev = "3d425859e73fcfbef85b9638c2a91708ef4a22d4"
 
 [[lean_lib]]
 name = "LeanAxiomatic"
+
+# The machine-checked trust policy; contains no mathematics (see TrustPolicy.lean)
+[[lean_lib]]
+name = "TrustPolicy"
