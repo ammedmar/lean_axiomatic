@@ -699,14 +699,20 @@ For the second, notice that the basis elements $U^0 \ot U^1$ with $U \in \P^n_{n
 
 \begin{corollary}\label{c:free_zero}
 \lean{LeanAxiomatic.eq_zero_of_symmetrize_eq_zero}\leanok
-\uses{l:freeness}
+\uses{def:axioms}
 	Let $\triangle$ be a free semi-simplicial \mbox{cup-$i$} construction and let $i, n \in \N$ with $i \neq n$.
 	If $(1+T)\,\triangle_i[n] = 0$, then $\triangle_i[n] = 0$.
 \end{corollary}
 
+\begin{proof}
+\leanok
+\uses{l:freeness}
+\emph{(Blueprint.)} \cref{l:freeness} with $\Lambda = \emptyset$, as in the paragraph before \cref{c:free_zero}.
+\end{proof}
+
 \begin{corollary}\label{c:free_xi}
 \lean{LeanAxiomatic.exists_eq_sum_twist_parityPart, LeanAxiomatic.paritySplit_injective, LeanAxiomatic.paritySplit_swap_ne}\leanok
-\uses{l:freeness, def:canonical}
+\uses{def:axioms, def:canonical}
 	Let $\triangle$ be a free semi-simplicial \mbox{cup-$i$} construction and let $i, n \in \N$ with $i \neq n$.
 	If
 	\[
@@ -719,6 +725,12 @@ For the second, notice that the basis elements $U^0 \ot U^1$ with $U \in \P^n_{n
 	where $\barxi$ denotes the complement of $\xi$.
 \formalnote{Stated for $i < n$. For $i > n$ the paper's $\P^n_{n-i}$ is empty, whereas with natural-number subtraction $n - i = 0$ and $\P^n_0 = \set{\emptyset}$ would contribute the symmetric element $\emptyset \ot \emptyset$; that case is not needed, since $\triangle_i[n] = 0$ for $i > n$.}
 \end{corollary}
+
+\begin{proof}
+\leanok
+\uses{l:freeness}
+\emph{(Blueprint.)} \cref{l:freeness} with the basis elements $U^0 \ot U^1$, as in the paragraph before \cref{c:free_zero}.
+\end{proof}
 
 
 \chapter{Main proof}\label{s:proof}

@@ -250,15 +250,21 @@ s = sub(s, "\\begin{lemma}\\label{l:freeness}\n", "\\begin{lemma}\\label{l:freen
         + "\\leanok\n\\uses{def:axioms, def:coefficient_data}\n")
 s = sub(s, "\\begin{proof}\n\tFreeness, as expressed in", "\\begin{proof}\n\\leanok\n\\uses{l:dual_axioms}\n\tFreeness, as expressed in")
 s = sub(s, "\\begin{corollary}\\label{c:free_zero}\n", "\\begin{corollary}\\label{c:free_zero}\n"
-        + l("eq_zero_of_symmetrize_eq_zero") + "\\leanok\n\\uses{l:freeness}\n")
+        + l("eq_zero_of_symmetrize_eq_zero") + "\\leanok\n\\uses{def:axioms}\n")
+s = sub(s, "If $(1+T)\\,\\triangle_i[n] = 0$, then $\\triangle_i[n] = 0$.\n\\end{corollary}",
+        "If $(1+T)\\,\\triangle_i[n] = 0$, then $\\triangle_i[n] = 0$.\n\\end{corollary}\n\n"
+        "\\begin{proof}\n\\leanok\n\\uses{l:freeness}\n\\emph{(Blueprint.)} \\cref{l:freeness} with $\\Lambda = \\emptyset$, "
+        "as in the paragraph before \\cref{c:free_zero}.\n\\end{proof}")
 s = sub(s, "\\begin{corollary}\\label{c:free_xi}\n", "\\begin{corollary}\\label{c:free_xi}\n"
         + l("exists_eq_sum_twist_parityPart", "paritySplit_injective", "paritySplit_swap_ne")
-        + "\\leanok\n\\uses{l:freeness, def:canonical}\n")
+        + "\\leanok\n\\uses{def:axioms, def:canonical}\n")
 s = sub(s, "where $\\barxi$ denotes the complement of $\\xi$.\n\\end{corollary}",
         "where $\\barxi$ denotes the complement of $\\xi$.\n"
         "\\formalnote{Stated for $i < n$. For $i > n$ the paper's $\\P^n_{n-i}$ is empty, whereas with natural-number "
         "subtraction $n - i = 0$ and $\\P^n_0 = \\set{\\emptyset}$ would contribute the symmetric element "
-        "$\\emptyset \\ot \\emptyset$; that case is not needed, since $\\triangle_i[n] = 0$ for $i > n$.}\n\\end{corollary}")
+        "$\\emptyset \\ot \\emptyset$; that case is not needed, since $\\triangle_i[n] = 0$ for $i > n$.}\n\\end{corollary}\n\n"
+        "\\begin{proof}\n\\leanok\n\\uses{l:freeness}\n\\emph{(Blueprint.)} \\cref{l:freeness} with the basis elements "
+        "$U^0 \\ot U^1$, as in the paragraph before \\cref{c:free_zero}.\n\\end{proof}")
 out.append(s)
 
 # ------------------------------------------------------------------ proof
