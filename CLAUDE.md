@@ -25,10 +25,15 @@ formalization is therefore a requirement, not a nicety.
 
 ## Build
 
-- Run `lake build` from this folder. It must succeed before every commit.
-- Lean and Mathlib are pinned to v4.34.1. Dependencies live in the shared
-  folder `../.lean-packages`, used by other projects too. Never change the
-  pin, never run `lake update`, and never modify `../.lean-packages`
+- Run `lake build` from this folder, on the owner's Mac (never in a Linux VM:
+  the dependency folder is shared, and Linux builds corrupt it for the Mac).
+  It must succeed before every commit. It also checks the trust policy
+  (`TrustPolicy.lean`); every new final result gets an `assert_axioms` line
+  there.
+- Lean and Mathlib are pinned to v4.34.1. The committed configuration uses
+  Lake's standard `.lake/packages`; on the Mac that folder is a symbolic link
+  to `../.lean-packages`, shared with other projects (see README). Never change
+  the pin, never run a bare `lake update`, and never modify `../.lean-packages`
   without asking the owner first.
 
 ## Proof policy
