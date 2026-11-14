@@ -20,7 +20,8 @@ Treat the following as separate deliverables:
 1. Definitions of cup-i coproduct structures on mathlib chain complexes over `ZMod 2`, and a formal classification of their simplex coefficient families satisfying the grading, differential identity, non-zero, irreducibility, and freeness conditions.
 2. An unconditional existence proof for the canonical family.
 3. A bridge identifying those coefficient families with the paper's natural semi-simplicial constructions, and transporting the result to normalized cochains and automorphisms of (W).
-4. Optional extensions: independence of the axioms, the stronger result that irreducibility alone implies simpliciality, and comparisons with other formulas and operads.
+4. Optional extensions: the chain-map packaging and `Aut(W)`, the stronger result that irreducibility alone implies simpliciality, and comparisons with other formulas and operads.
+5. Independence of the axioms (`s:examples`), planned at the end of this document (13 November 2026).
 
 Deliverable 1 is already valuable. Completion of the paper's main theorem requires 1–3, including simplicial compatibility of the canonical construction.
 
@@ -555,4 +556,128 @@ are non-degenerate and pairwise distinct.
 
 Deliverable 4 (optional, not planned here): the chain-map packaging
 `W ⊗_{F[Σ₂]} A^{⊗2} → A` and `Aut(W) ≅ ∏_ℕ Σ₂`; `t:irreducible_implies_simplicial`;
-independence of the axioms (`s:examples`); Steenrod's formula (`t:steenrod cup-i`).
+Steenrod's formula (`t:steenrod cup-i`). Independence of the axioms, first
+listed here, is deliverable 5 below.
+
+## Deliverable 5: independence of the axioms (design, 13 November 2026)
+
+`sec/examples.tex` (`s:examples`) shows that none of the three axioms of the
+main theorem can be removed: for each axiom it exhibits a simplicial cup-i
+construction satisfying the other two which is not isomorphic to the canonical
+one. Deliverable 5 states this in the language of `MainBridge.lean` and proves
+it from three examples in coefficient form, transported by `ofFamily`.
+
+### The statements (`Independence.lean`, trusted)
+
+`Independence.lean` is a third trusted statement file. It imports only
+`MainBridge.lean` and contains no definition other than two propositions:
+
+```
+def IndependenceOfAxioms : Prop :=
+  (∃ C : CupIConstruction, C.IsSimplicial ∧ ¬ C.IsNonzero ∧ C.IsIrreducible ∧ C.IsFree) ∧
+  (∃ C : CupIConstruction, C.IsSimplicial ∧ C.IsNonzero ∧ ¬ C.IsIrreducible ∧ C.IsFree) ∧
+  ∃ C : CupIConstruction, C.IsSimplicial ∧ C.IsNonzero ∧ C.IsIrreducible ∧ ¬ C.IsFree
+
+def UniquenessFailsWithoutEachAxiom : Prop :=
+  (∃ C C' : CupIConstruction, C.IsSimplicial ∧ C'.IsSimplicial ∧
+    C.IsIrreducible ∧ C.IsFree ∧ C'.IsIrreducible ∧ C'.IsFree ∧ ¬ C.IsIsomorphic C') ∧
+  (… C.IsNonzero ∧ C.IsFree ∧ C'.IsNonzero ∧ C'.IsFree ∧ ¬ C.IsIsomorphic C') ∧
+  (… C.IsNonzero ∧ C.IsIrreducible ∧ C'.IsNonzero ∧ C'.IsIrreducible ∧ ¬ C.IsIsomorphic C')
+```
+
+Design decisions (to approve):
+
+**E1. Simpliciality is part of both statements.** The paper says "All examples
+are in fact simplicial"; requiring `C.IsSimplicial` makes the statements
+stronger (the axioms are independent among simplicial constructions too) and
+costs the codegeneracy criterion for each example.
+
+**E2. The corollary is existential.** "Uniqueness fails without axiom A" is
+stated as the existence of two non-isomorphic simplicial constructions
+satisfying the other two axioms, rather than as the negation of the second
+conjunct of `MainTheoremBridge` with one hypothesis removed; the two are
+equivalent and the existential form is read without unfolding a negated
+universal statement. It is a proposition, not a theorem of the trusted file,
+for the same reason as `MainTheoremBridge`: its proof uses
+`main_theorem_bridge` and the bridge.
+
+**E3. Preservation of the axioms by isomorphisms is not in the trusted file.**
+The three facts (`IsIsomorphic.isNonzero`, `.isIrreducible`, `.isFree`) are
+lemmas of `Examples/Main.lean` about the definitions of `MainBridge.lean`;
+they are the paper's sentences "an isomorphism … preserves the property of
+being zero / freeness / irreducibility". Each holds because the axiom is
+symmetric in the two arguments of `∪_i`. Only the direction `C ≅ C'`,
+`C` satisfies A ⇒ `C'` satisfies A is needed: `C` is the construction of the
+main theorem and `C'` the example.
+
+### The examples (coefficient form) and files
+
+Files follow `sec/examples.tex`, in `LeanAxiomatic/Examples/`.
+
+`Examples/Zero.lean` (removing non-zero): the zero family `0 : Family` is a
+cup-i construction, irreducible, free and simplicial, and not non-zero.
+
+`Examples/NonFree.lean` (`ss:non_free`): `symmetrized Δ i n :=
+symmetrize (Δ i n)`, the paper's `(1 + T)Δ`. General lemmas: it is a cup-i
+construction, simplicial, irreducible when `Δ` is. For `Δ = canonical`: it is
+non-zero and not free, both witnessed by the summands `{1} ⊗ ∅` and `∅ ⊗ {1}`
+of `(1 + T)Δᶜⁿ_0[1]`.
+
+`Examples/NonIrreducible.lean` (`st:transposing` and the example after it):
+`transposing Δ k n₀`, the paper's `Δ̃` with `i₀ = k + 1` (so `i₀ > 0` and
+`i₀ - 1 = k` without subtraction). The component in dimension `n₀ + 1` is
+written `Δ k n + Δ.onBoundary (k + 1) n` under the condition `n = n₀ + 1`, so
+that no cast between `TensorChain n` and `TensorChain (n₀ + 1)` is needed.
+General lemmas: `isCupIConstruction_transposing` (`st:transposing`, the five
+cases of the paper's proof) and `isSimplicial_transposing`. The example is
+`transposedCanonical := transposing canonical 0 3`: non-zero, free, not
+irreducible (`{2} ⊗ {2, 3}` is a summand of `Δ̃_0[3]`).
+
+`Examples/Main.lean`: the three preservation lemmas (E3), then
+`independence_of_axioms` (examples `ofFamily 0`, `ofFamily transposedCanonical`,
+`ofFamily (symmetrized canonical)`, through `isNonzero_iff`,
+`isIrreducible_iff`, `isFree_iff`, `toFamily_ofFamily` and
+`isSimplicial_of_isSimplicial_toFamily`, exactly as the existence part of
+`main_theorem_bridge`) and `uniqueness_fails_without_each_axiom`.
+
+### Checks made before stating
+
+With `paper/python/claude_checks/cupi.py` (strict freeness, codegeneracies
+from `simplicial_check.py`), for all `i ≤ 8`, `n ≤ 7`: the zero family,
+`(1 + T)Δᶜⁿ` and `transposing canonical 0 3` satisfy the grading, the identity
+and the codegeneracy criterion, and each fails exactly the expected axiom;
+`Δ̃_0[3]` and `Δ̃_0[4]` have the 16 and 35 summands displayed in the paper. The
+same check shows that `i₀ = 1`, `n₀ = 3` matters: `transposing canonical k n₀`
+is also not free for `(k, n₀) = (0, 1), (1, 2), (2, 4)`, and equals a twist of
+the canonical construction (all axioms hold) when `n₀ = k`.
+
+### Risks
+
+* **Freeness of `transposedCanonical`.** The paper computes `Δ̃_0[3]` and
+  `Δ̃_0[4]` with ComCH. `native_decide` is forbidden, and `decide` on chains of
+  `P(Δ⁴)^{⊗2}` (1024 basis elements, sums over them in `tensorBoundary` and
+  `faceSum`) may be too slow for the kernel. Fallback: a structural argument
+  from `canonical_apply`, `tensorBoundary_apply` and the description of the
+  summands of `∂Δᶜⁿ_1[3]` and `Δᶜⁿ_1∂[4]`. To be settled first in the proof
+  phase, since it decides the shape of the other lemmas of that file.
+* **`isSimplicial_transposing`** needs that `P(σ_j)^{⊗2}` commutes with
+  `tensorBoundary` and the cosimplicial identities `σ_j δ_m` on deleted-vertex
+  sets; neither is in `Chains.lean` or `Bridge/Simplicial.lean` yet. Degree `0`
+  needs care: `subsetBoundary` is `0` on vertices, and `P(σ_j)` is `0` on sets
+  containing neither `j` nor `j + 1`. The hypothesis `IsCupIConstruction Δ` is
+  included in case the grading is needed there; drop it if it is not.
+* **`st:transposing`** has many cases; the paper's proof uses
+  `(1 + T)Δ_i∂ = (1 + T)∂Δ_i` and `∂∂ = 0`, `Δ∂∂ = 0` on families, to be stated
+  as lemmas about `tensorBoundary`, `faceSum` and `onBoundary` first.
+
+### Milestones
+
+1. Statements: `Independence.lean` and all lemmas above with `sorry`,
+   `lake build` passing, ledger rows added. Stop for review of
+   `Independence.lean` against `s:examples`. (Completed 13 November 2026; the
+   review is pending.)
+2. `Examples/Zero.lean`, `Examples/NonFree.lean`, and the preservation lemmas.
+3. `Examples/NonIrreducible.lean`: the example's axioms, then `st:transposing`,
+   then simpliciality.
+4. `Examples/Main.lean`; `#print axioms independence_of_axioms` and
+   `uniqueness_fails_without_each_axiom`.

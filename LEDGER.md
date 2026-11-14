@@ -275,7 +275,29 @@ casts from the face relations.
 | `l:simplicial_from_semisimplicial`, direction used in the main theorem | Codegeneracy criterion ⇒ simplicial | `isSimplicial_of_isSimplicial_toFamily` | `Bridge/Simplicial.lean` | proved |
 | `l:simplicial_from_semisimplicial`, converse | Simplicial ⇒ codegeneracy criterion (not needed for `main_theorem_bridge`; would evaluate `(d_V[n]^∗ ∪_i d_W[n]^∗)(s_j[n])` on Mathlib's `Δ[n]`) | — | — | open |
 
-## Not part of deliverables 1–3
+## Independence of the axioms (deliverable 5, `s:examples`)
+
+Statement phase completed on 13 November 2026; the owner's review of
+`Independence.lean` is pending and no proof has been started.
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `s:examples` | Statement: for each axiom, a simplicial construction satisfying the other two and not that one | `IndependenceOfAxioms` (definition) | `Independence.lean` | stated |
+| `s:examples` ("cannot be removed from our main theorem") | Statement: without any one axiom there are two non-isomorphic simplicial constructions satisfying the other two | `UniquenessFailsWithoutEachAxiom` (definition) | `Independence.lean` | stated |
+| `s:examples`, removing non-zero | The zero family is a cup-i construction, irreducible, free, simplicial, and not non-zero | `isCupIConstruction_zero`, `not_isNonzero_zero`, `isIrreducible_zero`, `isFree_zero`, `isSimplicial_zero` | `Examples/Zero.lean` | stated |
+| `ss:non_free` | The family `(1 + T)Δ` | `symmetrized` | `Examples/NonFree.lean` | definition |
+| `ss:non_free` | `(1 + T)Δ` is a cup-i construction, simplicial and irreducible when `Δ` is | `isCupIConstruction_symmetrized`, `isSimplicial_symmetrized`, `isIrreducible_symmetrized` | `Examples/NonFree.lean` | stated |
+| `ss:non_free` | `(1 + T)Δᶜⁿ` is non-zero and not free | `isNonzero_symmetrized_canonical`, `not_isFree_symmetrized_canonical` | `Examples/NonFree.lean` | stated |
+| `st:transposing` | The family `Δ̃`, with `i₀ = k + 1` | `transposing` | `Examples/NonIrreducible.lean` | definition |
+| `st:transposing` | `Δ̃` is a cup-i construction | `isCupIConstruction_transposing` | `Examples/NonIrreducible.lean` | stated |
+| `s:examples`, removing irreducible | `Δ̃` is simplicial when `Δ` is | `isSimplicial_transposing` | `Examples/NonIrreducible.lean` | stated |
+| `s:examples`, removing irreducible | The example: `Δ̃` for `Δᶜⁿ`, `i₀ = 1`, `n₀ = 3` | `transposedCanonical` | `Examples/NonIrreducible.lean` | definition |
+| `s:examples`, removing irreducible | It is a simplicial cup-i construction, non-zero, free, and not irreducible | `isCupIConstruction_transposedCanonical`, `isSimplicial_transposedCanonical`, `isNonzero_transposedCanonical`, `isFree_transposedCanonical`, `not_isIrreducible_transposedCanonical` | `Examples/NonIrreducible.lean` | stated |
+| `s:examples` ("an isomorphism … preserves") | Isomorphisms preserve non-zero, irreducible, free | `CupIConstruction.IsIsomorphic.isNonzero`, `CupIConstruction.IsIsomorphic.isIrreducible`, `CupIConstruction.IsIsomorphic.isFree` | `Examples/Main.lean` | stated |
+| `s:examples` | Independence of the axioms | `independence_of_axioms` | `Examples/Main.lean` | stated |
+| `s:examples` | No axiom can be removed from the main theorem | `uniqueness_fails_without_each_axiom` | `Examples/Main.lean` | stated |
+
+## Not part of deliverables 1–3 and 5
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
