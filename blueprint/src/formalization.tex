@@ -1,0 +1,64 @@
+% Last chapter of the blueprint: parts of the formalization with no counterpart
+% in the paper. Hand-written; \input by content.tex.
+
+\chapter{Notes on the formalization}\label{s:formalization}
+
+This chapter has no counterpart in the paper.
+It records the parts of the Lean formalization that are not results of the paper: the coefficient form of the main theorem, the modelling choices of the bridge between that form and the paper's formulation, and a direct proof of the defining identity of the canonical construction, which the paper imports from \cite{medina2025fast_sq}.
+Design decisions are recorded in \texttt{FORMALIZATION\_PLAN.md} and the correspondence between the paper and the Lean declarations in \texttt{LEDGER.md}.
+
+\section{The bridge to the paper's formulation}
+
+\begin{definition}[modelling choices D1--D6]\label{def:bridge}
+\lean{SemiSSet, SemiSSet.stdSimplex, SemiSSet.deletedFace, SemiSSet.IsFace, SemiSSet.IsProperFace, SemiSSet.Cochain, SemiSSet.Cochain.HasDegree, SemiSSet.coboundary, SemiSSet.indicator, SSet.VanishesOnDegenerate}
+\leanok
+The paper's formulation (\cref{s:statement}) is stated in Lean (\texttt{MainBridge.lean}) with the following choices.
+\begin{enumerate}
+	\item[D1.] Semi-simplicial sets are presheaves on Mathlib's semi-simplex category, whose morphisms are the order embeddings; $\simplex^n$ is the representable presheaf $\Delta_s[n]$. A simplicial set has an underlying semi-simplicial set, and the face $d_U x$ is indexed by the set $U$ of deleted vertices.
+	\item[D2.] Cochains are ungraded: a cochain of $X$ is a function on the simplices of all dimensions, with coboundary $(\cbd\alpha)(x) = \sum_j \alpha(d_j x)$; a cochain has degree $p$ if it vanishes outside dimension $p$. The products are bilinear maps on this space, and ``$\cup_i$ has degree $i$'' is a property.
+	\item[D3.] The unpacked form is the definition: a \mbox{cup-$i$} product structure is a family of bilinear maps $\cup_i$ satisfying the degree condition and the defining identity of \cref{def:cup_i_structure}. A construction is such a structure for every semi-simplicial set, natural for semi-simplicial maps.
+	\item[D4.] A construction is simplicial if, on every simplicial set, its products preserve the cochains vanishing on degenerate simplices (the normalized cochains).
+	\item[D5.] Two constructions are isomorphic if there is $\varepsilon \colon \N \to \set{0,1}$ with $\alpha \cup'_i \beta = \alpha \cup_i \beta$ when $\varepsilon_i = 0$ and $\alpha \cup'_i \beta = \beta \cup_i \alpha$ when $\varepsilon_i = 1$, the action of the automorphism $e_i \mapsto T^{\varepsilon_i} e_i$ of $W$.
+	\item[D6.] Irreducibility and freeness are stated on the standard semi-simplices $\simplex^n$, as in \cref{def:axioms}.
+\end{enumerate}
+\end{definition}
+
+\section{The main theorem in coefficient form}
+
+\begin{utheorem}[Main theorem, coefficient form]\label{t:main_coefficients}
+\lean{LeanAxiomatic.MainTheorem, LeanAxiomatic.main_theorem}
+\leanok
+\uses{def:coefficient_data, def:canonical, def:nonzero, def:axioms, l:simplicial_from_semisimplicial}
+The canonical elements $\canonical_i[n]$ satisfy the degree condition and the defining identity, and they are non-zero, irreducible, free and satisfy the codegeneracy criterion of \cref{l:simplicial_from_semisimplicial}.
+Every family $\set{\triangle_i[n]}$ satisfying the degree condition and the defining identity that is non-zero, irreducible and free in the sense of \cref{l:dual_axioms} is a twist of it: there is $\varepsilon \colon \N \to \set{0,1}$, independent of $n$, with $\triangle_i[n] = T^{\varepsilon_i}\canonical_i[n]$ for all $i, n \in \N$.
+\end{utheorem}
+
+\begin{proof}
+\leanok
+\uses{lem:canonical_identity, t:existence, t:classification}
+The first part is \cref{lem:canonical_identity} and \cref{t:existence}, the second \cref{t:classification}.
+This is the statement \texttt{MainTheorem} of \texttt{Main.lean}, the trusted statement file of the coefficient form.
+\end{proof}
+
+\section{The defining identity of the canonical construction}
+
+\begin{ulemma}[defining identity of the canonical construction]\label{lem:canonical_identity}
+\lean{LeanAxiomatic.canonical_identity, LeanAxiomatic.canonical_graded, LeanAxiomatic.isCupIConstruction_canonical}
+\leanok
+\uses{def:canonical, def:coefficient_data}
+For all $i, n \in \N$,
+\[
+\bd \canonical_i[n] + \canonical_i \bd\, [n] = (1+T)\canonical_{i-1}[n],
+\]
+with $\canonical_{-1} = 0$, and $\canonical_i[n]$ has degree $n + i$.
+Hence the canonical elements define a semi-simplicial \mbox{cup-$i$} construction.
+\end{ulemma}
+
+\begin{proof}
+\leanok
+\uses{def:partition_chain, def:irreducible_chain, st:augmented_partition_subcomplex}
+The paper cites \cite[Theorem~10]{medina2025fast_sq}; the formalization compares the coefficients of both sides at every basis element $X \ot Y$, in three cases.
+If $\bars{X \cap Y} \geq 2$, all three terms vanish.
+If $X \cap Y = \set{k}$, the coefficient of $\bd \canonical_i[n]$ is $\coeff{\canonical_i[n]}{X \setminus k \ot Y} + \coeff{\canonical_i[n]}{X \ot Y \setminus k}$, that of $\canonical_i \bd[n]$ is $\coeff{\canonical_i[n-1]}{\sigma_k(X \setminus k) \ot \sigma_k(Y \setminus k)}$, and these agree because the coface $\delta_k$ preserves the index function; the right-hand side vanishes.
+If $X \cap Y = \emptyset$, let $U = X \union Y$. The coefficient of $\bd \canonical_i[n]$ counts the $u \in U$ whose removal splits $U \setminus u$ as $(X \setminus u, Y \setminus u)$. Removing $u$ flips the index of the elements of $U$ above $u$, so these $u$ are the points where the set of elements on which $X$ agrees with $U^0$ is cut. There are two such points or none, unless $X = U^0$ or $X = U^1$, in which case there is one; this matches the coefficient of $(1+T)\canonical_{i-1}[n]$.
+\end{proof}
