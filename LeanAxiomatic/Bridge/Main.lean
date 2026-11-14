@@ -23,8 +23,7 @@ theorem main_theorem_bridge : MainTheoremBridge := by
     exact hnz
   · rw [isIrreducible_iff, toFamily_ofFamily]
     exact hirr
-  · refine isFree_of_isFree_toFamily _ ?_
-    rw [toFamily_ofFamily]
+  · rw [isFree_iff, toFamily_ofFamily]
     exact hfree
   · refine isSimplicial_of_isSimplicial_toFamily _ ?_
     rw [toFamily_ofFamily]
@@ -32,9 +31,9 @@ theorem main_theorem_bridge : MainTheoremBridge := by
   -- uniqueness: the coefficient families of two such constructions are twists of `Δ_i[n]`
   · intro C C' hnzC hirrC hfreeC hnzC' hirrC' hfreeC'
     obtain ⟨ε, hε⟩ := huniq _ (isCupIConstruction_toFamily C) ((isNonzero_iff C).mp hnzC)
-      ((isIrreducible_iff C).mp hirrC) (isFree_toFamily_of_isFree C hirrC hfreeC)
+      ((isIrreducible_iff C).mp hirrC) ((isFree_iff C).mp hfreeC)
     obtain ⟨ε', hε'⟩ := huniq _ (isCupIConstruction_toFamily C') ((isNonzero_iff C').mp hnzC')
-      ((isIrreducible_iff C').mp hirrC') (isFree_toFamily_of_isFree C' hirrC' hfreeC')
+      ((isIrreducible_iff C').mp hirrC') ((isFree_iff C').mp hfreeC')
     rw [isIsomorphic_iff]
     refine ⟨fun i => xor (ε i) (ε' i), fun i n => ?_⟩
     rw [hε', hε]

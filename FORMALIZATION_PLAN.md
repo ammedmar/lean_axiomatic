@@ -417,9 +417,10 @@ on the `Δₛ[n]`, but these two axioms do not transfer: on a general `X`,
 `d_W x = y₂`, and distinct disjoint pairs can give the same faces. The paper's
 proof of `l:dual_axioms` works on `[n]` in `Δⁿ`; the axioms are therefore
 stated on the `Δₛ[n]`, as above, where they are equivalent to the coefficient
-forms of `Main.lean` (`isIrreducible_iff`; for freeness, coefficient-free
-implies cochain-free, and cochain-free together with irreducible implies
-coefficient-free, which is what the main theorem needs). `IsSimplicial` is
+forms of `Main.lean` (`isIrreducible_iff`, `isFree_iff`; the latter was first
+proved with an irreducibility hypothesis in one direction and reproved
+unconditionally on 13 November 2026 by the degree argument of the revised
+`l:dual_axioms` (2), see `Bridge/Axioms.lean`). `IsSimplicial` is
 unaffected: the vanishing on degenerate simplices does transfer from the
 codegeneracy criterion to every simplicial set.
 
@@ -497,8 +498,11 @@ along maps, indicator cochains, normalized cochains.
 
 `Bridge/Axioms.lean` (`l:dual_axioms`): `IsNonzero`, `IsIrreducible` of `C`
 are equivalent to the coefficient-form predicates of `toFamily C`;
-`IsFree (toFamily C) → C.IsFree` and `C.IsIrreducible → C.IsFree →
-IsFree (toFamily C)`; `IsIsomorphic C C' ↔ ∃ ε, ∀ i n, toFamily C' i n =
+`C.IsFree ↔ IsFree (toFamily C)` (`isFree_iff`: for a summand `V ⊗ W` of
+`Δ_i[n]` the grading gives `|d_V[n]| + |d_W[n]| = n + i`, so by the degree
+axiom the products `d_V[n]^∗ ∪_i d_W[n]^∗` and `d_W[n]^∗ ∪_i d_V[n]^∗` live
+in degree `n`, where `[n]` is the only simplex, and are determined by the
+two coefficients); `IsIsomorphic C C' ↔ ∃ ε, ∀ i n, toFamily C' i n =
 twist (ε i) (toFamily C i n)`.
 
 `Bridge/Simplicial.lean` (`l:simplicial_from_semisimplicial`): the

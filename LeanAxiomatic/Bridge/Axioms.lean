@@ -226,75 +226,57 @@ theorem isFree_of_isFree_toFamily (C : CupIConstruction) (h : IsFree (toFamily C
     · rw [h1, zero_mul, mul_zero]
     · rw [hex ⟨p.1, h1⟩ p.2, mul_zero, mul_zero]
 
-/-- `l:dual_axioms` (2), the other direction, for irreducible constructions: if `C` is free
-and irreducible then its coefficient family is free. For a summand `V ⊗ W` of `Δ_i[n]` with
-`i ≠ n`, irreducibility gives `V ∩ W = ∅`, so `[n]` is the only simplex of `Δₛ[n]` having both
-`d_V [n]` and `d_W [n]` as faces; hence `d_V[n]^∗ ∪_i d_W[n]^∗ = ⟨Δ_i[n]; V ⊗ W⟩ [n]^∗` and
-`d_W[n]^∗ ∪_i d_V[n]^∗ = ⟨Δ_i[n]; W ⊗ V⟩ [n]^∗`, and freeness forbids both coefficients
-being `1`. (Without irreducibility the two cochains could differ on a lower face while
-both coefficients are `1`; the paper's `l:dual_axioms` does not discuss this case.) -/
-theorem isFree_toFamily_of_isFree (C : CupIConstruction) (hirr : C.IsIrreducible)
-    (hfree : C.IsFree) : IsFree (toFamily C) := by
+/-- `l:dual_axioms` (2), the other direction: if `C` is free then its coefficient family is
+free. For a summand `V ⊗ W` of `Δ_i[n]`, the grading gives `|d_V[n]| + |d_W[n]| = n + i`, so
+by the degree axiom `d_V[n]^∗ ∪_i d_W[n]^∗` and `d_W[n]^∗ ∪_i d_V[n]^∗` vanish outside degree
+`n`, where `[n]` is the only simplex of `Δₛ[n]`: both cochains are multiples of `[n]^∗`, by
+`⟨Δ_i[n]; V ⊗ W⟩` and `⟨Δ_i[n]; W ⊗ V⟩`. If both coefficients are `1` the cochains are equal
+and non-zero, with `|d_V[n]| ≠ i` or `|d_W[n]| ≠ i` since `i ≠ n`, against freeness. -/
+theorem isFree_toFamily_of_isFree (C : CupIConstruction) (hfree : C.IsFree) :
+    IsFree (toFamily C) := by
   intro i n hin V W hVW
   by_contra hWV
-  have hirr' := (isIrreducible_iff C).mp hirr
   have hV : V ≠ Finset.univ := fun hV => hVW (toFamily_eq_zero_of_univ C i n (Or.inl hV))
   have hW : W ≠ Finset.univ := fun hW => hVW (toFamily_eq_zero_of_univ C i n (Or.inr hW))
-  have hdisj : Disjoint V W := hirr' i n V W hVW
-  -- for disjoint `V`, `W`, the product of `d_V[n]^∗` and `d_W[n]^∗` is a multiple of `[n]^∗`
+  have hdeg := (isCupIConstruction_toFamily C).graded i n V W hVW
+  -- for `|V| + |W| + i = n`, the product of `d_V[n]^∗` and `d_W[n]^∗` is a multiple of `[n]^∗`
   have key : ∀ (V W : Finset (Fin (n + 1))) (hV : V ≠ Finset.univ) (hW : W ≠ Finset.univ),
-      Disjoint V W →
+      V.card + W.card + i = n →
       C.cup Δₛ[n] i (indicator (stdSimplex.deletedFace n V (card_univ_sdiff_eq V hV)))
         (indicator (stdSimplex.deletedFace n W (card_univ_sdiff_eq W hW))) =
         toFamily C i n (V, W) • indicator (stdSimplex.top n) := by
     intro V W hV hW hd
-    rw [cup_eq_ofFamilyCup]
     funext k z
-    obtain ⟨U, hU, rfl⟩ := stdSimplex.exists_eq_deletedFace z
-    rw [ofFamilyCup_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul]
-    by_cases hUe : U = ∅
-    · -- at `z = [n]` the sum collapses to `⟨Δ_i[n]; V ⊗ W⟩`
+    by_cases hk : k = n
+    · -- in degree `n`, the only simplex is `[n]`, where the sum collapses to `⟨Δ_i[n]; V ⊗ W⟩`
+      subst hk
+      obtain ⟨U, hU, rfl⟩ := stdSimplex.exists_eq_deletedFace z
+      have hUe : U = ∅ := by
+        rw [Finset.card_univ_sdiff, Fintype.card_fin] at hU
+        exact Finset.card_eq_zero.mp (by omega)
       subst hUe
-      obtain rfl : n = k := by
-        rw [Finset.sdiff_empty, Finset.card_univ, Fintype.card_fin] at hU
-        omega
-      have htop : stdSimplex.deletedFace n ∅ hU = stdSimplex.top n :=
-        deletedFace_empty (stdSimplex.top n) hU
-      rw [htop, indicator_apply, ite_eq_left rfl, mul_one]
-      have hsum := sum_mul_faceTerm_basisCochain (toFamily C i n) hV hW
+      have htop : stdSimplex.deletedFace k ∅ hU = stdSimplex.top k :=
+        deletedFace_empty (stdSimplex.top k) hU
+      rw [cup_eq_ofFamilyCup, ofFamilyCup_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, htop,
+        indicator_apply, ite_eq_left rfl, mul_one]
+      have hsum := sum_mul_faceTerm_basisCochain (toFamily C i k) hV hW
       unfold stdSimplex.basisCochain at hsum
       rw [dite_eq_left hV, dite_eq_left hW] at hsum
       exact hsum
-    · -- a simplex `z ≠ [n]` does not have both `d_V [n]` and `d_W [n]` as faces
-      have hz : indicator (stdSimplex.top n) k (stdSimplex.deletedFace n U hU) = 0 := by
-        by_cases hk : k = n
-        · subst hk
-          rw [indicator_apply, ite_eq_right]
-          intro heq
-          have hempty : (Finset.univ \ (∅ : Finset (Fin (k + 1)))).card = k + 1 := by simp
-          have : stdSimplex.deletedFace k U hU = stdSimplex.deletedFace k ∅ hempty := by
-            rw [heq]
-            exact (deletedFace_empty _ _).symm
-          exact hUe (stdSimplex.deletedFace_injective k hU hempty this)
-        · rw [indicator_hasDegree _ _ hk]
-          rfl
-      rw [hz, mul_zero]
-      refine Finset.sum_eq_zero (fun p _ => ?_)
-      by_contra hne
-      obtain ⟨h₁, e₁⟩ :=
-        faceTerm_indicator_ne_zero _ (left_ne_zero_of_mul (right_ne_zero_of_mul hne))
-      obtain ⟨h₂, e₂⟩ :=
-        faceTerm_indicator_ne_zero _ (right_ne_zero_of_mul (right_ne_zero_of_mul hne))
-      have hUV := subset_of_deletedFace_eq hU _ h₁ e₁
-      have hUW := subset_of_deletedFace_eq hU _ h₂ e₂
-      obtain ⟨u, hu⟩ := Finset.nonempty_iff_ne_empty.mpr hUe
-      exact Finset.disjoint_left.mp hd (hUV hu) (hUW hu)
-  have hVW1 := key V W hV hW hdisj
-  have hWV1 := key W V hW hV hdisj.symm
+    · -- the product has degree `|d_V[n]| + |d_W[n]| - i = n`, so vanishes in degree `k ≠ n`
+      have h0 : C.cup Δₛ[n] i (indicator (stdSimplex.deletedFace n V (card_univ_sdiff_eq V hV)))
+          (indicator (stdSimplex.deletedFace n W (card_univ_sdiff_eq W hW))) k = 0 := by
+        by_contra hne
+        have := (C.toStructure Δₛ[n]).degree i _ _ _ _ (indicator_hasDegree _)
+          (indicator_hasDegree _) k hne
+        omega
+      rw [h0, Pi.zero_apply, Pi.smul_apply, Pi.smul_apply, indicator_hasDegree _ _ hk,
+        Pi.zero_apply, smul_zero]
+  have hVW1 := key V W hV hW hdeg
+  have hWV1 := key W V hW hV (by omega)
   -- both coefficients are `1`, so the two cochains are equal, and freeness makes them `0`
   rw [show toFamily C i n (V, W) = 1 from Fin.eq_one_of_ne_zero _ hVW] at hVW1
   rw [show toFamily C i n (W, V) = 1 from Fin.eq_one_of_ne_zero _ hWV] at hWV1
-  have hdeg := (isCupIConstruction_toFamily C).graded i n V W hVW
   have hVn := Finset.card_lt_card (Finset.ssubset_univ_iff.mpr hV)
   have hWn := Finset.card_lt_card (Finset.ssubset_univ_iff.mpr hW)
   rw [Finset.card_univ, Fintype.card_fin] at hVn hWn
@@ -305,6 +287,10 @@ theorem isFree_toFamily_of_isFree (C : CupIConstruction) (hirr : C.IsIrreducible
   rw [Pi.smul_apply, Pi.smul_apply, indicator_apply, ite_eq_left rfl, smul_eq_mul, mul_one,
     Pi.zero_apply, Pi.zero_apply] at h1
   exact one_ne_zero h1
+
+/-- `l:dual_axioms` (2): a construction is free if and only if its coefficient family is. -/
+theorem isFree_iff (C : CupIConstruction) : C.IsFree ↔ IsFree (toFamily C) :=
+  ⟨isFree_toFamily_of_isFree C, isFree_of_isFree_toFamily C⟩
 
 /-- Isomorphisms of constructions are the twists of coefficient families by an
 `ε : ℕ → {0, 1}` independent of `n`. -/
