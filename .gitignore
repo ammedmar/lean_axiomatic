@@ -6,3 +6,6 @@
 
 # The paper is a separate, independently versioned project
 paper/
+
+# Coordination between Claude instances (local only)
+coordination/
