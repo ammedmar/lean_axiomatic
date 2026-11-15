@@ -1,4 +1,3 @@
-import LeanAxiomatic.W
 import LeanAxiomatic.Main
 import LeanAxiomatic.Chains
 import LeanAxiomatic.Canonical
@@ -22,3 +21,5 @@ import LeanAxiomatic.Examples.Zero
 import LeanAxiomatic.Examples.NonFree
 import LeanAxiomatic.Examples.NonIrreducible
 import LeanAxiomatic.Examples.Main
+import LeanAxiomatic.Sanity
+import LeanAxiomatic.IrreducibleSimplicial

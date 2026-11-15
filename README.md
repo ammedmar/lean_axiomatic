@@ -1,14 +1,9 @@
 # lean_axiomatic
 
-A Lean 4 / mathlib project for the axiomatic characterization of cup-i products.
-
-The first file is `LeanAxiomatic/W.lean`. It defines the chain complex W over
-F₂, using the basis e, T e in every nonnegative degree, and proves that its
-boundary squares to zero.
-
-Open this folder in VSCodium and open `LeanAxiomatic/W.lean`. The Lean 4
-extension is required. Use **Lean 4: Toggle Infoview** from the Command Palette
-to see the proof state, then place the cursor on each line of `boundary_sq`.
+A Lean 4 / Mathlib formalization of the main theorem of *An axiomatic
+characterization of Steenrod's cup-i products*: there is up to isomorphism only
+one non-zero, irreducible and free semi-simplicial cup-i construction, and it
+is simplicial.
 
 To check the project from a terminal in this folder:
 
@@ -16,10 +11,66 @@ To check the project from a terminal in this folder:
 lake build
 ```
 
-Lean and mathlib are both pinned to version 4.34.1 (see `lean-toolchain`,
+Lean and Mathlib are both pinned to version 4.34.1 (see `lean-toolchain`,
 `lakefile.toml` and `lake-manifest.json`). How the project is built, checked
 and published is described in
 [Building, checking and publishing](#building-checking-and-publishing).
+
+## What is certified
+
+The project has two layers. To trust a result, read its statement file against
+the paper; the proofs are checked by Lean.
+
+**Layer 1: the main theorem.** Depends only on Lean's three standard axioms.
+
+| Result | Statement (read this) | Proof |
+| --- | --- | --- |
+| Main theorem in the paper's language (`ss:main_theorem`): cup-i product structures on the cochains of semi-simplicial sets, natural in the semi-simplicial set | `MainTheoremBridge` in `LeanAxiomatic/MainBridge.lean`, with the definitions of `Bridge/SemiSimplicial.lean`, `Bridge/Faces.lean` and `Bridge/Cochains.lean` | `main_theorem_bridge` in `Bridge/Main.lean` |
+| The same in coefficients (`ss:axioms_revisited`): families `Δ_i[n]` in `P(Δⁿ)^{⊗2}` | `MainTheorem` in `LeanAxiomatic/Main.lean` | `main_theorem` in `MainTheorem.lean` |
+
+The first row is the certificate; it does not depend on the definitions of the
+second. The second row is the form in which the theorem is proved, and the
+bridge (`LeanAxiomatic/Bridge/`) proves that the two formulations correspond
+bijectively.
+
+**Layer 2: the independence of the axioms** (`s:examples`). Statement:
+`LeanAxiomatic/Independence.lean`; proof: `LeanAxiomatic/Examples/`. The
+finite computations in `Examples/NonIrreducible.lean` are evaluated with
+`native_decide`, that is by Lean's compiler and not by its kernel (see
+[Proof policy](#proof-policy)). Nothing in layer 1 depends on layer 2.
+
+**Peripheral.** `LeanAxiomatic/IrreducibleSimplicial.lean` proves
+`t:irreducible_implies_simplicial` in coefficient form (every irreducible
+construction is simplicial), from the three standard axioms. As in the paper,
+nothing else uses it.
+
+`LeanAxiomatic/Sanity.lean` checks small cases of the definitions against
+formulas one knows by hand (for example `Δᶜⁿ_0[n]` is the Alexander–Whitney
+diagonal for `n ≤ 2`).
+
+### What is not certified
+
+- **The unpacking of the definitions.** The paper defines a cup-i product
+  structure as a chain map `W ⊗_{F[Σ₂]} A^{⊗2} → A` and an isomorphism as an
+  automorphism of `W`. The formalization starts from the unpacked forms given
+  in the paper: the products `∪_i` with their defining identity, and a choice
+  of `e_i ↦ e_i` or `e_i ↦ T e_i` for every `i`. The complex `W` itself is not
+  formalized.
+- **Simplicial constructions as a subclass.** The theorem is about
+  semi-simplicial constructions. "Simplicial" is the property that the
+  products preserve normalized cochains on every simplicial set
+  (`CupIConstruction.IsSimplicial`); the sentence of the paper identifying
+  simplicial constructions with such semi-simplicial ones is not formalized.
+- **The converse of `l:simplicial_from_semisimplicial`.** Only the direction
+  "codegeneracy criterion implies simplicial" is proved; it is the one the
+  theorems use.
+- **The comparison with other constructions**: Steenrod's original formulas
+  and the operadic descriptions (`s:others` and the sections after it).
+- **The paper's proofs as written.** Lean certifies the statements, by proofs
+  that follow the paper's but need not coincide with them line by line.
+
+`LEDGER.md` lists every result of the paper with its Lean declaration and
+status, including what is deferred.
 
 ## Blueprint
 
@@ -98,7 +149,9 @@ a later version is adopted.
   (`sec/examples.tex`, the ComCH computation of `Δ̃_0[3]` and `Δ̃_0[4]`), in
   `LeanAxiomatic/Examples/NonIrreducible.lean` only. These are the four lemmas
   marked **proved (native_decide)** in `LEDGER.md`, together with the results
-  depending on them, including `independence_of_axioms`. `native_decide` must
+  depending on them, including `independence_of_axioms`, and two further
+  lemmas on which nothing depends, checking the two chains printed in the
+  paper (`transposedCanonical_zero_three_eq`, `transposedCanonical_zero_four_eq`). `native_decide` must
   never enter the dependencies of `main_theorem` or `main_theorem_bridge`,
   which depend only on the three standard axioms.
 - `sorry` is allowed during development only for statements listed as open in

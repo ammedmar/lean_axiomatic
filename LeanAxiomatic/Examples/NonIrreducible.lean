@@ -241,6 +241,38 @@ lemma codegeneracyPush_transposedCanonical :
         ∀ j : Fin 4, codegeneracyPush j (transposedCanonical 0 4) = 0 := by
   native_decide
 
+/-! ### The two chains displayed in the paper
+
+`s:examples` prints `Δ̃_0[3]` and `Δ̃_0[4]` as computed with ComCH, writing `(a…)(b…)` for
+`{a, …} ⊗ {b, …}`. The two lemmas below check that the printed chains, with their terms
+in the paper's order, are the components of `transposedCanonical`. No other result
+depends on them. They are evaluated by `native_decide` like the four lemmas above. -/
+
+set_option linter.style.native false in
+/-- The display of `Δ̃_0[3] = (Δᶜⁿ_0 + ∂Δᶜⁿ_1)[3]` in `s:examples`: 16 terms. -/
+lemma transposedCanonical_zero_three_eq :
+    transposedCanonical 0 3 =
+      tensor {0} {2, 3} + tensor {2} {2, 3} + tensor {3} {2, 3} + tensor ∅ {1, 2, 3} +
+      tensor {0, 1} {3} + tensor {1, 3} {3} + tensor {1} {1, 3} + tensor {0, 1, 2} ∅ +
+      tensor {1, 2} {1} + tensor {1, 2} {2} + tensor {0} {0, 3} + tensor {3} {0, 3} +
+      tensor {0, 2} {0} + tensor {2} {0, 2} + tensor {0} {0, 1} + tensor {1} {0, 1} := by
+  native_decide
+
+set_option linter.style.native false in
+/-- The display of `Δ̃_0[4] = (Δᶜⁿ_0 + Δᶜⁿ_1∂)[4]` in `s:examples`: 35 terms. -/
+lemma transposedCanonical_zero_four_eq :
+    transposedCanonical 0 4 =
+      tensor {1, 2, 3, 4} ∅ + tensor {2, 3, 4} {0} + tensor {3, 4} {0, 1} + tensor {4} {0, 1, 2} +
+      tensor ∅ {0, 1, 2, 3} + tensor {0} {0, 3, 4} + tensor {0, 2} {0, 4} + tensor {0, 2, 3} {0} +
+      tensor {0} {0, 1, 4} + tensor {0, 3} {0, 1} + tensor {0} {0, 1, 2} + tensor {1} {1, 3, 4} +
+      tensor {1, 2} {1, 4} + tensor {1, 2, 3} {1} + tensor {1} {0, 1, 4} + tensor {1, 3} {0, 1} +
+      tensor {1} {0, 1, 2} + tensor {2} {2, 3, 4} + tensor {1, 2} {2, 4} + tensor {1, 2, 3} {2} +
+      tensor {2} {0, 2, 4} + tensor {2, 3} {0, 2} + tensor {2} {0, 1, 2} + tensor {3} {2, 3, 4} +
+      tensor {1, 3} {3, 4} + tensor {1, 2, 3} {3} + tensor {3} {0, 3, 4} + tensor {2, 3} {0, 3} +
+      tensor {3} {0, 1, 3} + tensor {4} {2, 3, 4} + tensor {1, 4} {3, 4} + tensor {1, 2, 4} {4} +
+      tensor {4} {0, 3, 4} + tensor {2, 4} {0, 4} + tensor {4} {0, 1, 4} := by
+  native_decide
+
 /-- `s:examples`: `Δ̃` is simplicial, by the criterion `l:simplicial_from_semisimplicial`.
 The unmodified components are those of the canonical construction. -/
 theorem isSimplicial_transposedCanonical : IsSimplicial transposedCanonical := by

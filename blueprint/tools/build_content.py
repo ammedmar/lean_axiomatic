@@ -66,7 +66,7 @@ W = \Big(
 \dotsb \Big)
 \]""")
 s = wrap(s, "Let\n\\[\nW =", "by $\\Ftwo[\\Sym_2]$-modules.", "definition",
-         "\\label{def:W}\n" + l("W") + "\\leanok\n", "the complex $W$")
+         "\\label{def:W}\n", "the complex $W$")  # not formalized (deliverable 4)
 s = s.replace("\\leanok\nLet\n", "\\leanok\nLet\n")
 s = sub(s, r"""\begin{center}
 	\begin{tikzcd}[column sep=5, row sep=15]
@@ -236,12 +236,17 @@ s = sub(s, "the irreducible subspace of $\\widehat{\\cP}(\\simplex^n)^{\\ot 2}$.
 s = sub(s, "\\begin{proof}\n\tLet $I$ be the irreducible subspace",
         "\\begin{proof}\n\\leanok\n\\uses{c:boundary_partition_chain}\n\tLet $I$ be the irreducible subspace")
 s = sub(s, "\\begin{theorem}\\label{t:irreducible_implies_simplicial}\n",
-        "\\begin{theorem}\\label{t:irreducible_implies_simplicial}\n\\uses{def:cup_i_construction, def:axioms}\n")
+        "\\begin{theorem}\\label{t:irreducible_implies_simplicial}\n" + l("isSimplicial_of_isIrreducible")
+        + "\\leanok\n\\uses{def:cup_i_construction, def:axioms}\n")
 s = sub(s, "Every irreducible semi-simplicial \\mbox{cup-$i$} construction is simplicial.\n\\end{theorem}",
         "Every irreducible semi-simplicial \\mbox{cup-$i$} construction is simplicial.\n"
-        "\\formalnote{Not formalized: it is not needed for the main theorem.}\n\\end{theorem}")
+        "\\formalnote{Formalized in coefficient form (\\texttt{IrreducibleSimplicial.lean}): an irreducible family "
+        "satisfying the cup-$i$ identity satisfies the codegeneracy criterion of "
+        "\\cref{l:simplicial_from_semisimplicial}. Nothing depends on it. The identities "
+        "\\eqref{eq:coefficient-comparison} and \\eqref{eq:swap} are \\texttt{coefficient\\_comparison} and "
+        "\\texttt{apply\\_swapAdjacent}.}\n\\end{theorem}")
 s = sub(s, "\\begin{proof}\n\tLet $\\triangle$ be an irreducible semi-simplicial",
-        "\\begin{proof}\n\\uses{l:simplicial_from_semisimplicial, def:coefficient_data, def:irreducible_chain, st:augmented_partition_subcomplex}\n\tLet $\\triangle$ be an irreducible semi-simplicial")
+        "\\begin{proof}\n\\leanok\n\\uses{l:simplicial_from_semisimplicial, def:coefficient_data, def:irreducible_chain, st:augmented_partition_subcomplex}\n\tLet $\\triangle$ be an irreducible semi-simplicial")
 out.append(s)
 
 # ------------------------------------------------------------------ freeness

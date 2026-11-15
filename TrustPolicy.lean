@@ -81,6 +81,10 @@ open LeanAxiomatic
 assert_axioms main_theorem
 assert_axioms main_theorem_bridge
 
+/-! ## Peripheral results: standard axioms only -/
+
+assert_axioms isSimplicial_of_isIrreducible
+
 /-! ## The independence of the axioms: the finite computations may use `native_decide` -/
 
 assert_axioms independence_of_axioms

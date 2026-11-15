@@ -269,8 +269,9 @@ The most useful immediate next session is to establish the pinned project and pr
   criterion of `l:simplicial_from_semisimplicial` (`IsSimplicial`), and is
   part of `MainTheorem`. The equivalence with naturality for degeneracies is
   left to the bridge (deliverable 3).
-- **Name.** The boundary of `P(Δⁿ)^{⊗2}` is `tensorBoundary`, because
-  `boundary` is already the differential `1 + T` of `W` in `W.lean`.
+- **Name.** The boundary of `P(Δⁿ)^{⊗2}` is `tensorBoundary`. (The name
+  `boundary` was the differential `1 + T` of `W` in `W.lean`, removed on
+  15 November 2026; see deliverable 4.)
 
 10 November 2026, proof phase of certificate version 1:
 
@@ -555,7 +556,8 @@ are non-degenerate and pairwise distinct.
    13 November 2026: `propext`, `Classical.choice`, `Quot.sound` only.)
 
 Deliverable 4 (optional, not planned here): the chain-map packaging
-`W ⊗_{F[Σ₂]} A^{⊗2} → A` and `Aut(W) ≅ ∏_ℕ Σ₂`; `t:irreducible_implies_simplicial`;
+`W ⊗_{F[Σ₂]} A^{⊗2} → A` and `Aut(W) ≅ ∏_ℕ Σ₂`; `t:irreducible_implies_simplicial`
+(proved on 15 November 2026 as peripheral work, in `IrreducibleSimplicial.lean`);
 Steenrod's formula (`t:steenrod cup-i`). Independence of the axioms, first
 listed here, is deliverable 5 below.
 

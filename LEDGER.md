@@ -15,13 +15,6 @@ main_theorem` reports `propext`, `Classical.choice`, `Quot.sound` only. On
 13 November 2026 the proof of `main_theorem_bridge` (deliverable 3, the
 paper's formulation) was completed with the same checks.
 
-## Chain complex W
-
-| Paper reference | Content | Lean declaration | File | Status |
-| --- | --- | --- | --- | --- |
-| `sec/statement.tex` (s:statement), display defining W | The chain complex W over F₂ with basis e, Te | `W` | `W.lean` | proved |
-| `sec/statement.tex` | Boundary of W squares to zero | `boundary_sq` | `W.lean` | proved |
-
 ## Main theorem (trusted statement)
 
 | Paper reference | Content | Lean declaration | File | Status |
@@ -312,10 +305,19 @@ other rows depend on the three standard axioms only.
 | `s:examples`, removing irreducible | It is a cup-i construction and non-zero | `transposedCanonical_of_not`, `transposedCanonical_one_three`, `isCupIConstruction_transposedCanonical`, `isNonzero_transposedCanonical` | `Examples/NonIrreducible.lean` | proved |
 | `s:examples`, removing irreducible (the ComCH computation of `Δ̃_0[3]`, `Δ̃_0[4]`) | `{2} ⊗ {2, 3}` is a summand of `Δ̃_0[3]`; neither `Δ̃_0[3]` nor `Δ̃_0[4]` contains a summand with its transposition; `Δ̃_1[3]`, `Δ̃_0[3]`, `Δ̃_0[4]` are annihilated by every `P(σ_j)^{⊗2}` | `transposedCanonical_zero_three_apply`, `isFree_transposedCanonical_zero_three`, `isFree_transposedCanonical_zero_four`, `codegeneracyPush_transposedCanonical` | `Examples/NonIrreducible.lean` | proved (native_decide) |
 | `s:examples`, removing irreducible | It is simplicial, free, and not irreducible | `isSimplicial_transposedCanonical`, `isFree_transposedCanonical`, `not_isIrreducible_transposedCanonical` | `Examples/NonIrreducible.lean` | proved (native_decide) |
+| `s:examples`, the two displayed chains | The chains printed in the paper for `Δ̃_0[3]` (16 terms) and `Δ̃_0[4]` (35 terms) are the components of `transposedCanonical` (added 15 November 2026; nothing depends on them) | `transposedCanonical_zero_three_eq`, `transposedCanonical_zero_four_eq` | `Examples/NonIrreducible.lean` | proved (native_decide) |
 | `s:examples` ("an isomorphism … preserves") | Isomorphisms preserve non-zero, irreducible, free | `CupIConstruction.IsIsomorphic.isNonzero`, `CupIConstruction.IsIsomorphic.isIrreducible`, `CupIConstruction.IsIsomorphic.isFree` | `Examples/Main.lean` | proved |
 | `l:dual_axioms`, `l:simplicial_from_semisimplicial` (as used for the examples) | The axioms of the construction with coefficients `Δ` are those of `Δ` | `isNonzero_ofFamily_iff`, `isIrreducible_ofFamily_iff`, `isFree_ofFamily_iff`, `isSimplicial_ofFamily` | `Examples/Main.lean` | proved |
 | `s:examples` | Independence of the axioms | `independence_of_axioms` | `Examples/Main.lean` | proved (native_decide) |
 | `s:examples` | No axiom can be removed from the main theorem | `uniqueness_fails_without_each_axiom` | `Examples/Main.lean` | proved (native_decide) |
+
+## Sanity checks (15 November 2026)
+
+`Sanity.lean` contains only `example`s: small cases of the definitions of `Main.lean`
+checked by Lean's kernel (`decide +kernel`, no axiom added) against formulas known by
+hand: `Δᶜⁿ_0[n]` is the Alexander–Whitney diagonal for `n ≤ 2`; the special cases of
+`ss:canonical_special_cases` for `n ≤ 2`; examples of `P(δ_j)`, `P(σ_j)` and `∂`; the
+defining identity for `Δᶜⁿ_0[1]` and `Δᶜⁿ_1[1]`. Nothing depends on this file.
 
 ## Blueprint (`blueprint/`, 14 November 2026)
 
@@ -351,5 +353,9 @@ on simplices and faces, without the chain complexes.
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `s:statement` | Cup-i structures as chain maps `W ⊗_{F[Σ₂]} A^{⊗2} → A`; `Aut(W) ≅ ∏ Σ₂` | — | — | open (deliverable 4) |
-| `t:irreducible_implies_simplicial` | Irreducible implies simplicial | — | — | open (not needed for the main theorem) |
+| `s:statement` | Cup-i structures as chain maps `W ⊗_{F[Σ₂]} A^{⊗2} → A`; `Aut(W) ≅ ∏ Σ₂` | — | — | open (deliverable 4). The formalization uses the unpacked form: the products `∪_i` with the defining identity (`CupIStructure`), and a choice `ε : ℕ → Bool` for an automorphism of `W` (`IsIsomorphic`). The file `W.lean` (the complex `W` over F₂, without the Σ₂-action, used by nothing) was removed on 15 November 2026; it is in the git history (last present in commit `c658da4`) if deliverable 4 wants it. |
+| `t:irreducible_implies_simplicial` | Irreducible implies simplicial, in coefficient form: an irreducible family satisfying the cup-i identity satisfies the codegeneracy criterion (15 November 2026; peripheral, nothing depends on it) | `isSimplicial_of_isIrreducible` | `IrreducibleSimplicial.lean` | proved |
+| `eq:coefficient_comparison` | `⟨Δ_i[n+1]; X∖k ⊗ Y⟩ + ⟨Δ_i[n+1]; X ⊗ Y∖k⟩ = ⟨P(δ_k)^{⊗2}Δ_i[n]; X ⊗ Y⟩` for `X ∩ Y = {k}` (the right-hand side is kept as a coefficient of the image under the coface) | `coefficient_comparison`, `faceSum_apply_of_inter_eq_singleton` | `IrreducibleSimplicial.lean` | proved |
+| `eq:swap` | `⟨Δ_i[n+1]; V ⊗ W⟩ = ⟨Δ_i[n+1]; τV ⊗ τW⟩`; the paper's comparison of `σ_j` and `σ_{j+1}` is replaced by `P(δ_{j+1}) = τ ∘ P(δ_j)` | `apply_swapAdjacent`, `apply_swapAdjacent_of_disjoint`, `coface_succ`, `cofacePush_succ_swapAdjacent`, `codegeneracy_swapAdjacent` | `IrreducibleSimplicial.lean` | proved |
+| `l:simplicial_from_semisimplicial`, converse | Simplicial ⇒ codegeneracy criterion | — | — | open (deferred, 15 November 2026: not needed for any stated theorem; see the row in the bridge section) |
+| — | Universe generality: `CupIConstruction` quantifies over semi-simplicial sets whose sets of simplices live in Lean's lowest universe (`SemiSSet.{0}`, which contains every semi-simplicial set one writes down in practice, in particular all `Δₛ[n]`). Stating the theorem for `SemiSSet.{u}` with `u` arbitrary is a possible addition; it changes no mathematics. | — | — | open (possible addition, not planned) |
