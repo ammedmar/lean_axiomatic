@@ -27,3 +27,8 @@ home_page/_site/
 home_page/.jekyll-cache/
 docbuild/.lake/
 docgen/.lake/
+
+# Compiled notes (the .tex sources are tracked)
+notes/*.pdf
+notes/*.aux
+notes/*.log

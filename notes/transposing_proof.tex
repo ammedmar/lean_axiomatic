@@ -1,0 +1,141 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,mathtools}
+\usepackage[margin=1.2in]{geometry}
+\newcommand{\bd}{\partial}
+\newcommand{\ot}{\otimes}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\simplex}{\triangle}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{lemma*}{Lemma \textup{(\texttt{st:transposing})}}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\title{An alternative proof of the transposing lemma}
+\date{15 November 2026}
+\begin{document}
+\maketitle
+
+\noindent
+This note writes out, for review, the proof of \texttt{st:transposing} that the Lean
+formalization uses (\texttt{LeanAxiomatic/Examples/NonIrreducible.lean}:
+\texttt{perturbation\_identity}, \texttt{transposing\_eq},
+\texttt{isCupIConstruction\_transposing}).
+It replaces the verification in five cases by one general lemma and one line.
+Notation is that of Section~\texttt{ss:axioms\_revisited}; coefficients are in $\mathbb{F}_2$.
+
+\section*{Families and the operator $d$}
+
+A \emph{family} is a collection $g = \{g_i[n]\}_{i,n \in \N}$ of chains
+$g_i[n] \in \cP(\simplex^n)^{\ot 2}$, with no condition imposed.
+For a family $g$ write
+\[
+g_i\bd\,[n] \;=\; \sum_{j=0}^{n} \cP(\delta_j)^{\ot 2}\, g_i[n-1] \quad (n > 0),
+\qquad g_i\bd\,[0] = 0, \qquad g_{-1} = 0 .
+\]
+When $g$ is a semi-simplicial cup-$i$ construction this is the paper's
+$\big(g_i \circ \bd\big)[n]$, by naturality.
+Define a new family $dg$ by
+\[
+(dg)_i[n] \;=\; \bd\, g_i[n] \;+\; g_i\bd\,[n] \;+\; (1+T)\, g_{i-1}[n].
+\]
+The operator $d$ is additive, and by definition
+\begin{equation}\label{eq:cocycle}
+\text{a family $\triangle$ satisfies the cup-$i$ identity for all $i,n$}
+\iff d\triangle = 0 .
+\end{equation}
+(A semi-simplicial cup-$i$ construction is such a family which is moreover graded:
+$\triangle_i[n]$ has degree $n+i$.)
+
+\begin{lemma}\label{l:dd}
+For every family $g$ we have $d(dg) = 0$.
+\end{lemma}
+
+\begin{proof}
+We use four facts:
+\begin{enumerate}
+\item[(a)] $\bd\bd = 0$ in $\cP(\simplex^n)^{\ot 2}$;
+\item[(b)] the maps $\cP(\delta_j)^{\ot 2}$ are chain maps, so
+	$(\bd g_i)\bd\,[n] = \bd\big(g_i\bd\,[n]\big)$,
+	where on the left $\bd g_i$ denotes the family $\{\bd\, g_i[n]\}_n$;
+\item[(c)] $(g_i\bd)\bd\,[n] = \sum_{k}\sum_{j} \cP(\delta_k)^{\ot 2}\cP(\delta_j)^{\ot 2} g_i[n-2] = 0$,
+	since by the cosimplicial identity $\delta_k\delta_j = \delta_{j+1}\delta_k$ for $k \le j$
+	the terms cancel in pairs;
+\item[(d)] $1+T$ commutes with $\bd$ and with the maps $\cP(\delta_j)^{\ot 2}$, and $(1+T)^2 = 0$.
+\end{enumerate}
+Expanding the definition twice,
+\begin{align*}
+\big(d(dg)\big)_i[n]
+&= \bd\,(dg)_i[n] + (dg)_i\bd\,[n] + (1+T)(dg)_{i-1}[n] \\
+&= \underbrace{\bd\bd\, g_i[n]}_{0 \text{ by (a)}}
+	+ \bd\big(g_i\bd\,[n]\big)
+	+ \bd\,(1+T)g_{i-1}[n] \\
+&\quad + (\bd g_i)\bd\,[n]
+	+ \underbrace{(g_i\bd)\bd\,[n]}_{0 \text{ by (c)}}
+	+ (1+T)\, g_{i-1}\bd\,[n] \\
+&\quad + (1+T)\bd\, g_{i-1}[n]
+	+ (1+T)\, g_{i-1}\bd\,[n]
+	+ \underbrace{(1+T)^2 g_{i-2}[n]}_{0 \text{ by (d)}} .
+\end{align*}
+The second and fourth terms are equal by (b); the third and seventh are equal by (d);
+the sixth and eighth are identical. Each pair cancels modulo $2$.
+(For $i = 0$ the terms involving $g_{i-1}$ are absent, and for $n \le 1$ some of the
+terms with $\bd$ on the right are absent; the cancellations are the same.)
+\end{proof}
+
+By \eqref{eq:cocycle}, additivity of $d$, and Lemma~\ref{l:dd}:
+\begin{equation}\label{eq:perturb}
+\text{if $d\triangle = 0$ then $d(\triangle + dg) = 0$ for every family $g$.}
+\end{equation}
+
+\section*{The transposing lemma}
+
+\begin{lemma*}
+Let $\triangle$ be a semi-simplicial cup-$i$ construction and fix $i_0, n_0 \in \N$ with $i_0 > 0$.
+Then the family $\widetilde\triangle$ with
+\[
+\widetilde\triangle_i[n] =
+\begin{cases}
+	T\triangle_{i_0}[n_0] & i=i_0,\ n=n_0, \\
+	\big(\triangle_{i_0-1} + \triangle_{i_0}\bd\big)[n_0+1] & i=i_0-1,\ n=n_0+1, \\
+	\big(\triangle_{i_0-1} + \bd\triangle_{i_0}\big)[n_0] & i=i_0-1,\ n=n_0, \\
+	\triangle_{i}[n] & \text{otherwise},
+\end{cases}
+\]
+is a semi-simplicial cup-$i$ construction.
+\end{lemma*}
+
+\begin{proof}
+Let $g$ be the family whose only non-zero component is
+\[
+g_{i_0-1}[n_0] = \triangle_{i_0}[n_0].
+\]
+We claim that $\widetilde\triangle = \triangle + dg$. The three summands of
+$(dg)_i[n] = \bd g_i[n] + g_i\bd\,[n] + (1+T)g_{i-1}[n]$ are non-zero in at most one
+position each:
+\begin{align*}
+\bd\, g_i[n] &\neq 0 \text{ only for } (i,n) = (i_0-1,\, n_0), &&\text{where it is } \bd\triangle_{i_0}[n_0]; \\
+g_i\bd\,[n] &\neq 0 \text{ only for } (i,n) = (i_0-1,\, n_0+1), &&\text{where it is } \triangle_{i_0}\bd\,[n_0+1]; \\
+(1+T)g_{i-1}[n] &\neq 0 \text{ only for } (i,n) = (i_0,\, n_0), &&\text{where it is } (1+T)\triangle_{i_0}[n_0].
+\end{align*}
+These three positions are distinct, and in the last one
+$\triangle_{i_0}[n_0] + (1+T)\triangle_{i_0}[n_0] = T\triangle_{i_0}[n_0]$.
+Comparing with the definition of $\widetilde\triangle$ proves the claim.
+
+Since $d\triangle = 0$, \eqref{eq:perturb} gives $d\widetilde\triangle = 0$, which is the
+cup-$i$ identity for $\widetilde\triangle$.
+It remains to see that $\widetilde\triangle_i[n]$ has degree $n+i$: this holds because $T$
+preserves degree, $\bd$ lowers it by one
+($\bd\triangle_{i_0}[n_0]$ has degree $n_0 + i_0 - 1 = n_0 + (i_0 - 1)$), and the cofaces
+preserve it
+($\triangle_{i_0}\bd\,[n_0+1]$ has degree $n_0 + i_0 = (n_0+1) + (i_0-1)$).
+\end{proof}
+
+\begin{remark}
+The argument proves more than the lemma: for a semi-simplicial cup-$i$ construction
+$\triangle$ and \emph{any} family $g$ with $g_i[n]$ of degree $n+i+1$, the family
+$\triangle + dg$ is a semi-simplicial cup-$i$ construction.
+The lemma is the case of a family $g$ with a single non-zero component.
+In the Lean formalization the cup-$i$ identity for $\triangle + dg$ is \texttt{identity\_add\_perturbation}; the degree condition is checked there only for the family of the lemma.
+\end{remark}
+
+\end{document}
