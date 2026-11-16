@@ -80,6 +80,19 @@ jobs:
             echo "Not publishing (Pages: '${build_type:-disabled}', ref: ${{ github.ref }})."
           fi
 
+      # The API documentation build needs more than the runner's 16 GB of
+      # memory at its peak (it failed with "not enough memory"). Swap space lets
+      # the runner use disk as extra memory.
+      - name: Add 16 GB of swap space for the API documentation
+        if: steps.pages.outputs.deploy == 'true'
+        run: |
+          sudo fallocate -l 16G /mnt/swapfile-docs
+          sudo chmod 600 /mnt/swapfile-docs
+          sudo mkswap /mnt/swapfile-docs
+          sudo swapon /mnt/swapfile-docs
+          free -h
+          df -h / /mnt
+
       # Builds the blueprint (pdf and web) and the home page and runs
       # `lake exe checkdecls`; if the previous step said so, also builds the API
       # documentation (doc-gen4) and deploys everything.
