@@ -162,6 +162,9 @@ a later version is adopted.
 
 ### Checks
 
+All checks below run in GitHub CI on every push (see [GitHub](#github)); the
+commands are for building locally with Mathlib installed.
+
 | Command | What it checks |
 | --- | --- |
 | `lake build` | Every proof, and the trust policy (`TrustPolicy.lean`). `lake build --wfail` also fails on warnings. |
@@ -212,6 +215,9 @@ editor open:
    commit `lean-toolchain`, `lakefile.toml` and `lake-manifest.json` together.
 
 ### Blueprint tools on the Mac
+
+Only needed to build the blueprint locally: CI builds it on every push and
+keeps the web pages and the pdf as the run artifact `blueprint` for 14 days.
 
 ```sh
 brew install graphviz
