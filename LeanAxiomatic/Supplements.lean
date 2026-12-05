@@ -57,7 +57,7 @@ lemma simplex.deletedFace_top {m n : ℕ} (U : Finset (Fin (n + 1)))
     deletedFace (X := (simplex n).toSemiSSet) (simplex.top n) U h =
       faceHom (Finset.univ \ U) h := by
   rw [deletedFace_toSemiSSet]
-  exact Category.comp_id _
+  exact Category.comp_id (faceHom (Finset.univ \ U) h)
 
 /-- The morphism `d_S` of the simplex category determines its image `S`. -/
 lemma faceHom_injective {m n : ℕ} {S S' : Finset (Fin (n + 1))} (h : S.card = m + 1)
@@ -79,8 +79,9 @@ lemma simplex.deletedFace_top_injective {m n : ℕ} {U U' : Finset (Fin (n + 1))
   rw [simplex.deletedFace_top, simplex.deletedFace_top] at heq
   have hS := faceHom_injective h h' heq
   -- complements in `{0, …, n}` determine the sets
-  rw [← compl_eq_univ_sdiff, ← compl_eq_univ_sdiff] at hS
-  exact compl_injective hS
+  ext v
+  have hv := congrArg (fun T : Finset (Fin (n + 1)) => v ∈ T) hS
+  exact not_iff_not.mp (by simpa using hv)
 
 /-- The faces of the top simplex of `Δⁿ` are non-degenerate: an injective map `[m] → [n]`
 does not factor through `[k]` with `k < m`. -/
@@ -119,36 +120,51 @@ lemma simplex.vanishesOnDegenerate_basisCochain (n : ℕ) (U : Finset (Fin (n + 
   by_cases hk : k = n - U.card
   · subst hk
     unfold simplex.basisCochain
-    rw [indicator_apply]
+    rw [indicator_apply (X := (simplex n).toSemiSSet) _ z]
     refine ite_eq_right (fun heq => ?_)
     rw [heq] at hz
     exact (simplex.deletedFace_top_notMem_degenerate U _ hz).elim
   · -- `d_U[n]^∗` vanishes outside the dimension of `d_U[n]`
-    exact congrFun (indicator_hasDegree _ k hk) z
+    exact congrFun (indicator_hasDegree (X := (simplex n).toSemiSSet) _ k hk) z
 
+open Classical in
+/-- `(d_U x)^∗` evaluated on a `k`-simplex `z`, when `d_U x` also has dimension `k`. -/
+lemma indicator_deletedFace_eq_ite {X : SemiSSet.{0}} {m k n : ℕ} (x : X _⦋n⦌ₛ)
+    (U : Finset (Fin (n + 1))) (h : (Finset.univ \ U).card = m + 1)
+    (h' : (Finset.univ \ U).card = k + 1) (z : X _⦋k⦌ₛ) :
+    indicator (deletedFace x U h) k z = if z = deletedFace x U h' then 1 else 0 := by
+  obtain rfl : m = k := by omega
+  rw [indicator_apply]
+
+open Classical in
 /-- The coefficients of the cochains `d_V[n]^∗` of `Δⁿ`: `(d_V[n]^∗)(d_U[n]) = [U = V]`. -/
 lemma simplex.faceTerm_basisCochain (n : ℕ) (V U : Finset (Fin (n + 1)))
     (hV : V ≠ Finset.univ) :
     faceTerm (simplex.basisCochain n V hV) (simplex.top n) U = if U = V then 1 else 0 := by
-  classical
   by_cases hU : U = Finset.univ
   · subst hU
-    rw [faceTerm_univ, ite_eq_right (fun h => hV h.symm)]
-  · rw [faceTerm_of_ne _ _ hU rfl (card_univ_sdiff_eq U hU)]
+    rw [faceTerm_univ (X := (simplex n).toSemiSSet) _ (simplex.top n),
+      ite_eq_right (fun h => hV h.symm)]
+  · rw [faceTerm_of_ne (X := (simplex n).toSemiSSet) _ (simplex.top n) hU rfl
+      (card_univ_sdiff_eq U hU)]
     unfold simplex.basisCochain
-    by_cases hdim : n - U.card = n - V.card
-    · -- same dimension: `d_U[n] = d_V[n]` exactly when `U = V`
-      have hU' : (Finset.univ \ U).card = n - V.card + 1 := by
-        rw [card_univ_sdiff_eq U hU, hdim]
-      rw [apply_deletedFace_congr _ _ U (card_univ_sdiff_eq U hU) hU', indicator_apply]
-      refine if_congr ⟨fun heq => ?_, fun heq => ?_⟩ rfl rfl
-      · exact simplex.deletedFace_top_injective hU' (card_univ_sdiff_eq V hV) heq
-      · subst heq
-        rfl
-    · -- different dimensions: `d_V[n]^∗` vanishes in the dimension of `d_U[n]`
-      have hUV : U ≠ V := fun h => hdim (by rw [h])
-      rw [if_neg hUV]
-      exact congrFun (indicator_hasDegree _ _ hdim) _
+    by_cases hUV : U = V
+    · -- `d_U[n]^∗` is `1` on `d_U[n]`
+      subst hUV
+      rw [ite_eq_left rfl, indicator_apply (X := (simplex n).toSemiSSet)]
+      exact ite_eq_left rfl
+    · rw [ite_eq_right hUV]
+      by_cases hdim : n - V.card = n - U.card
+      · -- same dimension: `d_U[n] ≠ d_V[n]`
+        have hV' : (Finset.univ \ V).card = n - U.card + 1 := by
+          rw [card_univ_sdiff_eq V hV, hdim]
+        rw [indicator_deletedFace_eq_ite (X := (simplex n).toSemiSSet) (simplex.top n) V
+          (card_univ_sdiff_eq V hV) hV']
+        exact ite_eq_right
+          (fun heq => hUV (simplex.deletedFace_top_injective (card_univ_sdiff_eq U hU) hV' heq))
+      · -- different dimensions: `d_V[n]^∗` vanishes in the dimension of `d_U[n]`
+        exact congrFun
+          (indicator_hasDegree (X := (simplex n).toSemiSSet) _ _ (Ne.symm hdim)) _
 
 /-- Pairing a coefficient function with the cochains `d_V[n]^∗` and `d_W[n]^∗` of `Δⁿ` at the
 top simplex picks out its value at `(V, W)`. -/
