@@ -85,6 +85,12 @@ assert_axioms main_theorem_bridge
 
 assert_axioms isSimplicial_of_isIrreducible
 
+/-! ## Special cases of the canonical construction (`ss:canonical_special_cases`) -/
+
+assert_axioms canonical_self
+assert_axioms canonical_sub_diag
+assert_axioms canonical_zero
+
 /-! ## The independence of the axioms: the finite computations may use `native_decide` -/
 
 assert_axioms independence_of_axioms
