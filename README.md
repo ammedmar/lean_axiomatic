@@ -42,7 +42,9 @@ finite computations in `Examples/NonIrreducible.lean` are evaluated with
 **Peripheral.** `LeanAxiomatic/IrreducibleSimplicial.lean` proves
 `t:irreducible_implies_simplicial` in coefficient form (every irreducible
 construction is simplicial), from the three standard axioms. As in the paper,
-nothing else uses it.
+nothing else uses it. `LeanAxiomatic/Supplements.lean` restates it in the paper's
+language and completes `l:simplicial_from_semisimplicial` with its converse
+direction (a simplicial construction satisfies the codegeneracy criterion).
 
 `LeanAxiomatic/Sanity.lean` checks small cases of the definitions against
 formulas one knows by hand (for example `Δᶜⁿ_0[n]` is the Alexander–Whitney

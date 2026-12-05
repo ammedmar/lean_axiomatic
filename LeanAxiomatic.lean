@@ -23,3 +23,4 @@ import LeanAxiomatic.Examples.NonIrreducible
 import LeanAxiomatic.Examples.Main
 import LeanAxiomatic.Sanity
 import LeanAxiomatic.IrreducibleSimplicial
+import LeanAxiomatic.Supplements
