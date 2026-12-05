@@ -8,8 +8,8 @@ cochains of every simplicial set) exactly when `P(σ_j)^{⊗2} Δ_i[n] = 0` for 
 `i, n` and every codegeneracy `σ_j : [n] → [n-1]`, which is `IsSimplicial` of
 `LeanAxiomatic/Main.lean` for its coefficient family. This file proves the
 direction used by the main theorem, that the criterion implies simpliciality
-(`isSimplicial_of_isSimplicial_toFamily`); the converse is not needed and is not
-formalized.
+(`isSimplicial_of_isSimplicial_toFamily`); the converse is not needed for it and is
+proved in `LeanAxiomatic/Supplements.lean`.
 
 The simplicial identity behind this is `eq:codegeneracies`: a face `d_U (s_j y)` of
 a degenerate simplex is degenerate when `U` retains both `j` and `j + 1`, and is

@@ -266,7 +266,10 @@ casts from the face relations.
 | `eq:codegeneracies`, simplicial identities | Faces of a degenerate simplex: `d_U (s_j y)` is degenerate when `U` retains `j` and `j + 1` (the composite `σ_j ∘ d_U` is not injective, so factors through a codegeneracy), and is `d_{P(σ_j) U} y` otherwise (the composite is the order embedding with that image) | `faceHom`, `deletedFace_σ_eq_map`, `deletedFace_σ_mem_degenerate`, `deletedFace_σ_eq_deletedFace`, `deletedFace_σ` | `Bridge/Simplicial.lean` | proved |
 | `l:simplicial_from_semisimplicial` (terms of `(α ∪_i β)(s_j y)`) | A term with `P(σ_j) U = 0` vanishes for normalized `α`; a term with `P(σ_j) U = U'` is the term of `(α ∪_i β)(y)` for `U'`; `(α ∪_i β)(s_j y)` is the pairing of `P(σ_j)^{⊗2} Δ_i[n + 1]` with the terms of `(α ∪_i β)(y)` | `faceTerm_σ_of_eq_none`, `faceTerm_σ_of_eq_some`, `optionTerm`, `ofFamilyCup_σ` | `Bridge/Simplicial.lean` | proved |
 | `l:simplicial_from_semisimplicial`, direction used in the main theorem | Codegeneracy criterion ⇒ simplicial | `isSimplicial_of_isSimplicial_toFamily` | `Bridge/Simplicial.lean` | proved |
-| `l:simplicial_from_semisimplicial`, converse | Simplicial ⇒ codegeneracy criterion (not needed for `main_theorem_bridge`; would evaluate `(d_V[n]^∗ ∪_i d_W[n]^∗)(s_j[n])` on Mathlib's `Δ[n]`) | — | — | open |
+| `l:simplicial_from_semisimplicial`, converse | Simplicial ⇒ codegeneracy criterion (not needed for `main_theorem_bridge`): the coefficient `⟨P(σ_j)^{⊗2} Δ_i[n + 1]; V' ⊗ W'⟩` is the value of `d_{V'}[n]^∗ ∪_i d_{W'}[n]^∗` on the degenerate simplex `s_j[n]` of the simplicial set `Δⁿ`, and the two cochains are normalized | `isSimplicial_toFamily_of_isSimplicial` | `Supplements.lean` | proved |
+| `l:simplicial_from_semisimplicial` | Simplicial ⇔ codegeneracy criterion, as the paper states it | `isSimplicial_iff` | `Supplements.lean` | proved |
+| `l:simplicial_from_semisimplicial`, converse (the simplicial set `Δⁿ`) | `Δⁿ` as the representable functor of `⦋n⦌`; the faces `d_U[n]` of its top simplex are the morphisms `d_{{0,…,n}∖U}`, pairwise distinct and non-degenerate; the cochains `d_U[n]^∗` are normalized, with `(d_V[n]^∗)(d_U[n]) = [U = V]` | `simplex`, `simplex.top`, `simplex.deletedFace_top`, `faceHom_injective`, `simplex.deletedFace_top_injective`, `simplex.deletedFace_top_notMem_degenerate`, `simplex.basisCochain`, `simplex.vanishesOnDegenerate_basisCochain`, `simplex.faceTerm_basisCochain`, `simplex.sum_mul_faceTerm_basisCochain` | `Supplements.lean` | proved |
+| `l:simplicial_from_semisimplicial`, converse (grading) | `P(σ_j) U` is the full set only when `U` is; `P(σ_j)^{⊗2} Δ_i[n + 1]` of a graded family has no summand containing the full set | `eq_univ_of_codegeneracy_eq_some_univ`, `codegeneracyPush_apply_of_eq_univ` | `Supplements.lean` | proved |
 
 ## Independence of the axioms (deliverable 5, `s:examples`)
 
@@ -345,9 +348,10 @@ without a theorem environment, and the formalization-only chapter
 | `t:steenrod cup-i`, `t:real cup-i`, `l:steenrod_recursive` | Results of `s:others` (unnumbered or unlabelled in the paper) | — | open (not part of the deliverables) |
 
 In the blueprint, `l:simplicial_from_semisimplicial` and
-`st:chains_functor_equivalence` are not marked as formalized: only the direction
-of the former used for the main theorem is proved, and the latter is formalized
-on simplices and faces, without the chain complexes.
+`st:chains_functor_equivalence` are not marked as formalized: the former was
+completed on 5 December 2026 (`isSimplicial_iff`, `Supplements.lean`) and the
+blueprint has not been updated yet, and the latter is formalized on simplices
+and faces, without the chain complexes.
 
 ## Not part of deliverables 1–3 and 5
 
@@ -357,5 +361,6 @@ on simplices and faces, without the chain complexes.
 | `t:irreducible_implies_simplicial` | Irreducible implies simplicial, in coefficient form: an irreducible family satisfying the cup-i identity satisfies the codegeneracy criterion (15 November 2026; peripheral, nothing depends on it) | `isSimplicial_of_isIrreducible` | `IrreducibleSimplicial.lean` | proved |
 | `eq:coefficient_comparison` | `⟨Δ_i[n+1]; X∖k ⊗ Y⟩ + ⟨Δ_i[n+1]; X ⊗ Y∖k⟩ = ⟨P(δ_k)^{⊗2}Δ_i[n]; X ⊗ Y⟩` for `X ∩ Y = {k}` (the right-hand side is kept as a coefficient of the image under the coface) | `coefficient_comparison`, `faceSum_apply_of_inter_eq_singleton` | `IrreducibleSimplicial.lean` | proved |
 | `eq:swap` | `⟨Δ_i[n+1]; V ⊗ W⟩ = ⟨Δ_i[n+1]; τV ⊗ τW⟩`; the paper's comparison of `σ_j` and `σ_{j+1}` is replaced by `P(δ_{j+1}) = τ ∘ P(δ_j)` | `apply_swapAdjacent`, `apply_swapAdjacent_of_disjoint`, `coface_succ`, `cofacePush_succ_swapAdjacent`, `codegeneracy_swapAdjacent` | `IrreducibleSimplicial.lean` | proved |
-| `l:simplicial_from_semisimplicial`, converse | Simplicial ⇒ codegeneracy criterion | — | — | open (deferred, 15 November 2026: not needed for any stated theorem; see the row in the bridge section) |
+| `t:irreducible_implies_simplicial`, in the paper's language | Every irreducible semi-simplicial cup-i construction is simplicial (5 December 2026; from the coefficient form through `isIrreducible_iff` and `isSimplicial_iff`) | `CupIConstruction.IsIrreducible.isSimplicial` | `Supplements.lean` | proved |
+| `l:simplicial_from_semisimplicial`, converse | Simplicial ⇒ codegeneracy criterion | `isSimplicial_toFamily_of_isSimplicial`, `isSimplicial_iff` | `Supplements.lean` | proved (5 December 2026; see the rows in the bridge section) |
 | — | Universe generality: `CupIConstruction` quantifies over semi-simplicial sets whose sets of simplices live in Lean's lowest universe (`SemiSSet.{0}`, which contains every semi-simplicial set one writes down in practice, in particular all `Δₛ[n]`). Stating the theorem for `SemiSSet.{u}` with `u` arbitrary is a possible addition; it changes no mathematics. | — | — | open (possible addition, not planned) |
