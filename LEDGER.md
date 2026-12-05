@@ -70,6 +70,9 @@ paper's formulation) was completed with the same checks.
 | `ss:canonical_special_cases` | Δᶜⁿ_n[n] = ∅ ⊗ ∅ | `canonical_self` | `Canonical.lean` | proved |
 | — | {u}^ε | `parityPart_singleton` | `Canonical.lean` | proved |
 | `ss:canonical_special_cases` | Formula for Δᶜⁿ_{n-1}[n] | `canonical_sub_diag` | `Canonical.lean` | proved |
+| — | The subsets of {0, …, n} with n elements are the complements {k}ᶜ | `powersetCard_eq_image_compl_singleton` | `Canonical.lean` | proved |
+| — | Position, index and parity split in {k}ᶜ: ({k}ᶜ)⁰ = {k+1, …, n}, ({k}ᶜ)¹ = {0, …, k-1} | `position_compl_singleton`, `indexParity_compl_singleton`, `parityPart_compl_singleton_zero`, `parityPart_compl_singleton_one` | `Canonical.lean` | proved |
+| — (used in `sec/introduction.tex`, not a numbered result; complements `ss:canonical_special_cases`) | Δᶜⁿ_0[n] is the Alexander–Whitney diagonal ∑ₖ [0, …, k] ⊗ [k, …, n], for all n | `canonical_zero` | `Canonical.lean` | proved |
 | — | A summand of Δᶜⁿ_i[n] is U⁰ ⊗ U¹ with U = V ∪ W ∈ Pⁿ_{n-i} | `of_canonical_ne_zero` | `Canonical.lean` | proved |
 | `sec/existence.tex` | Canonical elements are graded | `canonical_graded` | `Canonical.lean` | proved |
 | `sec/existence.tex`, citing `medina2025fast_sq` Thm 10 | Canonical elements satisfy the cup-i identity (direct proof by comparing coefficients, see the rows below) | `canonical_identity` | `CanonicalIdentity.lean` | proved |
@@ -315,8 +318,9 @@ other rows depend on the three standard axioms only.
 
 `Sanity.lean` contains only `example`s: small cases of the definitions of `Main.lean`
 checked by Lean's kernel (`decide +kernel`, no axiom added) against formulas known by
-hand: `Δᶜⁿ_0[n]` is the Alexander–Whitney diagonal for `n ≤ 2`; the special cases of
-`ss:canonical_special_cases` for `n ≤ 2`; examples of `P(δ_j)`, `P(σ_j)` and `∂`; the
+hand: `Δᶜⁿ_0[n]` is the Alexander–Whitney diagonal for `n ≤ 2` (proved for all `n` as
+`canonical_zero`); the special cases of `ss:canonical_special_cases` for `n ≤ 2` (proved
+for all `n` as `canonical_self` and `canonical_sub_diag`); examples of `P(δ_j)`, `P(σ_j)` and `∂`; the
 defining identity for `Δᶜⁿ_0[1]` and `Δᶜⁿ_1[1]`. Nothing depends on this file.
 
 ## Blueprint (`blueprint/`, 14 November 2026)

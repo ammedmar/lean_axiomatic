@@ -208,6 +208,105 @@ lemma canonical_sub_diag_apply (n : ℕ) (u : Fin (n + 2)) :
     parityPart_singleton]
   rcases Nat.mod_two_eq_zero_or_one u.val with h | h <;> simp [h, Nat.add_mod, add_comm]
 
+/-! ### `Δᶜⁿ_0` is the Alexander–Whitney diagonal
+
+The sets `U ∈ P^n_n` are the complements `{k}ᶜ` of single vertices, and the parity
+split of `{k}ᶜ` separates the vertices after `k` from those before it. -/
+
+/-- The subsets of `{0, …, n}` with `n` elements are the complements of singletons. -/
+lemma powersetCard_eq_image_compl_singleton (n : ℕ) :
+    Finset.powersetCard n (Finset.univ : Finset (Fin (n + 1))) =
+      Finset.univ.image (fun k => ({k}ᶜ : Finset (Fin (n + 1)))) := by
+  ext U
+  simp only [Finset.mem_powersetCard, Finset.subset_univ, true_and, Finset.mem_image,
+    Finset.mem_univ]
+  constructor
+  · intro hU
+    -- the complement of `U` has one element `k`, so `U = {k}ᶜ`
+    have hcompl : Uᶜ.card = 1 := by
+      rw [Finset.card_compl, Fintype.card_fin, hU]
+      omega
+    obtain ⟨k, hk⟩ := Finset.card_eq_one.mp hcompl
+    exact ⟨k, by rw [← hk, compl_compl]⟩
+  · rintro ⟨k, rfl⟩
+    rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
+    omega
+
+/-- In `{k}ᶜ`, a vertex `u < k` has position `u + 1` and a vertex `u > k` has
+position `u`, since `k` is missing among the vertices before it. -/
+lemma position_compl_singleton (k u : Fin (n + 1)) :
+    position {k}ᶜ u = if k < u then u.val else 1 + u.val := by
+  split_ifs with hk
+  · -- the elements of `{k}ᶜ` before `u` are those of `{0, …, u - 1}` other than `k`
+    have hfilter : ({k}ᶜ : Finset (Fin (n + 1))).filter (· < u) = (Finset.Iio u).erase k := by
+      ext v
+      simp only [Finset.mem_filter, Finset.mem_compl, Finset.mem_singleton, Finset.mem_erase,
+        Finset.mem_Iio]
+    have hpos : 0 < u.val := lt_of_le_of_lt (Nat.zero_le _) (Fin.lt_def.mp hk)
+    rw [position, hfilter, Finset.card_erase_of_mem (Finset.mem_Iio.mpr hk), Fin.card_Iio]
+    omega
+  · -- `k` is not before `u`, so these are all of `{0, …, u - 1}`
+    have hfilter : ({k}ᶜ : Finset (Fin (n + 1))).filter (· < u) = Finset.Iio u := by
+      ext v
+      simp only [Finset.mem_filter, Finset.mem_compl, Finset.mem_singleton, Finset.mem_Iio,
+        and_iff_right_iff_imp]
+      rintro hv rfl
+      exact hk hv
+    rw [position, hfilter, Fin.card_Iio]
+
+/-- In `{k}ᶜ`, the index of `u` is `1` for `u < k` and `0` for `u > k`. -/
+lemma indexParity_compl_singleton (k u : Fin (n + 1)) :
+    indexParity {k}ᶜ u = if k < u then 0 else 1 := by
+  rw [indexParity, position_compl_singleton]
+  -- `u + u` is even and `u + (u + 1)` is odd
+  split_ifs <;> omega
+
+/-- `({k}ᶜ)^0 = {k + 1, …, n}`. -/
+lemma parityPart_compl_singleton_zero (k : Fin (n + 1)) :
+    parityPart {k}ᶜ 0 = Finset.Ioi k := by
+  ext u
+  rw [mem_parityPart, indexParity_compl_singleton, Finset.mem_compl, Finset.mem_singleton,
+    Finset.mem_Ioi]
+  constructor
+  · rintro ⟨-, h⟩
+    by_contra hk
+    rw [ite_eq_right hk] at h
+    exact one_ne_zero h
+  · intro hk
+    exact ⟨hk.ne', ite_eq_left hk⟩
+
+/-- `({k}ᶜ)^1 = {0, …, k - 1}`. -/
+lemma parityPart_compl_singleton_one (k : Fin (n + 1)) :
+    parityPart {k}ᶜ 1 = Finset.Iio k := by
+  ext u
+  rw [mem_parityPart, indexParity_compl_singleton, Finset.mem_compl, Finset.mem_singleton,
+    Finset.mem_Iio]
+  constructor
+  · rintro ⟨hne, h⟩
+    -- the index is `1`, so `u` is not after `k`; and `u ≠ k`
+    have hk : ¬ k < u := fun hk => zero_ne_one ((ite_eq_left hk).symm.trans h)
+    exact lt_of_le_of_ne (not_lt.mp hk) hne
+  · intro hk
+    exact ⟨hk.ne, ite_eq_right hk.not_gt⟩
+
+/-- `Δᶜⁿ_0[n]` is the Alexander–Whitney diagonal
+`∑_{k=0}^{n} [0, …, k] ⊗ [k, …, n]`, for every `n`. In deleted vertices, the front
+face `[0, …, k]` is `{k + 1, …, n}` and the back face `[k, …, n]` is `{0, …, k - 1}`.
+
+The paper uses this fact (`sec/introduction.tex`: "Steenrod's `∪_0` product agrees
+with the Alexander–Whitney product") without stating it as a numbered result; it
+complements the two cases of `ss:canonical_special_cases`. -/
+theorem canonical_zero (n : ℕ) :
+    canonical 0 n = ∑ k : Fin (n + 1), tensor (Finset.Ioi k) (Finset.Iio k) := by
+  -- the sets `U ∈ P^n_n` are the complements `{k}ᶜ`, and `k ↦ {k}ᶜ` is injective
+  have hinj : Function.Injective (fun k : Fin (n + 1) => ({k}ᶜ : Finset (Fin (n + 1)))) :=
+    compl_injective.comp Finset.singleton_injective
+  rw [canonical, ite_eq_left (Nat.zero_le n), Nat.sub_zero, powersetCard_eq_image_compl_singleton,
+    Finset.sum_image hinj.injOn]
+  -- `({k}ᶜ)^0 ⊗ ({k}ᶜ)^1 = {k + 1, …, n} ⊗ {0, …, k - 1}`
+  refine Finset.sum_congr rfl (fun k _ => ?_)
+  rw [parityPart_compl_singleton_zero, parityPart_compl_singleton_one]
+
 /-- A summand `V ⊗ W` of `Δᶜⁿ_i[n]` is `U^0 ⊗ U^1` for `U = V ∪ W ∈ P^n_{n-i}`. -/
 lemma of_canonical_ne_zero {i : ℕ} {V W : DeletedVertices n} (h : canonical i n (V, W) ≠ 0) :
     (V ∪ W).card + i = n ∧ parityPart (V ∪ W) 0 = V ∧ parityPart (V ∪ W) 1 = W := by
