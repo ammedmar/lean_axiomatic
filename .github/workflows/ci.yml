@@ -3,7 +3,8 @@
 #   2. the Lean build (no warnings allowed), which includes the trust policy,
 #   3. the trust policy on its own (`lake test`) and the linters (`lake lint`),
 #   4. the blueprint (pdf and web) and that the Lean names it cites exist,
-#   5. the home page.
+#   5. the home page,
+# and keeps the blueprint (web and pdf) as a run artifact for 14 days.
 # If GitHub Pages is enabled for the repository (Settings → Pages → Source:
 # GitHub Actions), a push to `main` also builds the API documentation and
 # publishes home page, blueprint, pdf and API documentation. While Pages is
@@ -28,7 +29,9 @@ permissions:
 jobs:
   check:
     name: Build, check and publish
-    runs-on: ubuntu-26.04
+    # ubuntu-24.04: ruby/setup-ruby has no prebuilt Ruby 3.1 (needed by the
+    # home page's Jekyll 3.9) for ubuntu-26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
       - name: Free disk space
@@ -105,3 +108,17 @@ jobs:
           ruby-version: "3.1"
           api-docs: ${{ steps.pages.outputs.deploy }}
           deploy: ${{ steps.pages.outputs.deploy }}
+
+      # Keeps the blueprint (web pages and pdf) of every run for 14 days, so
+      # that it can be previewed without building it locally. Runs even when
+      # the home page step fails.
+      - name: Keep the blueprint as a run artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blueprint
+          path: |
+            blueprint/web/
+            blueprint/print/print.pdf
+          retention-days: 14
+          if-no-files-found: warn
