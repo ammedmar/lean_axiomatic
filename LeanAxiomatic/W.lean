@@ -4,6 +4,7 @@ import Mathlib.Algebra.MonoidAlgebra.Basic
 import Mathlib.CategoryTheory.Endomorphism
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 
@@ -196,6 +197,31 @@ lemma exists_eq_of_of_mul_eq_one {r s : F₂[Σ₂]} (h : r * s = 1) : ∃ g : �
       linear_combination (-(1 + T)) * h + s * one_add_T_mul_self
     exact absurd h0 one_add_T_ne_zero
 
+/-! #### `F₂[Σ₂]` is free over `F₂` on `1` and `T` -/
+
+/-- `1 ≠ T` in `Σ₂`. -/
+lemma _root_.LeanAxiomatic.SymTwo.one_ne_T : (1 : Σ₂) ≠ SymTwo.T :=
+  fun h => absurd (congrArg Multiplicative.toAdd h) (by decide)
+
+/-- The additive map `F₂[Σ₂] → M` sending `1` to `c` and `T` to `d`: it sends `a + b T` to
+`a c + b d`. -/
+def extend {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (c d : M) : F₂[Σ₂] →+ M where
+  toFun x := x.coeff 1 • c + x.coeff SymTwo.T • d
+  map_zero' := by simp
+  map_add' x y := by
+    simp only [MonoidAlgebra.coeff_add, Finsupp.add_apply, add_smul]
+    abel
+
+@[simp]
+lemma extend_one {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (c d : M) :
+    extend c d 1 = c := by
+  simp [extend, MonoidAlgebra.one_def, SymTwo.one_ne_T]
+
+@[simp]
+lemma extend_T {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (c d : M) :
+    extend c d T = d := by
+  simp [extend, T, SymTwo.one_ne_T.symm]
+
 end GroupRing
 
 /-! ### The complex `W` -/
@@ -236,6 +262,12 @@ lemma d_succ (i : ℕ) : W.d (i + 1) i = wDifferential :=
 /-- `r e_i` is the element `r` of `W_i = F₂[Σ₂]`. -/
 lemma smul_e (r : F₂[Σ₂]) (i : ℕ) : r • e i = (show W.X i from r) :=
   mul_one r
+
+/-- The differential of `W` on the element `x` of `W_{i+1} = F₂[Σ₂]` is `x (1 + T)`. -/
+lemma d_apply (i : ℕ) (x : F₂[Σ₂]) :
+    (W.d (i + 1) i).hom (show W.X (i + 1) from x) = (show W.X i from x * (1 + GroupRing.T)) := by
+  rw [d_succ]
+  rfl
 
 /-- `∂ e_{i+1} = (1 + T) e_i`. -/
 theorem d_e (i : ℕ) : (W.d (i + 1) i).hom (e (i + 1)) = (1 + GroupRing.T) • e i := by

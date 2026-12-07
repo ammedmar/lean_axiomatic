@@ -574,7 +574,8 @@ statements follow §2.1 of the paper more closely. Files: `W.lean` (Mathlib
 only) and `Bridge/WStructure.lean` (imports `MainBridge.lean` and `W.lean`).
 `MainBridge.lean` does not change and does not import them: the referee reads
 the same main theorem, and these files certify that its definitions are the
-unpacking of the paper's. Statements first; choices made in them:
+unpacking of the paper's. Statements first (approved by the owner on
+7 December 2026; proofs completed the same day); choices made in them:
 
 **W1. `Σ₂` and the group ring.** `Σ₂` is `Multiplicative (ZMod 2)` ("the group
 with one non-identity element `T`"), and `F₂[Σ₂]` is Mathlib's

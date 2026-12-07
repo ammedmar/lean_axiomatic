@@ -88,6 +88,17 @@ assert_axioms isSimplicial_toFamily_of_isSimplicial
 assert_axioms isSimplicial_iff
 assert_axioms CupIConstruction.IsIrreducible.isSimplicial
 
+/-! ## The complex `W` (deliverable 4): standard axioms only -/
+
+assert_axioms W.exactAt_succ
+assert_axioms W.range_d_one_zero
+assert_axioms W.augmentation_surjective
+assert_axioms W.twist_bijective
+assert_axioms W.autEquiv
+assert_axioms WStructure.toCupIStructure_bijective
+assert_axioms wStructureEquiv
+assert_axioms CupIConstruction.isIsomorphic_iff_exists_aut
+
 /-! ## The independence of the axioms: the finite computations may use `native_decide` -/
 
 assert_axioms independence_of_axioms
