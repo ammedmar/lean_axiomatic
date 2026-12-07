@@ -99,6 +99,12 @@ assert_axioms WStructure.toCupIStructure_bijective
 assert_axioms wStructureEquiv
 assert_axioms CupIConstruction.isIsomorphic_iff_exists_aut
 
+/-! ## Special cases of the canonical construction (`ss:canonical_special_cases`) -/
+
+assert_axioms canonical_self
+assert_axioms canonical_sub_diag
+assert_axioms canonical_zero
+
 /-! ## The independence of the axioms: the finite computations may use `native_decide` -/
 
 assert_axioms independence_of_axioms
