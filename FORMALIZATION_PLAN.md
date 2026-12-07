@@ -567,6 +567,49 @@ Deliverable 4 (optional, not planned here): the chain-map packaging
 Steenrod's formula (`t:steenrod cup-i`). Independence of the axioms, first
 listed here, is deliverable 5 below.
 
+### Deliverable 4: the complex `W` (reopened 7 December 2026)
+
+The owner reopened the chain-map packaging and `Aut(W)` so that the Lean
+statements follow §2.1 of the paper more closely. Files: `W.lean` (Mathlib
+only) and `Bridge/WStructure.lean` (imports `MainBridge.lean` and `W.lean`).
+`MainBridge.lean` does not change and does not import them: the referee reads
+the same main theorem, and these files certify that its definitions are the
+unpacking of the paper's. Statements first (approved by the owner on
+7 December 2026; proofs completed the same day); choices made in them:
+
+**W1. `Σ₂` and the group ring.** `Σ₂` is `Multiplicative (ZMod 2)` ("the group
+with one non-identity element `T`"), and `F₂[Σ₂]` is Mathlib's
+`MonoidAlgebra (ZMod 2) Σ₂`, a commutative ring. `W` is a
+`ChainComplex (ModuleCat F₂[Σ₂]) ℕ` with `W.X i = F₂[Σ₂]`, `e_i = 1` and
+differential multiplication by `1 + T`. Since the ring is commutative, the
+paper's right action of `T` on `W` is the module structure.
+
+**W2. Homology of `W`.** Positive degrees: Mathlib's `ExactAt`. Degree 0: the
+image of `1 + T : W_1 → W_0` is the kernel of the augmentation
+`F₂[Σ₂] → F₂`, which is surjective. This identifies `H_0(W)` with `F₂` without
+choosing an `F₂[Σ₂]`-module structure on `ZMod 2` as a Lean instance.
+
+**W3. `Aut(W)`.** The homomorphism `W.twist : (ℕ → Σ₂) →* Aut W`,
+`ε ↦ (e_i ↦ ε_i e_i)`, is defined explicitly, the theorem is that it is
+bijective, and `W.autEquiv : Aut W ≃* (ℕ → Σ₂)` is the inverse of the
+resulting isomorphism.
+
+**W4. Chain maps out of `W ⊗ A^{⊗2}`, curried.** `WStructure X` is a family of
+additive maps `μ_i` from `W_i` to the bilinear maps on `Cochain X` that is
+balanced (`μ_i(Tw)(α, β) = μ_i(w)(β, α)`), preserves degrees and commutes with
+the differentials. The tensor product of complexes over `F₂[Σ₂]` is not built:
+it would need a graded model of the cochains, while `Cochain X` has all
+degrees together with degree as a property (D2). Additive maps are used for
+`μ_i` because `W.X i` carries an `F₂[Σ₂]`-module structure only; over `F₂`
+they are the linear maps, and with balancedness they are the maps out of the
+tensor product over `F₂[Σ₂]`. The chain-map condition is split into the cases
+`W_0` and `W_{i+1}` to avoid `i - 1` in `ℕ`.
+
+**W5. Isomorphisms.** `C.IsIsomorphic C'` if and only if there is `φ : Aut W`
+with `μ_X = μ'_X ∘ (φ ⊗ id)` for every `X`, following the orientation of the
+paper's diagram with `C` on the left. One `φ` serves all `X`; the paper's
+"natural family of cup-i isomorphisms" is read in this way, as in D5.
+
 ## Deliverable 5: independence of the axioms (design, 13 November 2026)
 
 `sec/examples.tex` (`s:examples`) shows that none of the three axioms of the

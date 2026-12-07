@@ -24,3 +24,5 @@ import LeanAxiomatic.Examples.Main
 import LeanAxiomatic.Sanity
 import LeanAxiomatic.IrreducibleSimplicial
 import LeanAxiomatic.Supplements
+import LeanAxiomatic.W
+import LeanAxiomatic.Bridge.WStructure

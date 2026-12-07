@@ -353,11 +353,52 @@ completed on 5 December 2026 (`isSimplicial_iff`, `Supplements.lean`) and the
 blueprint has not been updated yet, and the latter is formalized on simplices
 and faces, without the chain complexes.
 
+## The complex `W` (deliverable 4)
+
+Reopened by the owner on 7 December 2026, so that the formalization follows
+§2.1 of the paper (`s:statement`, subsection "Cup-i products") more closely.
+The owner approved the statements on 7 December 2026 and the proofs were
+completed the same day: no `sorry`, and `#print axioms` reports `propext`,
+`Classical.choice`, `Quot.sound` only for the results listed in
+`TrustPolicy.lean`. `MainBridge.lean` is unchanged and does not depend on
+these files. Design choices are recorded in
+`FORMALIZATION_PLAN.md` (deliverable 4, W1–W5).
+
+### The complex and its automorphisms (`W.lean`, Mathlib only)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `s:statement` ("the group with one non-identity element `T`") | `Σ₂`, `T`, the group ring `F₂[Σ₂]`, the augmentation | `SymTwo`, `SymTwo.T`, `GroupRing`, `GroupRing.of`, `GroupRing.T`, `GroupRing.augmentation` | `W.lean` | definitions |
+| — | Arithmetic of `F₂[Σ₂]`: `Σ₂ = {1, T}`, `T² = 1`, characteristic 2, `g(1 + T) = 1 + T`, `F₂[Σ₂] = {0, 1, T, 1 + T}`, induction on `1`, `T` and sums, augmentation of `T` and `1 + T`, `1 ≠ T`, `1 + T ≠ 0` | `SymTwo.eq_one_or_eq_T`, `SymTwo.one_ne_T`, `GroupRing.T_mul_T`, `GroupRing.add_self`, `GroupRing.two_eq_zero`, `GroupRing.of_mul_one_add_T`, `GroupRing.induction_on`, `GroupRing.eq_zero_or`, `GroupRing.augmentation_T`, `GroupRing.augmentation_one_add_T`, `GroupRing.one_ne_T`, `GroupRing.one_add_T_ne_zero` | `W.lean` | proved |
+| — | Multiplication by `1 + T`: its kernel is its image, and its image is the kernel of the augmentation; the units of `F₂[Σ₂]` are `1` and `T` | `GroupRing.exists_mul_one_add_T_eq_of_mul_eq_zero`, `GroupRing.exists_mul_one_add_T_eq_iff`, `GroupRing.exists_eq_of_of_mul_eq_one` | `W.lean` | proved |
+| — | `F₂[Σ₂]` is free over `F₂` on `1` and `T`: the additive map with given values on `1` and `T` | `GroupRing.extend`, `GroupRing.extend_one`, `GroupRing.extend_T` | `W.lean` | proved |
+| `s:statement` (display defining `W`) | `(1 + T)² = 0` | `GroupRing.one_add_T_mul_self`, `wDifferential_comp` | `W.lean` | proved |
+| `s:statement` (display defining `W`) | `W`: `F₂[Σ₂]{e_i}` in each degree, differential `1 + T` | `WModule`, `wDifferential`, `W`, `W.e` | `W.lean` | definitions |
+| `s:statement` (display defining `W`) | `∂e_{i+1} = (1 + T)e_i`; `W_i` is free of rank one on `e_i` | `W.d_succ`, `wDifferential_apply`, `W.d_apply`, `W.smul_e`, `W.d_e`, `W.existsUnique_smul_e` | `W.lean` | proved |
+| `s:statement` ("the minimal free resolution of `F₂`") | The homology of `W` vanishes in positive degrees | `W.exactAt_succ` | `W.lean` | proved |
+| `s:statement` ("the minimal free resolution of `F₂`") | In degree 0 the image of `1 + T` is the kernel of the augmentation, which is onto `F₂` | `W.range_d_one_zero`, `W.augmentation_surjective` | `W.lean` | proved |
+| `s:statement` ("`φ(e_i) = e_i` or `φ(e_i) = Te_i`") | The automorphism `e_i ↦ ε_i e_i` for `ε : ℕ → Σ₂`, a group homomorphism `∏_ℕ Σ₂ → Aut(W)` | `W.twistHom`, `W.twistHom_f_apply`, `W.twistHom_one`, `W.twistHom_comp`, `W.twist`, `W.twist_e` | `W.lean` | proved |
+| `s:statement` ("the group of automorphisms of `W` is isomorphic to `∏_ℕ Σ₂`") | Every automorphism is `e_i ↦ ε_i e_i` for a unique `ε`; `Aut(W) ≃* (ℕ → Σ₂)` | `W.twist_bijective`, `W.autEquiv`, `W.autEquiv_symm_apply` | `W.lean` | proved |
+
+### Chain maps out of `W` (`Bridge/WStructure.lean`)
+
+| Paper reference | Content | Lean declaration | File | Status |
+| --- | --- | --- | --- | --- |
+| `s:statement` ("a chain map `W ⊗_{F[Σ₂]} A^{⊗2} → A`") | Chain maps `W ⊗_{F₂[Σ₂]} C^∨(X)^{⊗2} → C^∨(X)`, curried: additive in `W_i`, bilinear in the cochains, balanced for `T`, degree preserving, commuting with the differentials | `WStructure` | `Bridge/WStructure.lean` | definition |
+| `s:statement` ("Unpacking this structure") | `α ∪_i β = μ(e_i ⊗ α ⊗ β)` satisfies the defining identity | `WStructure.toCupIStructure`, `WStructure.toCupIStructure_cup` | `Bridge/WStructure.lean` | proved |
+| — | Characteristic 2 for cochains; the defining identity solved for `∂(α ∪_i β)` | `cochain_add_self`, `eq_add_add_of_eq_add_add`, `CupIStructure.coboundary_cup_zero`, `CupIStructure.coboundary_cup_succ` | `Bridge/WStructure.lean` | proved |
+| `s:statement` ("Unpacking this structure") | `μ(∂e_{i+1} ⊗ α ⊗ β) = α ∪_i β + β ∪_i α`; a chain map is determined by its values on the `e_i ⊗ α ⊗ β`; the chain map of a cup-i product structure, `μ((a + bT)e_i ⊗ α ⊗ β) = a(α ∪_i β) + b(β ∪_i α)` | `WStructure.toFun_d_e`, `WStructure.ext_of_e`, `WStructure.ofCupIStructure`, `WStructure.ofCupIStructure_toCupIStructure` | `Bridge/WStructure.lean` | proved |
+| `s:statement` ("Unpacking this structure") | Every cup-i product structure comes from exactly one chain map; `WStructure X ≃ CupIStructure X` | `WStructure.toCupIStructure_bijective`, `wStructureEquiv`, `wStructureEquiv_apply` | `Bridge/WStructure.lean` | proved |
+| `s:statement` (diagram defining a cup-i isomorphism) | `μ ∘ (φ ⊗ id)` for an automorphism `φ` of `W` | `WStructure.comp`, `WStructure.comp_toFun` | `Bridge/WStructure.lean` | proved |
+| `s:statement` | The chain map of a construction on `X`, with `μ(e_i ⊗ α ⊗ β) = α ∪_i β` | `CupIConstruction.wStructure`, `CupIConstruction.wStructure_e` | `Bridge/WStructure.lean` | proved |
+| `s:statement` (isomorphism of constructions) | `C.IsIsomorphic C'` iff some automorphism `φ` of `W` has `μ_X = μ'_X ∘ (φ ⊗ id)` for every `X` | `CupIConstruction.isIsomorphic_iff_exists_aut` | `Bridge/WStructure.lean` | proved |
+
+
 ## Not part of deliverables 1–3 and 5
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `s:statement` | Cup-i structures as chain maps `W ⊗_{F[Σ₂]} A^{⊗2} → A`; `Aut(W) ≅ ∏ Σ₂` | — | — | open (deliverable 4). The formalization uses the unpacked form: the products `∪_i` with the defining identity (`CupIStructure`), and a choice `ε : ℕ → Bool` for an automorphism of `W` (`IsIsomorphic`). The file `W.lean` (the complex `W` over F₂, without the Σ₂-action, used by nothing) was removed on 15 November 2026; it is in the git history (last present in commit `c658da4`) if deliverable 4 wants it. |
+| `s:statement` | Cup-i structures as chain maps `W ⊗_{F[Σ₂]} A^{⊗2} → A`; `Aut(W) ≅ ∏ Σ₂` | see the section "The complex `W` (deliverable 4)" below | `W.lean`, `Bridge/WStructure.lean` | proved (7 December 2026). The earlier file `W.lean` (the complex over F₂ without the Σ₂-action), removed on 15 November 2026, was not reused. |
 | `t:irreducible_implies_simplicial` | Irreducible implies simplicial, in coefficient form: an irreducible family satisfying the cup-i identity satisfies the codegeneracy criterion (15 November 2026; peripheral, nothing depends on it) | `isSimplicial_of_isIrreducible` | `IrreducibleSimplicial.lean` | proved |
 | `eq:coefficient_comparison` | `⟨Δ_i[n+1]; X∖k ⊗ Y⟩ + ⟨Δ_i[n+1]; X ⊗ Y∖k⟩ = ⟨P(δ_k)^{⊗2}Δ_i[n]; X ⊗ Y⟩` for `X ∩ Y = {k}` (the right-hand side is kept as a coefficient of the image under the coface) | `coefficient_comparison`, `faceSum_apply_of_inter_eq_singleton` | `IrreducibleSimplicial.lean` | proved |
 | `eq:swap` | `⟨Δ_i[n+1]; V ⊗ W⟩ = ⟨Δ_i[n+1]; τV ⊗ τW⟩`; the paper's comparison of `σ_j` and `σ_{j+1}` is replaced by `P(δ_{j+1}) = τ ∘ P(δ_j)` | `apply_swapAdjacent`, `apply_swapAdjacent_of_disjoint`, `coface_succ`, `cofacePush_succ_swapAdjacent`, `codegeneracy_swapAdjacent` | `IrreducibleSimplicial.lean` | proved |

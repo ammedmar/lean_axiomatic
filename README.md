@@ -46,18 +46,29 @@ nothing else uses it. `LeanAxiomatic/Supplements.lean` restates it in the paper'
 language and completes `l:simplicial_from_semisimplicial` with its converse
 direction (a simplicial construction satisfies the codegeneracy criterion).
 
+**The complex `W`** (§2.1 of the paper). `LeanAxiomatic/W.lean` defines `W`,
+proves that it is a resolution of `F₂` and that its automorphism group is
+`∏_ℕ Σ₂` (`W.autEquiv`). `LeanAxiomatic/Bridge/WStructure.lean` proves that the
+definitions used in `MainBridge.lean` are the unpacking of the paper's: chain
+maps `W ⊗_{F[Σ₂]} C^∨(X)^{⊗2} → C^∨(X)` correspond bijectively to the products
+`∪_i` with their defining identity (`wStructureEquiv`), and two constructions
+are isomorphic if and only if an automorphism of `W` carries one to the other
+(`CupIConstruction.isIsomorphic_iff_exists_aut`). `MainBridge.lean` does not
+depend on these files. Standard axioms only.
+
 `LeanAxiomatic/Sanity.lean` checks small cases of the definitions against
 formulas one knows by hand (for example `Δᶜⁿ_0[n]` is the Alexander–Whitney
 diagonal for `n ≤ 2`).
 
 ### What is not certified
 
-- **The unpacking of the definitions.** The paper defines a cup-i product
-  structure as a chain map `W ⊗_{F[Σ₂]} A^{⊗2} → A` and an isomorphism as an
-  automorphism of `W`. The formalization starts from the unpacked forms given
-  in the paper: the products `∪_i` with their defining identity, and a choice
-  of `e_i ↦ e_i` or `e_i ↦ T e_i` for every `i`. The complex `W` itself is not
-  formalized.
+- **The tensor product `W ⊗_{F[Σ₂]} A^{⊗2}` as a complex.** The complex `W`,
+  its automorphisms, and the equivalence between the paper's chain maps
+  `W ⊗_{F[Σ₂]} A^{⊗2} → A` and the unpacked products `∪_i` are certified (see
+  "The complex `W`" above), with the chain map in curried form: a family of
+  maps from `W_i` to the bilinear maps on `A`, balanced for `T`, preserving
+  degrees and commuting with the differentials. The tensor product of
+  complexes itself is not constructed.
 - **Simplicial constructions as a subclass.** The theorem is about
   semi-simplicial constructions. "Simplicial" is the property that the
   products preserve normalized cochains on every simplicial set
