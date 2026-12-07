@@ -30,6 +30,10 @@
 % Equations are numbered consecutively, as in the paper (amsart).
 \counterwithout{equation}{chapter}
 
+% Lean names in typewriter type cannot be hyphenated; allow looser lines
+% instead of text running into the margin.
+\emergencystretch=5em
+
 \input{macros/common}
 \input{macros/print}
 
