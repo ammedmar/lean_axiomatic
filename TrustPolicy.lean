@@ -84,6 +84,9 @@ assert_axioms main_theorem_bridge
 /-! ## Peripheral results: standard axioms only -/
 
 assert_axioms isSimplicial_of_isIrreducible
+assert_axioms isSimplicial_toFamily_of_isSimplicial
+assert_axioms isSimplicial_iff
+assert_axioms CupIConstruction.IsIrreducible.isSimplicial
 
 /-! ## The independence of the axioms: the finite computations may use `native_decide` -/
 

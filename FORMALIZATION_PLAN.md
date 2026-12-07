@@ -518,10 +518,16 @@ of `ofFamily`, rewrites `d_V(s_j y)` by the simplicial identities
 evaluated on a degenerate simplex, and the others are the pairing of
 `P(σ_j)^{⊗2} Δ_i[n + 1] = 0` with the terms of `(α ∪_i β)(y)`
 (`ofFamilyCup_σ`). The converse (simplicial ⇒ criterion), which the paper's
-lemma also asserts, is not needed by the main theorem and is left open
-(13 November 2026): it would evaluate `(d_V[n]^∗ ∪_i d_W[n]^∗)(s_j[n])` on
-Mathlib's simplicial set `Δ[n]`, where the faces of the identity simplex
-are non-degenerate and pairwise distinct.
+lemma also asserts, is not needed by the main theorem; it was left open on
+13 November 2026 and proved on 5 December 2026 in `Supplements.lean`
+(`isSimplicial_toFamily_of_isSimplicial`, `isSimplicial_iff`): it evaluates
+`(d_V[n]^∗ ∪_i d_W[n]^∗)(s_j[n])` on the simplicial set `Δⁿ`, where the faces
+of the identity simplex are non-degenerate and pairwise distinct. `Δⁿ` is
+taken to be the representable functor `yoneda.obj ⦋n⦌` rather than Mathlib's
+`Δ[n]` (the same functor with a universe lift), which avoids importing
+Mathlib's file on standard simplices. The same file states
+`t:irreducible_implies_simplicial` in the paper's language
+(`CupIConstruction.IsIrreducible.isSimplicial`).
 
 `Bridge/Main.lean`: assembly of `main_theorem_bridge` from `main_theorem`.
 
