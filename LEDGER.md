@@ -326,7 +326,7 @@ hand: `Δᶜⁿ_0[n]` is the Alexander–Whitney diagonal for `n ≤ 2` (proved 
 for all `n` as `canonical_self` and `canonical_sub_diag`); examples of `P(δ_j)`, `P(σ_j)` and `∂`; the
 defining identity for `Δᶜⁿ_0[1]` and `Δᶜⁿ_1[1]`. Nothing depends on this file.
 
-## Blueprint (`blueprint/`, 14 November 2026)
+## Blueprint (`blueprint/`, 14 November 2026; updated 7 December 2026)
 
 The blueprint links every node to the declarations above with `\lean{…}`; the
 paper labels keep their names. The labels below are added by the blueprint:
@@ -336,7 +336,7 @@ without a theorem environment, and the formalization-only chapter
 
 | Blueprint label | Content | Lean declarations | Status |
 | --- | --- | --- | --- |
-| `def:W` | The complex W (`s:statement`) | `W` | definition |
+| `def:W` | The complex W (`s:statement`), a resolution of F₂ | `SymTwo`, `GroupRing`, `W`, `W.e`, `W.d_e`, `W.exactAt_succ`, `W.range_d_one_zero`, `W.augmentation_surjective` | proved / definitions |
 | `def:cup_i_structure` | Cup-i product structure, unpacked (D3) | `cupPrev`, `CupIStructure` | definition |
 | `def:cup_i_construction` | (Semi-)simplicial construction, isomorphism | `CupIConstruction`, `.IsIsomorphic`, `.IsSimplicial` | definition |
 | `def:nonzero`, `def:axioms` | The axioms (`s:statement`) | `CupIConstruction.IsNonzero`, `.IsIrreducible`, `.IsFree` | definitions |
@@ -349,13 +349,20 @@ without a theorem environment, and the formalization-only chapter
 | `t:main_coefficients` | Main theorem, coefficient form | `MainTheorem`, `main_theorem` | proved |
 | `def:bridge` | Modelling choices D1–D6 | `SemiSSet`, `SemiSSet.stdSimplex`, `SemiSSet.deletedFace`, `SemiSSet.Cochain`, … | definitions |
 | `lem:canonical_identity` | Defining identity of the canonical construction | `canonical_identity`, `canonical_graded`, `isCupIConstruction_canonical` | proved |
+| `lem:aut_W` | `Aut(W) ≅ ∏_ℕ Σ₂` (`s:statement`) | `W.twist`, `W.twist_e`, `W.twist_bijective`, `W.autEquiv`, `W.autEquiv_symm_apply` | proved |
+| `lem:w_structure` | Chain maps `W ⊗_{F[Σ₂]} A^{⊗2} → A`, curried, correspond to cup-i product structures (`s:statement`) | `WStructure`, `WStructure.toCupIStructure`, `WStructure.toCupIStructure_cup`, `WStructure.ofCupIStructure`, `WStructure.toCupIStructure_bijective`, `wStructureEquiv` | proved |
+| `lem:iso_aut_W` | Isomorphic constructions are those related by an automorphism of W (`s:statement`) | `WStructure.comp`, `CupIConstruction.wStructure`, `CupIConstruction.wStructure_e`, `CupIConstruction.isIsomorphic_iff_exists_aut` | proved |
 | `t:steenrod cup-i`, `t:real cup-i`, `l:steenrod_recursive` | Results of `s:others` (unnumbered or unlabelled in the paper) | — | open (not part of the deliverables) |
 
-In the blueprint, `l:simplicial_from_semisimplicial` and
-`st:chains_functor_equivalence` are not marked as formalized: the former was
-completed on 5 December 2026 (`isSimplicial_iff`, `Supplements.lean`) and the
-blueprint has not been updated yet, and the latter is formalized on simplices
-and faces, without the chain complexes.
+On 7 December 2026 the blueprint was brought up to date with `Supplements.lean`,
+`W.lean` and `Bridge/WStructure.lean`: `l:simplicial_from_semisimplicial` is
+marked as formalized in both directions (`isSimplicial_iff`),
+`t:irreducible_implies_simplicial` also cites its form in the paper's language
+(`CupIConstruction.IsIrreducible.isSimplicial`), `def:W` cites the complex, and
+the three `lem:` rows above on `W` were added to the chapter "Notes on the
+formalization". The only node of the paper's text with Lean declarations that
+is not marked as formalized is `st:chains_functor_equivalence`, which is
+formalized on simplices and faces, without the chain complexes.
 
 ## The complex `W` (deliverable 4)
 
@@ -402,7 +409,7 @@ these files. Design choices are recorded in
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `s:statement` | Cup-i structures as chain maps `W ⊗_{F[Σ₂]} A^{⊗2} → A`; `Aut(W) ≅ ∏ Σ₂` | see the section "The complex `W` (deliverable 4)" below | `W.lean`, `Bridge/WStructure.lean` | proved (7 December 2026). The earlier file `W.lean` (the complex over F₂ without the Σ₂-action), removed on 15 November 2026, was not reused. |
+| `s:statement` | Cup-i structures as chain maps `W ⊗_{F[Σ₂]} A^{⊗2} → A`; `Aut(W) ≅ ∏ Σ₂` | see the section "The complex `W` (deliverable 4)" above | `W.lean`, `Bridge/WStructure.lean` | proved (7 December 2026). The earlier file `W.lean` (the complex over F₂ without the Σ₂-action), removed on 15 November 2026, was not reused. |
 | `t:irreducible_implies_simplicial` | Irreducible implies simplicial, in coefficient form: an irreducible family satisfying the cup-i identity satisfies the codegeneracy criterion (15 November 2026; peripheral, nothing depends on it) | `isSimplicial_of_isIrreducible` | `IrreducibleSimplicial.lean` | proved |
 | `eq:coefficient_comparison` | `⟨Δ_i[n+1]; X∖k ⊗ Y⟩ + ⟨Δ_i[n+1]; X ⊗ Y∖k⟩ = ⟨P(δ_k)^{⊗2}Δ_i[n]; X ⊗ Y⟩` for `X ∩ Y = {k}` (the right-hand side is kept as a coefficient of the image under the coface) | `coefficient_comparison`, `faceSum_apply_of_inter_eq_singleton` | `IrreducibleSimplicial.lean` | proved |
 | `eq:swap` | `⟨Δ_i[n+1]; V ⊗ W⟩ = ⟨Δ_i[n+1]; τV ⊗ τW⟩`; the paper's comparison of `σ_j` and `σ_{j+1}` is replaced by `P(δ_{j+1}) = τ ∘ P(δ_j)` | `apply_swapAdjacent`, `apply_swapAdjacent_of_disjoint`, `coface_succ`, `cofacePush_succ_swapAdjacent`, `codegeneracy_swapAdjacent` | `IrreducibleSimplicial.lean` | proved |

@@ -74,9 +74,6 @@ diagonal for `n ≤ 2`).
   products preserve normalized cochains on every simplicial set
   (`CupIConstruction.IsSimplicial`); the sentence of the paper identifying
   simplicial constructions with such semi-simplicial ones is not formalized.
-- **The converse of `l:simplicial_from_semisimplicial`.** Only the direction
-  "codegeneracy criterion implies simplicial" is proved; it is the one the
-  theorems use.
 - **The comparison with other constructions**: Steenrod's original formulas
   and the operadic descriptions (`s:others` and the sections after it).
 - **The paper's proofs as written.** Lean certifies the statements, by proofs
@@ -100,7 +97,8 @@ dependency graph coloured by formalization status.
   `content.tex`, so that the blueprint can be regenerated when the paper changes.
 - `blueprint/src/formalization.tex` is the last chapter, "Notes on the
   formalization": the coefficient form of the main theorem, the modelling
-  choices D1–D6 of the bridge, and the proof of the canonical identity.
+  choices D1–D6 of the bridge, the proof of the canonical identity, and the
+  comparison of the unpacked definitions with those in terms of `W`.
 - `blueprint/src/macros/` holds the paper's macros (`common.tex`), with the few
   that plasTeX cannot read in `print.tex` and their web versions in `web.tex`.
 - Nodes added by the blueprint (the paper's definitions, the classification of
