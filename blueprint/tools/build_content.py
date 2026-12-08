@@ -66,8 +66,13 @@ W = \Big(
 \dotsb \Big)
 \]""")
 s = wrap(s, "Let\n\\[\nW =", "by $\\Ftwo[\\Sym_2]$-modules.", "definition",
-         "\\label{def:W}\n", "the complex $W$")  # not formalized (deliverable 4)
-s = s.replace("\\leanok\nLet\n", "\\leanok\nLet\n")
+         "\\label{def:W}\n" + l("SymTwo", "GroupRing", "W", "W.e", "W.d_e", "W.exactAt_succ", "W.range_d_one_zero",
+                                 "W.augmentation_surjective") + "\\leanok\n", "the complex $W$")
+s = sub(s, "by $\\Ftwo[\\Sym_2]$-modules.\n\\end{definition}", "by $\\Ftwo[\\Sym_2]$-modules.\n"
+        r"""\formalnote{\texttt{W} (\texttt{W.lean}) is a chain complex of $\Ftwo[\Sym_2]$-modules with $\bd e_{i+1} = (1+T)e_i$. That it is a resolution of $\Ftwo$ is formalized as follows: its homology vanishes in positive degrees (\texttt{W.exactAt\_succ}), and the image of $1+T \colon W_1 \to W_0$ is the kernel of the augmentation $\Ftwo[\Sym_2] \to \Ftwo$, which is surjective (\texttt{W.range\_d\_one\_zero}, \texttt{W.augmentation\_surjective}). Minimality is not stated.}"""
+        "\n\\end{definition}")
+s = sub(s, "or $\\phi(e_i) = Te_i$.\n", "or $\\phi(e_i) = Te_i$.\n"
+        "\\formalnote{Formalized as \\cref{lem:aut_W}.}\n")
 s = sub(s, r"""\begin{center}
 	\begin{tikzcd}[column sep=5, row sep=15]
 		W \displaytensor_{\F[\Sym_2]} A^{\ot 2} \arrow[dr, in=180, out=-90] \arrow[rr, "\phi \, \ot \, \id \, "] & &
@@ -85,9 +90,8 @@ s = wrap(s, "A \\defn{\\mbox{cup-$i$} product structure}", "& A. &\n\\end{array}
          "\\label{def:cup_i_structure}\n" + l("cupPrev", "CupIStructure") + "\\leanok\n\\uses{def:W, def:bridge}\n",
          "cup-$i$ product structure")
 s = sub(s, "\\end{array}\n\\]\n\\end{definition}", "\\end{array}\n\\]\n"
-        "\\formalnote{The unpacked form is the definition (D3 in \\cref{def:bridge}): the products $\\cup_i$ with the "
-        "degree condition and the defining identity. The chain map out of $W \\ot_{\\F[\\Sym_2]} A^{\\ot 2}$ and the "
-        "automorphisms of $W$ are not formalized; isomorphisms are twists (D5).}\n\\end{definition}")
+        r"""\formalnote{The unpacked form is the definition (D3 in \cref{def:bridge}): the products $\cup_i$ with the degree condition and the defining identity. Isomorphisms are twists (D5). The equivalence of these definitions with chain maps out of $W \ot_{\F[\Sym_2]} A^{\ot 2}$, in curried form, and with automorphisms of $W$ is \cref{lem:w_structure} and \cref{lem:iso_aut_W}.}"""
+        "\n\\end{definition}")
 s = wrap(s, "A \\defn{(semi-)simplicial \\mbox{cup-$i$} construction}", "compatibility with degeneracy maps.", "definition",
          "\\label{def:cup_i_construction}\n" + l("CupIConstruction", "CupIConstruction.IsIsomorphic", "CupIConstruction.IsSimplicial")
          + "\\leanok\n\\uses{def:cup_i_structure, def:bridge}\n", "cup-$i$ construction")
@@ -95,7 +99,8 @@ s = sub(s, "compatibility with degeneracy maps.\n\\end{definition}", "compatibil
         "\\formalnote{Naturality is stated for semi-simplicial maps (D1, D3). A simplicial construction is a "
         "semi-simplicial one whose products preserve the cochains vanishing on degenerate simplices (D4); an "
         "isomorphism is a choice of $\\varepsilon_i \\in \\set{0,1}$ for each $i$, transposing the arguments of "
-        "$\\cup_i$ when $\\varepsilon_i = 1$ (D5).}\n\\end{definition}")
+        "$\\cup_i$ when $\\varepsilon_i = 1$ (D5); by \\cref{lem:iso_aut_W} this is a single automorphism of $W$ "
+        "inducing a \\mbox{cup-$i$} isomorphism for every $X$.}\n\\end{definition}")
 s = wrap(s, "The \\defn{zero \\mbox{cup-$i$} construction}", "Any other construction is said to be \\defn{non-zero}.",
          "definition", "\\label{def:nonzero}\n" + l("CupIConstruction.IsNonzero") + "\\leanok\n\\uses{def:cup_i_construction}\n",
          "non-zero")
@@ -146,14 +151,19 @@ s = sub(s, r"""	\[
 	\]""")
 s = sub(s, "\\begin{lemma}\\label{l:simplicial_from_semisimplicial}\n",
         "\\begin{lemma}\\label{l:simplicial_from_semisimplicial}\n"
-        + l("IsSimplicial", "codegeneracy", "codegeneracyPush", "isSimplicial_of_isSimplicial_toFamily")
-        + "\n\\uses{def:cup_i_construction, def:coefficient_data}\n")
+        + l("IsSimplicial", "codegeneracy", "codegeneracyPush", "isSimplicial_of_isSimplicial_toFamily",
+            "isSimplicial_toFamily_of_isSimplicial", "isSimplicial_iff")
+        + "\\leanok\n\\uses{def:cup_i_construction, def:coefficient_data}\n")
 s = sub(s, "for all $i,n\\in\\N$ and each codegeneracy map $\\sigma_j \\colon [n] \\to [n-1]$.\n\\end{lemma}",
         "for all $i,n\\in\\N$ and each codegeneracy map $\\sigma_j \\colon [n] \\to [n-1]$.\n"
-        "\\formalnote{The criterion is the definition \\texttt{IsSimplicial} of the coefficient form. Only the "
-        "direction ``if'', the one used for the main theorem, is formalized "
-        "(\\texttt{isSimplicial\\_of\\_isSimplicial\\_toFamily}); the converse is not, so the statement is not marked "
-        "as formalized.}\n\\end{lemma}")
+        r"""\formalnote{The criterion is the definition \texttt{IsSimplicial} of the coefficient form, and the lemma is \texttt{isSimplicial\_iff}. The direction ``if'', the one used for the main theorem, is \texttt{isSimplicial\_of\_isSimplicial\_toFamily}; the direction ``only if'' is \texttt{isSimplicial\_toFamily\_of\_isSimplicial} (\texttt{Supplements.lean}), which nothing else uses.}
+\end{lemma}
+
+\begin{proof}
+\leanok
+\uses{def:bridge}
+\emph{(Blueprint.)} The direction ``only if'' is the computation before the lemma. The formal proof reads it on cochains: the coefficient of $V \ot W$ in $\chains(\sigma_j)^{\ot 2} \triangle_i[n+1]$ is the value of the product $\cup_i$ of the cochains dual to $d_V[n]$ and $d_W[n]$ on the degenerate simplex $s_j[n]$ of the simplicial set $\simplex^n$, and these two cochains are normalized. For the direction ``if'', the value of $\alpha \cup_i \beta$ on a degenerate simplex $s_j y$ is the pairing of $\chains(\sigma_j)^{\ot 2} \triangle_i[n+1]$ with the terms of $(\alpha \cup_i \beta)(y)$, for normalized $\alpha$ and $\beta$.
+\end{proof}""")
 s = sub(s, "\\begin{lemma}\\label{st:chains_functor_equivalence}\n",
         "\\begin{lemma}\\label{st:chains_functor_equivalence}\n"
         + l("SemiSimplexCategory.homEquivFinset", "SemiSSet.stdSimplex.deletedFace",
@@ -236,17 +246,15 @@ s = sub(s, "the irreducible subspace of $\\widehat{\\cP}(\\simplex^n)^{\\ot 2}$.
 s = sub(s, "\\begin{proof}\n\tLet $I$ be the irreducible subspace",
         "\\begin{proof}\n\\leanok\n\\uses{c:boundary_partition_chain}\n\tLet $I$ be the irreducible subspace")
 s = sub(s, "\\begin{theorem}\\label{t:irreducible_implies_simplicial}\n",
-        "\\begin{theorem}\\label{t:irreducible_implies_simplicial}\n" + l("isSimplicial_of_isIrreducible")
-        + "\\leanok\n\\uses{def:cup_i_construction, def:axioms}\n")
+        "\\begin{theorem}\\label{t:irreducible_implies_simplicial}\n" + l("isSimplicial_of_isIrreducible",
+            "CupIConstruction.IsIrreducible.isSimplicial") + "\\leanok\n\\uses{def:cup_i_construction, def:axioms}\n")
 s = sub(s, "Every irreducible semi-simplicial \\mbox{cup-$i$} construction is simplicial.\n\\end{theorem}",
         "Every irreducible semi-simplicial \\mbox{cup-$i$} construction is simplicial.\n"
-        "\\formalnote{Formalized in coefficient form (\\texttt{IrreducibleSimplicial.lean}): an irreducible family "
-        "satisfying the cup-$i$ identity satisfies the codegeneracy criterion of "
-        "\\cref{l:simplicial_from_semisimplicial}. Nothing depends on it. The identities "
+        r"""\formalnote{Proved in coefficient form (\texttt{isSimplicial\_of\_isIrreducible}, in \texttt{IrreducibleSimplicial.lean}): an irreducible family satisfying the cup-$i$ identity satisfies the codegeneracy criterion of \cref{l:simplicial_from_semisimplicial}. The statement as written here follows by \cref{l:dual_axioms} and \cref{l:simplicial_from_semisimplicial} (\texttt{CupIConstruction.IsIrreducible.isSimplicial}, in \texttt{Supplements.lean}). Nothing depends on it. The identities """
         "\\eqref{eq:coefficient-comparison} and \\eqref{eq:swap} are \\texttt{coefficient\\_comparison} and "
         "\\texttt{apply\\_swapAdjacent}.}\n\\end{theorem}")
 s = sub(s, "\\begin{proof}\n\tLet $\\triangle$ be an irreducible semi-simplicial",
-        "\\begin{proof}\n\\leanok\n\\uses{l:simplicial_from_semisimplicial, def:coefficient_data, def:irreducible_chain, st:augmented_partition_subcomplex}\n\tLet $\\triangle$ be an irreducible semi-simplicial")
+        "\\begin{proof}\n\\leanok\n\\uses{l:simplicial_from_semisimplicial, l:dual_axioms, def:coefficient_data, def:irreducible_chain, st:augmented_partition_subcomplex}\n\tLet $\\triangle$ be an irreducible semi-simplicial")
 out.append(s)
 
 # ------------------------------------------------------------------ freeness
@@ -388,8 +396,9 @@ header = r"""% Blueprint content, built from the paper's sections (paper/sec/*.t
 % * the last chapter, "Notes on the formalization", has no counterpart in the
 %   paper.
 % Labels added by the blueprint: def:*, t:main, t:classification,
-% t:independence, t:main_coefficients, lem:canonical_identity, s:existence,
-% s:formalization, ss:removing_irreducible, t:real cup-i, l:steenrod_recursive.
+% t:independence, t:main_coefficients, lem:canonical_identity, lem:aut_W,
+% lem:w_structure, lem:iso_aut_W, s:existence, s:formalization, ss:w_packaging,
+% ss:removing_irreducible, t:real cup-i, l:steenrod_recursive.
 
 """
 body = "\n\n".join(x.strip() + "\n" for x in out)

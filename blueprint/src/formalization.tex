@@ -4,7 +4,7 @@
 \chapter{Notes on the formalization}\label{s:formalization}
 
 This chapter has no counterpart in the paper.
-It records the parts of the Lean formalization that are not results of the paper: the coefficient form of the main theorem, the modelling choices of the bridge between that form and the paper's formulation, and a direct proof of the defining identity of the canonical construction, which the paper imports from \cite{medina2025fast_sq}.
+It records the parts of the Lean formalization that are not results of the paper: the coefficient form of the main theorem, the modelling choices of the bridge between that form and the paper's formulation, a direct proof of the defining identity of the canonical construction, which the paper imports from \cite{medina2025fast_sq}, and the comparison of the unpacked definitions used in the Lean statement with the paper's definitions in terms of the complex $W$.
 Design decisions are recorded in \texttt{FORMALIZATION\_PLAN.md} and the correspondence between the paper and the Lean declarations in \texttt{LEDGER.md}.
 
 \section{The bridge to the paper's formulation}
@@ -18,7 +18,7 @@ The paper's formulation (\cref{s:statement}) is stated in Lean (\texttt{MainBrid
 	\item[D2.] Cochains are ungraded: a cochain of $X$ is a function on the simplices of all dimensions, with coboundary $(\cbd\alpha)(x) = \sum_j \alpha(d_j x)$; a cochain has degree $p$ if it vanishes outside dimension $p$. The products are bilinear maps on this space, and ``$\cup_i$ has degree $i$'' is a property.
 	\item[D3.] The unpacked form is the definition: a \mbox{cup-$i$} product structure is a family of bilinear maps $\cup_i$ satisfying the degree condition and the defining identity of \cref{def:cup_i_structure}. A construction is such a structure for every semi-simplicial set, natural for semi-simplicial maps.
 	\item[D4.] A construction is simplicial if, on every simplicial set, its products preserve the cochains vanishing on degenerate simplices (the normalized cochains).
-	\item[D5.] Two constructions are isomorphic if there is $\varepsilon \colon \N \to \set{0,1}$ with $\alpha \cup'_i \beta = \alpha \cup_i \beta$ when $\varepsilon_i = 0$ and $\alpha \cup'_i \beta = \beta \cup_i \alpha$ when $\varepsilon_i = 1$, the action of the automorphism $e_i \mapsto T^{\varepsilon_i} e_i$ of $W$.
+	\item[D5.] Two constructions are isomorphic if there is $\varepsilon \colon \N \to \set{0,1}$ with $\alpha \cup'_i \beta = \alpha \cup_i \beta$ when $\varepsilon_i = 0$ and $\alpha \cup'_i \beta = \beta \cup_i \alpha$ when $\varepsilon_i = 1$, the action of the automorphism $e_i \mapsto T^{\varepsilon_i} e_i$ of $W$ (\cref{lem:iso_aut_W}).
 	\item[D6.] Irreducibility and freeness are stated on the standard semi-simplices $\simplex^n$, as in \cref{def:axioms}.
 \end{enumerate}
 \end{definition}
@@ -61,4 +61,60 @@ The paper cites \cite[Theorem~10]{medina2025fast_sq}; the formalization compares
 If $\bars{X \cap Y} \geq 2$, all three terms vanish.
 If $X \cap Y = \set{k}$, the coefficient of $\bd \canonical_i[n]$ is $\coeff{\canonical_i[n]}{X \setminus k \ot Y} + \coeff{\canonical_i[n]}{X \ot Y \setminus k}$, that of $\canonical_i \bd[n]$ is $\coeff{\canonical_i[n-1]}{\sigma_k(X \setminus k) \ot \sigma_k(Y \setminus k)}$, and these agree because the coface $\delta_k$ preserves the index function; the right-hand side vanishes.
 If $X \cap Y = \emptyset$, let $U = X \union Y$. The coefficient of $\bd \canonical_i[n]$ counts the $u \in U$ whose removal splits $U \setminus u$ as $(X \setminus u, Y \setminus u)$. Removing $u$ flips the index of the elements of $U$ above $u$, so these $u$ are the points where the set of elements on which $X$ agrees with $U^0$ is cut. There are two such points or none, unless $X = U^0$ or $X = U^1$, in which case there is one; this matches the coefficient of $(1+T)\canonical_{i-1}[n]$.
+\end{proof}
+
+\section{The complex \texorpdfstring{$W$}{W} and the packaged definitions}\label{ss:w_packaging}
+
+The paper gives the definitions of \cref{s:statement} in packaged form: a \mbox{cup-$i$} product structure is a chain map out of $W \ot_{\F[\Sym_2]} A^{\ot 2}$, and an isomorphism is an automorphism of $W$.
+The Lean statement of the main theorem uses their unpacked forms (D3 and D5 in \cref{def:bridge}).
+The three results of this section, in \texttt{W.lean} and \texttt{Bridge/WStructure.lean}, show that the two forms agree.
+The statement file \texttt{MainBridge.lean} does not depend on them.
+
+\begin{ulemma}[automorphisms of $W$]\label{lem:aut_W}
+\lean{LeanAxiomatic.W.twist, LeanAxiomatic.W.twist_e, LeanAxiomatic.W.twist_bijective, LeanAxiomatic.W.autEquiv, LeanAxiomatic.W.autEquiv_symm_apply}
+\leanok
+\uses{def:W}
+For every $\varepsilon \colon \N \to \Sym_2$ the assignment $e_i \mapsto \varepsilon_i e_i$ defines an automorphism of $W$, and this is an isomorphism from the group $\prod_{\N} \Sym_2$ to the group of automorphisms of $W$.
+\end{ulemma}
+
+\begin{proof}
+\leanok
+The assignment is a chain map because $g\,(1+T) = 1+T$ for $g \in \Sym_2$, and it is multiplicative in $\varepsilon$ and injective.
+Let $\phi$ be an automorphism of $W$.
+Since $W_i$ is free of rank one on $e_i$, we have $\phi(e_i) = r_i e_i$ and $\phi^{-1}(e_i) = s_i e_i$ with $r_i s_i = 1$ in $\Ftwo[\Sym_2] = \set{0, 1, T, 1+T}$, whose invertible elements are $1$ and $T$.
+\end{proof}
+
+\begin{ulemma}[chain maps out of $W$]\label{lem:w_structure}
+\lean{LeanAxiomatic.WStructure, LeanAxiomatic.WStructure.toCupIStructure, LeanAxiomatic.WStructure.toCupIStructure_cup, LeanAxiomatic.WStructure.ofCupIStructure, LeanAxiomatic.WStructure.toCupIStructure_bijective, LeanAxiomatic.wStructureEquiv}
+\leanok
+\uses{def:W, def:cup_i_structure, def:bridge}
+Let $X$ be a semi-simplicial set and $A = \cochains(X)$.
+A chain map $\mu \colon W \ot_{\F[\Sym_2]} A^{\ot 2} \to A$ is, in curried form, a family of additive maps $\mu_i$ from $W_i$ to the bilinear maps $A \times A \to A$, for $i \in \N$, that is balanced, $\mu_i(Tw)(\alpha, \beta) = \mu_i(w)(\beta, \alpha)$, preserves degrees, and satisfies
+\[
+\bd \mu_i(w)(\alpha, \beta) = \mu_{i-1}(\bd w)(\alpha, \beta) + \mu_i(w)(\bd\alpha, \beta) + \mu_i(w)(\alpha, \bd\beta).
+\]
+The assignment $\alpha \cup_i \beta = \mu_i(e_i)(\alpha, \beta)$ is a bijection from these chain maps to the \mbox{cup-$i$} product structures on $A$ in the unpacked form of \cref{def:cup_i_structure}.
+\formalnote{The tensor product $W \ot_{\F[\Sym_2]} A^{\ot 2}$ is not constructed as a chain complex: the curried form is the definition \texttt{WStructure} (\texttt{FORMALIZATION\_PLAN.md}, W4), and the bijection is \texttt{wStructureEquiv}.}
+\end{ulemma}
+
+\begin{proof}
+\leanok
+Since $\bd e_{i+1} = (1+T)e_i$ and $\mu$ is balanced, the displayed condition at $w = e_i$ is the defining identity of \cref{def:cup_i_structure}.
+Conversely, $W_i$ is free over $\Ftwo$ on $e_i$ and $Te_i$, so $\mu$ is determined by the products, through $\mu_i\big((a + bT)e_i\big)(\alpha, \beta) = a\,(\alpha \cup_i \beta) + b\,(\beta \cup_i \alpha)$, and this formula defines a chain map.
+\end{proof}
+
+\begin{ulemma}[isomorphisms and automorphisms of $W$]\label{lem:iso_aut_W}
+\lean{LeanAxiomatic.WStructure.comp, LeanAxiomatic.CupIConstruction.wStructure, LeanAxiomatic.CupIConstruction.wStructure_e, LeanAxiomatic.CupIConstruction.isIsomorphic_iff_exists_aut}
+\leanok
+\uses{def:cup_i_construction, lem:aut_W, lem:w_structure}
+Let two semi-simplicial \mbox{cup-$i$} constructions be given, with corresponding chain maps $\mu_X$ and $\mu'_X$ for every semi-simplicial set $X$ (\cref{lem:w_structure}).
+They are isomorphic in the sense of D5 in \cref{def:bridge} if and only if there is an automorphism $\phi$ of $W$ with $\mu_X = \mu'_X \circ (\phi \ot \id)$ for every $X$.
+\formalnote{The same $\phi$ serves for every $X$; this is how the paper's ``natural family of cup-$i$ isomorphisms'' is read (\texttt{FORMALIZATION\_PLAN.md}, W5).}
+\end{ulemma}
+
+\begin{proof}
+\leanok
+By \cref{lem:aut_W}, $\phi$ is $e_i \mapsto \varepsilon_i e_i$ with $\varepsilon_i \in \set{1, T}$.
+Evaluated at $e_i \ot \alpha \ot \beta$, and using that $\mu'_X$ is balanced, the condition reads $\alpha \cup_i \beta = \alpha \cup'_i \beta$ if $\varepsilon_i = 1$ and $\alpha \cup_i \beta = \beta \cup'_i \alpha$ if $\varepsilon_i = T$.
+By \cref{lem:w_structure} it suffices to check it on these elements.
 \end{proof}
