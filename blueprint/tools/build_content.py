@@ -75,14 +75,14 @@ s = sub(s, "or $\\phi(e_i) = Te_i$.\n", "or $\\phi(e_i) = Te_i$.\n"
         "\\formalnote{Formalized as \\cref{lem:aut_W}.}\n")
 s = sub(s, r"""\begin{center}
 	\begin{tikzcd}[column sep=5, row sep=15]
-		W \displaytensor_{\F[\Sym_2]} A^{\ot 2} \arrow[dr, in=180, out=-90] \arrow[rr, "\phi \, \ot \, \id \, "] & &
-		W \displaytensor_{\F[\Sym_2]} A^{\ot 2}. \arrow[dl, in=0, out=-90] \\
+		W \displaytensor_{\F[\Sym_2]} A^{\ot 2} \arrow[dr, in=180, out=-90, "\mu"'] \arrow[rr, "\phi \, \ot \, \id \, "] & &
+		W \displaytensor_{\F[\Sym_2]} A^{\ot 2}. \arrow[dl, in=0, out=-90, "\mu'"] \\
 		& A &
 	\end{tikzcd}
 \end{center}""", r"""\[
 \begin{array}{ccc}
 W \ot_{\F[\Sym_2]} A^{\ot 2} & \xrightarrow{\ \phi \ot \id\ } & W \ot_{\F[\Sym_2]} A^{\ot 2} \\
-& \searrow \qquad \swarrow & \\
+& {\scriptstyle\mu}\searrow \qquad \swarrow{\scriptstyle\mu'} & \\
 & A. &
 \end{array}
 \]""")
@@ -92,10 +92,10 @@ s = wrap(s, "A \\defn{\\mbox{cup-$i$} product structure}", "& A. &\n\\end{array}
 s = sub(s, "\\end{array}\n\\]\n\\end{definition}", "\\end{array}\n\\]\n"
         r"""\formalnote{The unpacked form is the definition (D3 in \cref{def:bridge}): the products $\cup_i$ with the degree condition and the defining identity. Isomorphisms are twists (D5). The equivalence of these definitions with chain maps out of $W \ot_{\F[\Sym_2]} A^{\ot 2}$, in curried form, and with automorphisms of $W$ is \cref{lem:w_structure} and \cref{lem:iso_aut_W}.}"""
         "\n\\end{definition}")
-s = wrap(s, "A \\defn{(semi-)simplicial \\mbox{cup-$i$} construction}", "compatibility with degeneracy maps.", "definition",
+s = wrap(s, "A \\defn{(semi-)simplicial \\mbox{cup-$i$} construction}", "compatibility with degeneracy maps (\\cref{l:simplicial_from_semisimplicial}).", "definition",
          "\\label{def:cup_i_construction}\n" + l("CupIConstruction", "CupIConstruction.IsIsomorphic", "CupIConstruction.IsSimplicial")
          + "\\leanok\n\\uses{def:cup_i_structure, def:bridge}\n", "cup-$i$ construction")
-s = sub(s, "compatibility with degeneracy maps.\n\\end{definition}", "compatibility with degeneracy maps.\n"
+s = sub(s, "compatibility with degeneracy maps (\\cref{l:simplicial_from_semisimplicial}).\n\\end{definition}", "compatibility with degeneracy maps (\\cref{l:simplicial_from_semisimplicial}).\n"
         "\\formalnote{Naturality is stated for semi-simplicial maps (D1, D3). A simplicial construction is a "
         "semi-simplicial one whose products preserve the cochains vanishing on degenerate simplices (D4); an "
         "isomorphism is a choice of $\\varepsilon_i \\in \\set{0,1}$ for each $i$, transposing the arguments of "
@@ -169,8 +169,8 @@ s = sub(s, "\\begin{lemma}\\label{st:chains_functor_equivalence}\n",
         + l("SemiSimplexCategory.homEquivFinset", "SemiSSet.stdSimplex.deletedFace",
             "SemiSSet.stdSimplex.deletedFace_injective", "SemiSSet.stdSimplex.exists_eq_deletedFace",
             "SemiSSet.δ_deletedFace") + "\n")
-s = sub(s, "with both domains: semi-simplicial and simplicial sets.\n\\end{lemma}",
-        "with both domains: semi-simplicial and simplicial sets.\n"
+s = sub(s, "with normalized chains, on the simplex category.\n\\end{lemma}",
+        "with normalized chains, on the simplex category.\n"
         "\\formalnote{The chain complexes $\\cP(\\simplex^n)$ and $\\chains(\\simplex^n)$ are not built. What is "
         "formalized is the bijection $\\Psi$ on simplices, through subsets of retained vertices, and the face relation "
         "$d_j(d_U x) = d_{\\{v\\} \\union U}\\, x$ behind $\\bd d_U[n] = d_{\\bd U}[n]$. The statement is therefore not "
@@ -194,14 +194,13 @@ s = sub(s, "for the coefficient of $V \\ot W$ in $\\zeta$.\n\\end{definition}",
 s = sub(s, "\\begin{lemma}\\label{l:dual_axioms}\n",
         "\\begin{lemma}\\label{l:dual_axioms}\n" + l("isIrreducible_iff", "isFree_iff")
         + "\\leanok\n\\uses{def:axioms, def:coefficient_data}\n")
-s = sub(s, "\\begin{proof}\n\tThere is $k \\in V \\cap W$",
-        "\\begin{proof}\n\\leanok\n\\uses{st:chains_functor_equivalence}\n\tThere is $k \\in V \\cap W$")
+s = sub(s, "\\begin{proof}\n\tBy \\cref{st:chains_functor_equivalence} the faces of $[n]$ are pairwise distinct",
+        "\\begin{proof}\n\\leanok\n\\uses{st:chains_functor_equivalence}\n\tBy \\cref{st:chains_functor_equivalence} the faces of $[n]$ are pairwise distinct")
 out.append(s)
 
 # ------------------------------------------------------------------ existence
 s = load("existence")
-s = sub(s, "\\chapter{Existence}", "\\chapter{Existence}\\label{s:existence}")
-s = wrap(s, "For any $U \\in \\rP^n_{n-i}$ the \\defn{index function}", "For $i>n$, set $\\canonical_i[n]=0$.",
+s = wrap(s, "For any $U = \\set{u_1 < \\dots < u_{n-i}} \\in \\rP^n_{n-i}$ the \\defn{index function}", "For $i>n$, set $\\canonical_i[n]=0$.",
          "definition", "\\label{def:canonical}\n" + l("position", "indexParity", "parityPart", "canonical")
          + "\\leanok\n\\uses{def:coefficient_data}\n", "canonical construction")
 s = sub(s, "these elements define a semi-simplicial \\mbox{cup-$i$} construction.\n",

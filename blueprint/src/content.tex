@@ -22,7 +22,7 @@
 % ss:removing_irreducible, t:real cup-i, l:steenrod_recursive.
 
 \begin{abstract}
-	We show that any natural construction of cup-$i$ products on the normalized cochains of simplicial sets, parameterized by the minimal free resolution of the trivial \(\Ftwo[\Sym_2]\)-module, is isomorphic--not just homotopic--to Steenrod's original construction if it is non-zero, irreducible, and free.
+	We show that any natural construction of cup-$i$ products on the normalized cochains of simplicial sets, parameterized by the minimal free resolution of the trivial \(\Ftwo[\Sym_2]\)-module, is isomorphic---not just homotopic---to Steenrod's original construction if it is non-zero, irreducible, and free.
 	We show that these three conditions are independent, and use them to prove that all \mbox{cup-$i$} constructions in the literature represent the same isomorphism class.
 \end{abstract}
 
@@ -63,7 +63,7 @@ Thus, the classical uniqueness of the induced cohomology operations is strengthe
 The corresponding picture at odd primes is less complete.
 Explicit cup-$(p,i)$ products were introduced in \cite{medina2021may_st} and implemented in the computer algebra system \href{https://comch.readthedocs.io/en/latest/}{\texttt{ComCH}} \cite{medina2021comch}.
 A second family was introduced in \cite{medina2024connected}; for $p > 3$, it disagrees with the earlier construction.
-For $p = 3$ no axiomatic characterization exists but no examples are known that rule out this possibility.
+For $p = 3$ it is not known whether an analogous axiomatic characterization holds.
 
 The present paper concerns simplicial cup-$i$ products.
 Analogous axiomatic questions can be posed for cubes or more general products of simplices, for which explicit formulas are already known: see \cite{pilarczyk2016cubical, medina2022cube_einfty} for the cubical case and \cite{medina2024multisimplicial} for the multisimplicial one.
@@ -72,7 +72,7 @@ Analogous axiomatic questions can be posed for cubes or more general products of
 \section*{Outline}
 
 We begin by presenting the notion of \mbox{cup-$i$} construction and our axiomatic characterization in \cref{s:statement}.
-We postpone the proof of our main theorem until after \cref{s:reformulation}, where the statement is recast in more category theoretic terms.
+We postpone the proof of our main theorem until after \cref{s:reformulation}, where the statement is recast in more category theoretic terms, and \cref{s:existence}, where we present a construction satisfying our axioms.
 \cref{s:irreducible} studies consequences of irreducibility, including that every irreducible semi-simplicial \mbox{cup-$i$} construction is simplicial, and \cref{s:freeness} records the key consequence of freeness.
 \cref{s:proof} is devoted to the proof of our axiomatic characterization.
 In \cref{s:examples} we show that the axioms of our characterization are independent.
@@ -129,15 +129,13 @@ Unpacking this structure we have the following defining identity for any $i \in 
 \bd (\alpha \cup_{i} \beta) + (\bd\alpha) \cup_{i} \beta + \alpha \cup_{i} (\bd\beta)
 \]
 with the convention $\alpha \cup_{-1} \beta = 0$.
-By setting $i = 0$ we see that $\cup_0$ is compatible with the differential.
-The identity obtained by setting $i = 1$ implies that the product induced by $\cup_0$ in the homology of $A$ is commutative, with $\cup_1$ enforcing this relation at the chain level.
-The degree 1 product need not itself be commutative, but its failure to be so is controlled by a homotopy defined by $\cup_2$, and so on.
+For $i = 0$ it states that $\cup_0$ is a chain map, and for $i > 0$ that $\cup_i$ is a chain homotopy between $\cup_{i-1}$ and its transpose; in particular, $\cup_0$ induces a commutative product in the homology of $A$.
 
-An \defn{isomorphism} of \mbox{cup-$i$} product structures on $A$, or simply a \defn{cup-$i$ isomorphism}, is an automorphism $\phi$ of $W$ making the following diagram commute:
+An \defn{isomorphism} of \mbox{cup-$i$} product structures on $A$, or simply a \defn{cup-$i$ isomorphism}, from $\mu$ to $\mu'$ is an automorphism $\phi$ of $W$ making the following diagram commute:
 \[
 \begin{array}{ccc}
 W \ot_{\F[\Sym_2]} A^{\ot 2} & \xrightarrow{\ \phi \ot \id\ } & W \ot_{\F[\Sym_2]} A^{\ot 2} \\
-& \searrow \qquad \swarrow & \\
+& {\scriptstyle\mu}\searrow \qquad \swarrow{\scriptstyle\mu'} & \\
 & A. &
 \end{array}
 \]
@@ -149,8 +147,11 @@ W \ot_{\F[\Sym_2]} A^{\ot 2} & \xrightarrow{\ \phi \ot \id\ } & W \ot_{\F[\Sym_2
 \uses{def:cup_i_structure, def:bridge}
 
 A \defn{(semi-)simplicial \mbox{cup-$i$} construction} is a \mbox{cup-$i$} product structure on $\cochains(X)$ for every (semi-)simplicial set $X$ that is natural with respect to (semi-)simplicial maps.
-Similarly, an \defn{isomorphism} of (semi-)simplicial \mbox{cup-$i$} constructions is a natural family of cup-$i$ isomorphisms for each such $X$.
-Notice that a simplicial \mbox{cup-$i$} construction is a semi-simplicial one satisfying additional constraints, i.e., compatibility with degeneracy maps.
+By naturality, such a construction is completely determined by its values on the standard (semi-)simplicial simplices $\simplex^n$ (see \cref{ss:naturality}).
+
+Similarly, an \defn{isomorphism} of (semi-)simplicial \mbox{cup-$i$} constructions is a single automorphism $\phi$ of $W$ that is a cup-$i$ isomorphism for every such $X$.
+
+Notice that a simplicial \mbox{cup-$i$} construction is a semi-simplicial one satisfying additional constraints, i.e., compatibility with degeneracy maps (\cref{l:simplicial_from_semisimplicial}).
 \formalnote{Naturality is stated for semi-simplicial maps (D1, D3). A simplicial construction is a semi-simplicial one whose products preserve the cochains vanishing on degenerate simplices (D4); an isomorphism is a choice of $\varepsilon_i \in \set{0,1}$ for each $i$, transposing the arguments of $\cup_i$ when $\varepsilon_i = 1$ (D5); by \cref{lem:iso_aut_W} this is a single automorphism of $W$ inducing a \mbox{cup-$i$} isomorphism for every $X$.}
 \end{definition}
 
@@ -169,8 +170,7 @@ W \ot_{\F[\Sym_2]} \cochains(X)^{\ot 2} \to \cochains(X)
 to every (semi-)simplicial set $X$.
 Any other construction is said to be \defn{non-zero}.
 \end{definition}
-
-
+By naturality, a construction is non-zero if and only if it is non-zero on $\cochains(\simplex^n)$ for some $n \in \N$.
 
 \begin{definition}[irreducible, free]\label{def:axioms}
 \lean{LeanAxiomatic.CupIConstruction.IsIrreducible, LeanAxiomatic.CupIConstruction.IsFree}\leanok
@@ -179,12 +179,12 @@ Any other construction is said to be \defn{non-zero}.
 Below we identify simplices with their associated chain and cochain basis elements.
 For an $n$-simplex $x$ and $U = \{u_1 < \dots < u_r\} \subseteq \{0, \dots, n\}$ we write $d_U(x) = d_{u_1} \dotsm d_{u_r}(x)$, with $d_\emptyset(x) = x$, and say that a simplex $y$ is a (proper) \defn{face} of $x$ if $y = d_U(x)$ for some (non-empty) $U$.
 We denote by $\simplex^n$ the standard semi-simplicial $n$-simplex and by $[n]$ its top-dimensional simplex.
-A semi-simplicial \mbox{cup-$i$} construction is said to be \defn{irreducible} if for every $n \in \N$
+A semi-simplicial \mbox{cup-$i$} construction is said to be \defn{irreducible} if for every $i, n \in \N$
 \[
-\boxed{\Big( y^{(1)} \cup_{i} y^{(2)} \Big)([n]) = 0}
+\boxed{\Big( y^{(1)} \cup_{i} y^{(2)} \Big)\big([n]\big) = 0}
 \]
 whenever $y$ is a proper face of $[n]$ and $y^{(1)}$ and $y^{(2)}$ are faces of $y$.
-It is \defn{free} if for every $n \in \N$ and any two simplices $x$ and $x'$ in $\simplex^n$
+It is \defn{free} if for every $i, n \in \N$ and any two simplices $x$ and $x'$ in $\simplex^n$
 \[
 \boxed{x \cup_{i} x' = x' \cup_{i} x} \
 \Longrightarrow \
@@ -193,6 +193,16 @@ It is \defn{free} if for every $n \in \N$ and any two simplices $x$ and $x'$ in 
 whenever $\bars{x} \neq i$ or $\bars{x'} \neq i$.
 \formalnote{As here, both axioms are stated on the standard semi-simplices $\simplex^n$ (D6). Stated for the simplices of an arbitrary semi-simplicial set they would fail for the canonical construction (\texttt{FORMALIZATION\_PLAN.md}, D6).}
 \end{definition}
+
+\begin{remark*}
+	Irreducibility and freeness are stated on the standard simplices only because on general simplicial sets the corresponding conditions can fail even for the Alexander--Whitney product.
+	For example, let $X$ have a single vertex, a single edge $e$, and a $2$-simplex $x$ with $d_0(x) = d_1(x) = d_2(x) = e$.
+	The Alexander--Whitney product gives
+	\[
+	(e \cup_0 e)(x) = e(d_2 x) \cdot e(d_0 x) = 1.
+	\]
+	Hence irreducibility fails on $X$, since $e$ is a proper face of $x$, and so does freeness, since $e \cup_0 e$ is non-zero although $\bars{e} = 1 \neq 0$.
+\end{remark*}
 
 \section{Main Theorem}\label{ss:main_theorem}
 
@@ -215,7 +225,7 @@ constructions and their coefficients (\cref{def:coefficient_data}) and the trans
 
 \chapter{Reformulation}\label{s:reformulation}
 
-This section provides a more categorical perspective on \mbox{cup-$i$} constructions, one that is also dual in two complementary senses:
+This section provides a more categorical perspective on \mbox{cup-$i$} constructions, one that is also dual in two senses:
 linearly, we pass from cochains to chains, their pre-dual; and combinatorially, we index the faces of a simplex by their complementary vertex sets, as in Alexander duality.
 
 \section{Cup-\textit{i} coproducts}
@@ -243,7 +253,6 @@ Using the hom-tensor adjunction and the finite dimensionality of $C$ we have
 as chain complexes of $\F$-modules.
 In other words, the linear duality functor induces a bijection between \mbox{cup-$i$} product structures on $C^\vee$ and cup-$i$ coproduct structures on $C$.
 
-
 \section{Representables}\label{ss:naturality}
 
 A semi-simplicial \mbox{cup-$i$} construction $\triangle$ is completely determined by its restriction to representable semi-simplicial sets
@@ -270,14 +279,21 @@ Each natural transformation $\triangle_i$ in \eqref{eq:natural-linear-maps} is c
 \set[\big]{\triangle_i[n] \in \chains(\simplex^n)^{\ot 2}_{n+i}}_{n\in\N}
 \]
 where $[n]$ also denotes the identity $[n] \to [n]$, the top degree basis element.
+Conversely, since $\chains(X)$ is freely generated by the simplices of $X$, any family of elements $\triangle_i[n] \in \chains(\simplex^n)^{\ot 2}_{n+i}$ defines natural linear maps by $\triangle_i(x) = \chains(x)^{\ot 2}\triangle_i[n]$ for every $n$-simplex $x$, and these form a semi-simplicial \mbox{cup-$i$} construction if and only if $\bd\triangle_i[n] + \triangle_i\bd\,[n] = (1+T)\triangle_{i-1}[n]$ for all $i,n \in \N$.
 We will often present a semi-simplicial \mbox{cup-$i$} construction $\triangle$ as the set $\set{\triangle_i[n]}_{i,n\in\N}$.
 
-\medskip In the simplicial context, the simplex associated to a codegeneracy map $\sigma_j \colon [n] \to [n-1]$ is degenerate in $\simplex^{n-1}$ so it is $0$ in $\chains(\simplex^{n-1})$.
+\medskip In the simplicial context, $\chains$ denotes normalized chains, and the simplex associated to a codegeneracy map $\sigma_j \colon [n] \to [n-1]$ is degenerate in $\simplex^{n-1}$ so it is $0$ in $\chains(\simplex^{n-1})$.
 Therefore,
 \[
 \chains(\sigma_j)^{\ot 2} \triangle_i[n] = \big( \triangle_i \circ \chains(\sigma_j) \big)[n] = \triangle_i \big( \sigma_j \circ [n] \big) = \triangle_i(\sigma_j) = \triangle_i(0) = 0.
 \]
-which, together with the fact that codegeneracies and coface maps generate the simplex category, proves the following.
+Conversely, suppose that $\chains(\sigma_j)^{\ot 2} \triangle_i[n] = 0$ for all $i$, $n$ and $j$.
+Let $X$ be a simplicial set, $\alpha, \beta \in \cochains(X)$, and $s_j(z)$ a degenerate $n$-simplex of $X$.
+The map $\simplex^n \to X$ representing $s_j(z)$ factors as $\sigma_j \colon \simplex^n \to \simplex^{n-1}$ followed by the map representing $z$, also denoted by $z$, and, since $\alpha$ and $\beta$ vanish on degenerate simplices, $\alpha \ot \beta$ factors through the normalized chains and
+\[
+(\alpha \cup_i \beta)\big(s_j(z)\big) = (\alpha \ot \beta) \, \chains(z)^{\ot 2} \chains(\sigma_j)^{\ot 2} \triangle_i[n] = 0.
+\]
+Since every degenerate simplex is of this form, the products preserve normalized cochains, which proves the following.
 
 \begin{lemma}\label{l:simplicial_from_semisimplicial}
 \lean{LeanAxiomatic.IsSimplicial, LeanAxiomatic.codegeneracy, LeanAxiomatic.codegeneracyPush, LeanAxiomatic.isSimplicial_of_isSimplicial_toFamily, LeanAxiomatic.isSimplicial_toFamily_of_isSimplicial, LeanAxiomatic.isSimplicial_iff}\leanok
@@ -327,7 +343,7 @@ where $\sigma_j$ also denotes the induced map on subsets, i.e., $\sigma_j(S) = \
 	\[
 	\Psi \colon \P_{n-m}^n \to \simplex^n_m, \qquad U \mapsto d_U [n]
 	\]
-	induces a natural equivalence between the functors $\cP$ and $\chains$ with both domains: semi-simplicial and simplicial sets.
+	induces a natural isomorphism between $\cP$ and the restriction of $\chains$ to the standard simplices, as functors on the injective simplex category and, with normalized chains, on the simplex category.
 \formalnote{The chain complexes $\cP(\simplex^n)$ and $\chains(\simplex^n)$ are not built. What is formalized is the bijection $\Psi$ on simplices, through subsets of retained vertices, and the face relation $d_j(d_U x) = d_{\{v\} \union U}\, x$ behind $\bd d_U[n] = d_{\bd U}[n]$. The statement is therefore not marked as formalized.}
 \end{lemma}
 
@@ -381,22 +397,19 @@ For a chain $\zeta$ and a basis element $V \ot W$ of $\cP(\simplex^n)^{\ot 2}$ w
 \begin{proof}
 \leanok
 \uses{st:chains_functor_equivalence}
-	There is $k \in V \cap W$ for one of the summands $V \ot W$ of $\triangle_i [n]$ if and only if the image of this summand under $\Psi^{\ot 2}$ is
+	By \cref{st:chains_functor_equivalence} the faces of $[n]$ are pairwise distinct, so for all $V, W \subseteq \set{0, \dots, n}$
 	\[
-	\underbrace{d_{V \setminus k} \overbrace{d_k[n]}^{y}}_{y^{(1)}}
-	\ot
-	\underbrace{d_{W \setminus k} \overbrace{d_k[n]}^{y}}_{y^{(2)}}
+	\big(d_V[n] \smallsmile_i d_W[n]\big)[n] = \coeff{\triangle_i[n]}{V \ot W},
 	\]
-	with $(y^{(1)} \smallsmile_i y^{(2)})[n] \neq 0$.
-	Conversely, if $y = d_U[n]$ with $U \neq \emptyset$ and $y^{(1)}, y^{(2)}$ are faces of $y$, then $y^{(1)} = d_V[n]$ and $y^{(2)} = d_W[n]$ with $U \subseteq V \cap W$, and, since the faces of $[n]$ are pairwise distinct, $(y^{(1)} \smallsmile_i y^{(2)})[n] = \coeff{\triangle_i[n]}{V \ot W}$.
-	This proves the claim about irreducibility.
+	and $d_V[n]$ and $d_W[n]$ are faces of a proper face $d_U[n]$ if and only if $\emptyset \neq U \subseteq V \cap W$.
+	This proves (1).
 
-	For freeness, let $i \neq n$ and suppose that $V \ot W$ and $W \ot V$ are in $\Lambda(i,n)$.
-	For $x = d_V[n]$ and $x' = d_W[n]$ we have $\bars{x} + \bars{x'} = n+i$, so $x \smallsmile_i x'$ and $x' \smallsmile_i x$ have degree $-n$ and are therefore equal to $\coeff{\triangle_i[n]}{V \ot W}[n] = [n]$ and $\coeff{\triangle_i[n]}{W \ot V}[n] = [n]$.
-	Since $\bars{x} = \bars{x'} = i$ would force $i = n$, $\triangle$ is not free.
+	For (2), let $i \neq n$ and $V \ot W, W \ot V \in \Lambda(i,n)$, and set $x = d_V[n]$ and $x' = d_W[n]$.
+	Since $\bars{x} + \bars{x'} = n+i$, the cochains $x \smallsmile_i x'$ and $x' \smallsmile_i x$ are supported on $[n]$, where both take the value $1$, and $\bars{x} = \bars{x'} = i$ would force $i = n$.
+	Hence $\triangle$ is not free.
 	Conversely, assume the condition on $\Lambda$ and let $x, x'$ be simplices of $\simplex^n$ with $\bars{x} \neq i$ or $\bars{x'} \neq i$ and $x \smallsmile_i x' = x' \smallsmile_i x$.
 	By naturality, the values of these products on an $m$-simplex $z$ of $\simplex^n$ are $\coeff{\triangle_i[m]}{A \ot B}$ and $\coeff{\triangle_i[m]}{B \ot A}$, where $d_A[m]$ and $d_B[m]$ are the faces of $[m]$ sent by $z$ to $x$ and $x'$, and they are $0$ if no such faces exist.
-	If both coefficients were non-zero, then $i = m$, so $A = B = \emptyset$ by degree reasons and $x = x' = z$ would have dimension $i$.
+	If both were non-zero, then $i = m$, so $A = B = \emptyset$ by degree reasons and $x = x' = z$ would have dimension $i$.
 	Therefore $x \smallsmile_i x' = 0$.
 \end{proof}
 
@@ -413,7 +426,7 @@ This construction appeared first in \cite{medina2025fast_sq} and was used in \ci
 \lean{LeanAxiomatic.position, LeanAxiomatic.indexParity, LeanAxiomatic.parityPart, LeanAxiomatic.canonical}\leanok
 \uses{def:coefficient_data}
 
-For any $U \in \rP^n_{n-i}$ the \defn{index function} of $U$ is given by
+For any $U = \set{u_1 < \dots < u_{n-i}} \in \rP^n_{n-i}$ the \defn{index function} of $U$ is given by
 \[
 \begin{split}
 	\ind_U \colon U &\to \F \\
@@ -449,7 +462,7 @@ By \cite[Theorem~10]{medina2025fast_sq}, these elements define a semi-simplicial
 	\end{equation}
 	If $j \notin U$ or $j+1 \notin U$ either $\cP(\sigma_j)(U^0) = 0$ or $\cP(\sigma_j)(U^1) = 0$, so Identity \eqref{eq:checking-simplicial} holds.
 	Let us assume $j,j+1 \in U$.
-	Since $\ind_U(j) = \ind_U(j+1)$ then either $j,j+1 \in U^0$ or $j,j+1 \in U^1$.
+	Since $j$ and $j+1$ are consecutive elements of $U$, we have $\ind_U(j) = \ind_U(j+1)$, so either $j,j+1 \in U^0$ or $j,j+1 \in U^1$.
 	In both cases we also have \eqref{eq:checking-simplicial}.
 \end{proof}
 
@@ -471,9 +484,8 @@ and, for $n > 0$,
 \chapter{Irreducibility}\label{s:irreducible}
 
 In this section, we study the irreducibility condition.
-It will be convenient to work in the \defn{augmented simplex category}, which contains an additional object \([-1] = \emptyset\) and a unique morphism from it to every \([n]\).
-The natural equivalence between $\cP$ and $\chains$ of \cref{st:chains_functor_equivalence} extends to this category; we denote the extended functors by $\widehat{\cP}$ and $\widehat\chains$, respectively.
-For every $n$, the only additional basis element of $\widehat{\cP}(\simplex^n)$ is the full subset $\set{0,\dots,n}$ in degree $-1$.
+It will be convenient to work with augmented complexes.
+For every $n$, let $\widehat{\cP}(\simplex^n)$ be the complex obtained from $\cP(\simplex^n)$ by adding the full subset $\set{0,\dots,n}$ in degree $-1$, with boundary given by the formula of \cref{ss:equivalence_of_functors} also in degree $0$; under \cref{st:chains_functor_equivalence} it corresponds to the augmented chains of $\simplex^n$.
 We freely identify the underlying graded vector spaces of $\widehat{\cP}(\simplex^n)$ and $\cP(\simplex^n)$ in non-negative degrees.
 
 The main results of this section are an explicit description, in terms of a Hopf algebra structure carried by $\widehat{\cP}(\simplex^n)$, of the largest subcomplex of irreducible chains, and a proof that irreducibility together with semi-simpliciality implies simpliciality.
@@ -481,19 +493,13 @@ The main results of this section are an explicit description, in terms of a Hopf
 \section{A Koszul model}
 
 Recall that an element $a$ of a commutative $\F$-algebra $A$ with $a^2 = 0$ makes $(A,\, a \cdot -)$ into a chain complex, referred to as the \defn{Koszul complex} of $a$.
-Consider the exterior algebra over $\F$ generated by $x_0, \dots, x_n$, one generator for each vertex of $\simplex^n$, graded so that the monomial $x_U$ associated to $U \subseteq \set{0,\dots,n}$ has degree $n - \bars{U}$, with $x_\emptyset = 1$.
+Consider the exterior algebra over $\F$ generated by $x_0, \dots, x_n$, one generator for each vertex of $\simplex^n$, graded so that the monomial $x_U$ associated to $U \subseteq \set{0,\dots,n}$ has degree $n - \bars{U}$, with $x_\emptyset = 1$; with this grading, multiplication has degree $-n$.
 The assignment $U \mapsto x_U$ defines an isomorphism of complexes between $\widehat{\cP}(\simplex^n)$ and the Koszul complex of
 \[
 \omega = x_0 + \dots + x_n.
 \]
 We use it to regard $\widehat{\cP}(\simplex^n)$ as an algebra.
 In what follows we use $U$ and $x_U$ interchangeably.
-This Koszul complex factors as the tensor product of the complexes $\big(\F[x_u]/(x_u^2),\, x_u \cdot -\big)$, each of them acyclic.
-
-\begin{remark*}\label{r:group_ring}
-	Writing $t_u = 1 + x_u$ identifies the algebra $\widehat{\cP}(\simplex^n)$ with the group ring $\F[C_2^{\, n+1}]$ of an elementary abelian $2$-group, under which the Koszul element $\omega = \sum_u (1 + t_u)$ is the sum of the augmentation elements of its factors.
-	The differentials of the complex $W$ of \cref{s:statement} are of the same nature, being multiplication by the augmentation element $1 + T$ of $\F[C_2]$.
-\end{remark*}
 
 \section{The partition coproduct}
 
@@ -533,14 +539,6 @@ The next lemma states that this map is a chain map.
 	\]
 \end{proof}
 
-The proof exhibits $\bd$ as a coderivation of $\Delta$, reflecting the primitivity of $\omega$.
-It is, however, not a derivation of the product: $\bd(x_V x_W) = \omega\, x_V x_W$, whereas $\bd(x_V)\, x_W + x_V\, \bd(x_W) = 2\, \omega\, x_V x_W = 0$.
-Thus, $\widehat{\cP}(\simplex^n)$ is a differential graded coalgebra but not a differential graded Hopf algebra.
-
-\begin{remark*}
-	The partition coproduct does \emph{not} correspond to the group-ring coproduct $\F[C_2^{\, n+1}]$ as it makes each $x_u$ primitive rather than each $t_u$ grouplike.
-\end{remark*}
-
 
 \section{Irreducible chains}
 
@@ -549,7 +547,7 @@ Thus, $\widehat{\cP}(\simplex^n)$ is a differential graded coalgebra but not a d
 \uses{def:coefficient_data, def:axioms}
 
 A basis element $x_V \ot x_W \in \widehat{\cP}(\simplex^n)^{\ot 2}$ is said to be \defn{irreducible} if $V \cap W = \emptyset$ (equivalently, if the product $x_Vx_W$ is non-zero) and \defn{reducible} otherwise.
-We denote by $\pired$ and $\piirred$ the projections onto the graded subspaces generated by reducible and irreducible basis elements, respectively.
+We denote by $\pired$ the projection onto the graded subspace generated by reducible basis elements.
 Under the identification above, a cup-$i$ construction $\triangle$ is irreducible if and only if its defining elements $\triangle_i[n]$ are irreducible in this sense for all $i,n \in \N$.
 \end{definition}
 
@@ -563,9 +561,6 @@ Under the identification above, a cup-$i$ construction $\triangle$ is irreducibl
 	The multiplication of $\widehat{\cP}(\simplex^n)$ is thus the mod~$2$ intersection product of transverse faces, and the irreducibility axiom states that a \mbox{cup-$i$} construction is supported on transverse pairs.
 \end{remark}
 
-The reducible basis elements span the ideal of $\widehat{\cP}(\simplex^n)^{\ot 2}$ generated by the elements $x_k \ot x_k$.
-Since the differential of $\widehat{\cP}(\simplex^n)^{\ot 2}$ is multiplication by $\Delta(\omega)$, every ideal is closed under it; in particular, the reducible subspace is a subcomplex.
-We remark that this ideal is properly contained in the kernel of the multiplication map $\widehat{\cP}(\simplex^n)^{\ot 2} \to \widehat{\cP}(\simplex^n)$, which also contains irreducible chains such as $x_i \ot x_j + x_j \ot x_i$.
 The irreducible subspace is not a subcomplex, and we now describe the largest subcomplex it contains.
 
 \begin{theorem}\label{st:augmented_partition_subcomplex}
@@ -582,27 +577,28 @@ The irreducible subspace is not a subcomplex, and we now describe the largest su
 	The largest subcomplex contained in \(I\) is \(I \cap \bd^{-1}(I)\).
 	The summands of every partition chain are irreducible, so $A \subseteq I$, and $A$ is a subcomplex by \cref{c:boundary_partition_chain}; hence \(A \subseteq I \cap \bd^{-1}(I)\).
 	For the other inclusion,
-	let $\zeta = \sum_\Lambda V \ot W$ be in $I \cap \bd^{-1}(I)$, where $\Lambda$ is a set of distinct irreducible basis elements.
+	let $\zeta = \sum_\Gamma V \ot W$ be in $I \cap \bd^{-1}(I)$, where $\Gamma$ is a set of distinct irreducible basis elements.
 	The reducible part of the boundary of $\zeta$ is
 	\begin{equation}\label{eq:reducible-augmented-boundary}
 		\pired(\bd\zeta) =
-		\sum_\Lambda\left(
+		\sum_\Gamma\left(
 		\sum_{w \in W} w.V \ot W +
 		\sum_{v \in V} V \ot v.W
 		\right).
 	\end{equation}
-	Distinct terms within each inner family are distinct, while a term of the first family agrees with one of the second precisely when the corresponding partitions differ by a \defn{basic move}: the transfer of a single element between the factors.
-	Hence \cref{eq:reducible-augmented-boundary} vanishes if and only if $\Lambda$ is closed under basic moves.
-	Since basic moves preserve unions and connect any two partitions of the same set, this occurs exactly when $\Lambda$ is a union of complete families of partitions, that is, when $\zeta \in A$.
+	As $V \ot W$ ranges over $\Gamma$, the terms of the first inner families are pairwise distinct, and so are those of the second, while a term of the first family agrees with one of the second precisely when the corresponding partitions differ by a \defn{basic move}: the transfer of a single element between the factors.
+	Hence \cref{eq:reducible-augmented-boundary} vanishes if and only if $\Gamma$ is closed under basic moves.
+	Since basic moves preserve unions and connect any two partitions of the same set, this occurs exactly when $\Gamma$ is a union of complete families of partitions, that is, when $\zeta \in A$.
 \end{proof}
 
 We will apply this result to chains in the ordinary complex.
 If $\zeta \in \cP(\simplex^n)^{\ot 2}$ is a homogeneous chain of degree at least $n$, then the augmented and ordinary boundaries of $\zeta$ have the same reducible part: their difference consists of terms having the full subset as one factor, the degree assumption forces the other factor to be $\emptyset$, and such terms are irreducible.
-Consequently, if $\pired(\bd\zeta) = 0$ then $\zeta$ is a sum of partition chains, necessarily indexed by sets with at most $n$ elements.
+Consequently, if $\zeta$ is irreducible and $\pired(\bd\zeta) = 0$, then $\zeta$ is a sum of partition chains, necessarily indexed by sets with at most $n$ elements.
 
 \section{Irreducibility implies simpliciality}
 
-The following theorem is not used in this paper but it is included to clarify the relationship between two axioms: irreducibility and naturality.
+The following theorem clarifies the relationship between irreducibility and simpliciality.
+It gives a second proof that the canonical construction is simplicial (\cref{t:existence}) and shows that the last claim of our main theorem follows from irreducibility alone.
 
 \begin{theorem}\label{t:irreducible_implies_simplicial}
 \lean{LeanAxiomatic.isSimplicial_of_isIrreducible, LeanAxiomatic.CupIConstruction.IsIrreducible.isSimplicial}\leanok
@@ -640,7 +636,7 @@ The following theorem is not used in this paper but it is included to clarify th
 	\[
 	\coeff{\triangle_i[n]}{X \setminus k \ot Y} + \coeff{\triangle_i[n]}{X \ot Y \setminus k}.
 	\]
-	For the right-hand side, notice that $\cP(\delta_m)^{\ot 2}(A \ot B) = X \ot Y$ forces $m = k$, and that $\cP(\delta_k)$ defines a bijection from the subsets of $\set{0,\dots,n-1}$ to the subsets of $\set{0,\dots,n}$ containing $k$, with inverse $S \mapsto \sigma_k(S \setminus k)$, where $\sigma_k$ is the elementwise relabeling of \cref{eq:codegeneracies}.
+	For the right-hand side, notice that $\cP(\delta_m)^{\ot 2}(A \ot B) = X \ot Y$ forces $m = k$, and that $\cP(\delta_k)$ defines a bijection from the subsets of $\set{0,\dots,n-1}$ to the subsets of $\set{0,\dots,n}$ containing $k$, with inverse $S \mapsto \sigma_k(S \setminus k)$; here, for $k \in \set{0,\dots,n}$ and $S \subseteq \set{0,\dots,n} \setminus \set{k}$, we write $\sigma_k(S) = \set{s \in S \mid s < k} \union \set{s-1 \mid s \in S,\ s > k}$, which for $k < n$ is the elementwise relabeling of \cref{eq:codegeneracies}.
 	Therefore, \cref{eq:reducible-part} is equivalent to the identity
 	\begin{equation}\label{eq:coefficient-comparison}
 		\coeff{\triangle_i[n]}{X \setminus k \ot Y} + \coeff{\triangle_i[n]}{X \ot Y \setminus k} =
@@ -679,14 +675,14 @@ In this section we record the way the freeness axiom will be used: for a free co
 \lean{LeanAxiomatic.existsUnique_eq_sum_twist}\leanok
 \uses{def:axioms, def:coefficient_data}
 	Let $\triangle$ be a free semi-simplicial \mbox{cup-$i$} construction and let $i, n \in \N$ with $i \neq n$.
-	Consider a set $\Lambda$ of basis elements of $\cP(\simplex^n)^{\ot 2}_{i+n}$, none of which is symmetric and no two of which are related by transposition.
+	Consider a set $\cB$ of basis elements of $\cP(\simplex^n)^{\ot 2}_{i+n}$, none of which is symmetric and no two of which are related by transposition.
 	If
 	\[
-	(1+T)\, \triangle_i[n] = (1+T) \sum_{b \in \Lambda} b,
+	(1+T)\, \triangle_i[n] = (1+T) \sum_{b \in \cB} b,
 	\]
-	then there is a unique function $\xi \colon \Lambda \to \set{0,1}$ such that
+	then there is a function $\xi \colon \cB \to \set{0,1}$ such that
 	\[
-	\triangle_i[n] = \sum_{b \in \Lambda} T^{\xi(b)}\, b.
+	\triangle_i[n] = \sum_{b \in \cB} T^{\xi(b)}\, b.
 	\]
 \end{lemma}
 
@@ -700,13 +696,13 @@ In this section we record the way the freeness axiom will be used: for a free co
 	\]
 	gives the following two implications:
 	if $\coeff{(1+T)\,\triangle_i[n]}{b} = 0$ then neither $b$ nor $Tb$ is a summand of $\triangle_i[n]$, whereas if $\coeff{(1+T)\,\triangle_i[n]}{b} = 1$ then exactly one of them is.
-	By hypothesis, $\coeff{(1+T)\,\triangle_i[n]}{b} = 1$ if and only if $b \in \set{c,\, T c}$ for a necessarily unique $c \in \Lambda$.
-	Therefore, for each $c \in \Lambda$ exactly one of $c$ and $T c$ is a summand of $\triangle_i[n]$, and $\triangle_i[n]$ has no other summands.
+	By hypothesis, $\coeff{(1+T)\,\triangle_i[n]}{b} = 1$ if and only if $b \in \set{c,\, T c}$ for a necessarily unique $c \in \cB$.
+	Therefore, for each $c \in \cB$ exactly one of $c$ and $T c$ is a summand of $\triangle_i[n]$, and $\triangle_i[n]$ has no other summands.
 	Defining $\xi(c) \in \set{0,1}$ accordingly establishes the claim.
 \end{proof}
 
-Taking $\Lambda = \emptyset$ gives the first corollary below.
-For the second, notice that the basis elements $U^0 \ot U^1$ with $U \in \P^n_{n-i}$ satisfy the hypotheses of \cref{l:freeness}: they are parameterized by $U = U^0 \union U^1$; none is symmetric, since $U^0 = U^1$ forces $U = \emptyset$, which is excluded by $i \neq n$; and no two of them are related by transposition.
+Taking $\cB = \emptyset$ gives the first corollary below.
+For the second, notice that the basis elements $U^0 \ot U^1$ with $U \in \P^n_{n-i}$ satisfy the hypotheses of \cref{l:freeness}: they are parameterized by $U = U^0 \union U^1$; none is symmetric, since $U^0 = U^1$ forces $U = \emptyset$, which is excluded by $i \neq n$; and no two of them are related by transposition, since $U^0 \ot U^1 = U'^1 \ot U'^0$ forces $U = U'$ and hence $U = \emptyset$.
 
 \begin{corollary}\label{c:free_zero}
 \lean{LeanAxiomatic.eq_zero_of_symmetrize_eq_zero}\leanok
@@ -821,8 +817,7 @@ We will do so in three stages \(i \geq n\), \(i = n - 1\), and \(i \leq n-2\) (\
 \section{($i = n-1$)}\label{ss:i_equals_n_minus_1}
 
 \begin{proof}
-	We will proceed by induction on $n$.
-	For $n = 0$, we have that $\triangle_{-1}[0] = 0$ which trivially agrees with both $\canonical_{-1}[0]$ and $T\canonical_{-1}[0]$.
+	We will proceed by induction on $n \geq 1$, using the conventions $\triangle_{-1} = \canonical_{-1} = 0$.
 	Using the $i \geq n$ case (\cref{ss:i_geq_n}) we have
 	\begin{align*}
 		(1+T)\triangle_{n-1}[n] &=
@@ -882,14 +877,15 @@ We will do so in three stages \(i \geq n\), \(i = n - 1\), and \(i \leq n-2\) (\
 	\sum_{\ \bar{u} \neq u} \zeta_{\set{u} \union \set{\bar u}},
 	\]
 	in which the partition chain of a two element set $\set{u, \bar u}$ appears twice, and hence cancels, if $\xi\set{u} = \xi\set{\bar u} = 1$, and appears exactly once if $\xi\set{u} \neq \xi\set{\bar u}$.
+	This is the boundary in the augmented complex; the boundary in $\cP(\simplex^n)^{\ot 2}$ is obtained by discarding the terms having the full subset as a factor, which only affects the case $n = 1$, where the image of $\zeta_{\set{0,1}}$ is $\set{0} \ot \set{1} + \set{1} \ot \set{0} \neq 0$.
 	Arguing by contradiction, let us assume the existence of $u$ and $\bar{u}$ with $\xi\set{u} = 1$ and $\xi\set{\bar u} = 0$.
 	Then, the partition chain $\zeta_{\set{u, \bar u}}$ survives in the sum above and, since partition chains of distinct sets share no basis elements, \cref{eq:bd-triangle} is violated, a contradiction.
 	Therefore, either $\triangle_{n-1}[n] = \canonical_{n-1}[n]$ or $\triangle_{n-1}[n] = T\canonical_{n-1}[n]$.
 \end{proof}
 
 \begin{remark*}\label{r:freeness_usage}
-	The proof above uses freeness only through its dependence on \cref{ss:i_geq_n} and a single application of \cref{c:free_xi}, and the latter can be justified using irreducibility instead:
-	in the relevant degree, the intersection of $\ker(1+T)$ with the subspace of irreducible chains is spanned by the partition chains $\zeta_{\set{u}}$, and adding these to $\triangle_{n-1}[n]$ only modifies the function $\xi$.
+	The proof above uses freeness only through its dependence on \cref{ss:i_geq_n} and a single application of \cref{c:free_xi}, and the latter requires neither freeness nor irreducibility:
+	in degree $2n-1$ every basis element is irreducible and none is symmetric, so $\ker(1+T)$ is spanned by the partition chains $\zeta_{\set{u}}$, and adding these to $\triangle_{n-1}[n]$ only modifies the function $\xi$.
 	The dependence on \cref{ss:i_geq_n} is, however, essential: the non-free construction $(1+T)\canonical$ of \cref{ss:non_free} is non-zero and irreducible, yet $(1+T)\canonical_n[n] = 0$ for every $n \in \N$.
 \end{remark*}
 
@@ -936,6 +932,7 @@ We will do so in three stages \(i \geq n\), \(i = n - 1\), and \(i \leq n-2\) (\
 	Therefore $\delta = 0$, that is, $\triangle_i[n] = T^{\varepsilon_i}\canonical_i[n]$, completing the induction.
 
 	Finally, by the description of the automorphisms of $W$ given in \cref{s:statement}, the assignment $e_i \mapsto T^{\varepsilon_i} e_i$ defines an automorphism $\phi$ of $W$, inducing an isomorphism between the \mbox{cup-$i$} constructions $\triangle$ and $\canonical$.
+	The canonical construction satisfies the axioms by \cref{t:existence}, and $\triangle$ is simplicial by \cref{l:simplicial_from_semisimplicial}, since $\canonical$ is simplicial and $\cP(\sigma_j)^{\ot 2}$ commutes with $T$.
 	This completes the proof of the main theorem.
 \end{proof}
 
@@ -956,10 +953,11 @@ All examples are in fact simplicial.
 \emph{(Blueprint.)} See the three sections below.
 \end{proof}
 Throughout this section we use the description of semi-simplicial \mbox{cup-$i$} constructions given in \cref{ss:axioms_revisited}.
+An isomorphism of \mbox{cup-$i$} constructions replaces each $\triangle_i$ by either $\triangle_i$ or $T\triangle_i$ so, by \cref{l:dual_axioms}, it preserves being zero, irreducibility, and freeness.
 
 \section{Removing non-zero}
 
-The zero \mbox{cup-$i$} construction satisfies the irreducibility and freeness axioms vacuously, and it is not isomorphic to the canonical construction since an isomorphism of \mbox{cup-$i$} constructions preserves the property of being zero.
+The zero \mbox{cup-$i$} construction satisfies the irreducibility and freeness axioms vacuously, and it is not isomorphic to the canonical construction.
 Therefore, the non-zero axiom cannot be removed from our main theorem.
 
 \section{Removing free}\label{ss:non_free}
@@ -980,7 +978,6 @@ It is non-zero; indeed, by \cref{ss:canonical_special_cases}, for any $n > 0$
 \]
 It is irreducible since the canonical construction is (\cref{t:existence}) and transposition preserves the irreducibility of basis elements.
 It is not free; for example, both $\set{1} \ot \emptyset$ and $\emptyset \ot \set{1}$ are summands of $(1+T)\canonical_0[1]$.
-Finally, an isomorphism of \mbox{cup-$i$} constructions replaces each $\triangle_i$ by either $\triangle_i$ or $T\triangle_i$, so it preserves freeness.
 Since the canonical construction is free and $(1+T)\canonical$ is not, they are not isomorphic.
 Therefore, the freeness axiom cannot be removed from our main theorem.
 
@@ -1076,7 +1073,8 @@ Therefore, the freeness axiom cannot be removed from our main theorem.
 Let us consider the canonical \mbox{cup-$i$} construction $\canonical$ and the integers $i_0=1$ and $n_0=3$.
 The \mbox{cup-$i$} construction $\widetilde\triangle$ defined in \cref{st:transposing} is both non-zero and free but not irreducible as we will inspect.
 If $i \neq i_0-1$ or $n \not\in \set{n_0,n_0+1}$ then $\widetilde\triangle_i[n]$ is equal to $\canonical_i[n]$ or $T\canonical_i[n]$.
-With the assistance of \href{https://comch.readthedocs.io/en/latest/}{\texttt{ComCH}} we compute the two cases where the axioms could be broken:
+With the assistance of \href{https://comch.readthedocs.io/en/latest/}{\texttt{ComCH}} we compute the two cases where the axioms could be broken.
+In the displays below, $(u_1 \dots u_r)(w_1 \dots w_s)$ stands for the basis element $\set{u_1, \dots, u_r} \ot \set{w_1, \dots, w_s}$ of $\cP(\simplex^n)^{\ot 2}$; that is, each factor lists the deleted vertices of a face, the complement of the vertices printed by \texttt{ComCH}.
 \[
 \widetilde\triangle_0[3] = (\canonical_0 + \partial\canonical_1)[3] =
 \]
@@ -1106,7 +1104,7 @@ It is also a simplicial \mbox{cup-$i$} construction.
 By \cref{l:simplicial_from_semisimplicial}, we need each modified component to be annihilated by $\cP(\sigma_j)^{\ot 2}$ for every codegeneracy $\sigma_j$.
 For $T\canonical_{i_0}[n_0]$ and $\bd\canonical_{i_0}[n_0]$ this holds because $\canonical$ is simplicial and $\cP(\sigma_j)^{\ot 2}$ commutes with $T$ and $\bd$.
 For $\canonical_{i_0}\bd\,[n_0{+}1] = \sum_{m} \cP(\delta_m)^{\ot 2}\, \canonical_{i_0}[n_0]$ it follows from the cosimplicial identities: the summands with $m \notin \set{j, j{+}1}$ are annihilated because $\canonical$ is simplicial, whereas the two summands with $m \in \set{j, j{+}1}$ are equal and cancel since $\sigma_j \delta_j = \sigma_j \delta_{j+1} = \id$.
-Since transposition preserves the irreducibility of basis elements, an isomorphism of \mbox{cup-$i$} constructions preserves irreducibility; the canonical construction is irreducible and $\widetilde\triangle$ is not, so they are not isomorphic.
+Since the canonical construction is irreducible and $\widetilde\triangle$ is not, they are not isomorphic.
 Therefore, the irreducibility axiom cannot be removed from our main theorem.
 
 
@@ -1194,7 +1192,7 @@ if $i$ is even, where $\ast$ denotes the join of simplices:
 
 	Our main theorem then shows that for each $i \in \N$ either $\triangle^\rS_i = \canonical_i$ or $\triangle^\rS_i = T \canonical_i$.
 	Consider the element $U = \{0\} \in \rP_{1}^{i+1}$ giving rise to the summand $U^1 \ot U^0 = \set{0} \ot \emptyset$ in $T \canonical_i [i+1]$.
-	Applying the isomorphism $\cP(\simplex^n)^{\ot 2} \to \chains(\simplex^n)^{\ot 2}$ we obtain the basis element $[1,\dots,i+1] \otimes [0,\dots,i+1]$ which is not a summand of $\triangle^\rS_i [i+1]$.
+	Applying the isomorphism $\cP(\simplex^n)^{\ot 2} \to \chains(\simplex^n)^{\ot 2}$ we obtain the basis element $[1,\dots,i+1] \otimes [0,\dots,i+1]$ which is not a summand of $\triangle^\rS_i [i+1]$, since every first tensor factor in Steenrod's formula contains the vertex $0$.
 	This concludes the proof.
 \end{proof}
 
@@ -1428,7 +1426,7 @@ Consider the \defn{alternating surjections}
 \]
 Let $a_i^\cX$ be the alternating surjection with $i+2$ entries and let $A_i$ be its action on simplicial chains.
 The action of $a_0^\cX = (1,2)$ is the Alexander--Whitney diagonal, so $A_0 = \triangle_{\AWd}$.
-For $i>0$, the two fibers of $a_i^\cX$ alternate along the sequence; grouping them in \cref{e:surjection action}, with the last factor transposed, gives
+For $i>0$, the two fibers of $a_i^\cX$ alternate along the sequence; grouping them in \cref{e:surjection action}, with the roles of $1$ and $2$ exchanged in the entries after the first, gives
 \[
 A_i = (\ast \ot \id) \circ (\id \ot T A_{i-1}) \circ \triangle_{\AWd}.
 \]
