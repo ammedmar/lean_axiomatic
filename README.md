@@ -90,11 +90,23 @@ for this formalization, in the style of the
 labels and numbering, with every result linked to its Lean declarations and a
 dependency graph coloured by formalization status.
 
-- `blueprint/src/content.tex` is generated from `paper/sec/*.tex` by
-  `blueprint/tools/build_content.py` (run from this folder:
-  `python3 blueprint/tools/build_content.py paper/sec blueprint/src/content.tex`).
-  Its header lists every change made to the paper's text. Edit the script, not
-  `content.tex`, so that the blueprint can be regenerated when the paper changes.
+- `blueprint/src/content.tex` is generated from the paper's `sec/*.tex` by
+  `blueprint/tools/build_content.py`. The script takes the path of a git
+  checkout of the paper's repository at the commit given under
+  [Paper version](#paper-version); the paper is not kept inside this
+  repository. For example, with the paper cloned next to this folder:
+
+  ```sh
+  git clone https://github.com/ammedmar/axiomatic ../axiomatic   # once
+  git -C ../axiomatic checkout 49fe1d3
+  python3 blueprint/tools/build_content.py ../axiomatic blueprint/src/content.tex
+  ```
+
+  The header of `content.tex` records the paper's commit and lists every
+  change made to the paper's text. Edit the script, not `content.tex`, so that
+  the blueprint can be regenerated when the paper changes.
+- `blueprint/src/bibliography.tex` is the paper's bibliography, generated with
+  BibTeX (style `alpha`) from the paper's `aux/*.bib`.
 - `blueprint/src/formalization.tex` is the last chapter, "Notes on the
   formalization": the coefficient form of the main theorem, the modelling
   choices D1–D6 of the bridge, the proof of the canonical identity, and the
@@ -135,16 +147,29 @@ use this folder.
 
 ## Paper version
 
-The formalization follows the revised manuscript *An axiomatic characterization
-of Steenrod's cup-i products* of 14 November 2026, a copy of which is in `paper/`
-(not version controlled here). This revision states irreducibility and freeness
-on the standard semi-simplices, proves `l:dual_axioms` (2) without extra
-hypotheses, and corrects `sec/examples.tex` accordingly. It supersedes commit
-`d35c41b` ("Sent to PEMS", tag `arXiv6`) of the paper's repository, which the
-formalization followed until 12 November 2026. References to sections, lemmas,
-and equations in this project are to the revised version. Record the paper's
-commit here once the revision is committed, and update this paragraph whenever
-a later version is adopted.
+The formalization follows the paper *An axiomatic characterization of
+Steenrod's cup-i products* at commit
+
+    49fe1d3dcfab343192402a0a7cfd76c053f8e467
+
+of its repository <https://github.com/ammedmar/axiomatic>. The blueprint
+(`blueprint/src/content.tex`) is generated from that commit, and references to
+sections, lemmas and equations in this project are to it.
+
+This version of the paper states irreducibility and freeness on the standard
+semi-simplices, proves `l:dual_axioms` (2) without extra hypotheses, and
+corrects `sec/examples.tex` accordingly. It supersedes commit `d35c41b`
+("Sent to PEMS", July 2026) of the paper's repository, which the formalization
+followed until 12 November 2026.
+
+Releases are pairs of tags with the same name, one in each repository: the tag
+`formalized-r1` of this repository certifies the statements of the paper at
+the tag `formalized-r1` of the paper's repository (see `RELEASE_NOTES.md`).
+Tags are never moved; if the paper changes, a new pair `formalized-r2` is made.
+Update this section, `CITATION.cff` and `RELEASE_NOTES.md` whenever a later
+version of the paper is adopted.
+
+Licence: Apache-2.0 (`LICENSE`). To cite the formalization, see `CITATION.cff`.
 
 ## Proof policy
 
@@ -250,14 +275,22 @@ home page `home_page/`. The API documentation is not built there until
 publication, because it covers Mathlib and is long; until then, build it
 locally in `docgen/`.
 
-Publishing is one switch. While GitHub Pages is disabled the workflow publishes
-nothing and still succeeds. To publish (the repository must be public, or on a
-plan with Pages for private repositories): Settings → Pages → Source:
-**GitHub Actions**. From then on every push to `main` also builds the API
-documentation (the first time is long; later runs reuse GitHub's cache) and
-deploys the home page, the blueprint, its pdf and the API documentation to
-<https://ammedmar.github.io/lean_axiomatic>. To publish without waiting for the
-next push, open the latest run on `main` under Actions and choose "Re-run all
-jobs".
+The site <https://ammedmar.github.io/lean_axiomatic> is published from release
+tags only, so that it always shows a released version: the run of the workflow
+for a tag named `formalized-r…` also builds the API documentation (long) and
+deploys the home page, the blueprint, its pdf and the API documentation. Runs
+for branches, `main` included, publish nothing. Two settings are needed, once:
+
+1. Settings → Pages → Source: **GitHub Actions** (the repository must be
+   public, or on a plan with Pages for private repositories). While Pages is
+   disabled the workflow publishes nothing and still succeeds.
+2. Settings → Environments → `github-pages` → Deployment branches and tags:
+   add the tag rule `formalized-r*`. By default GitHub lets only the default
+   branch deploy to Pages and rejects a deployment from a tag.
+
+If these settings are made after the tag was pushed, publish by running the
+tag's run again: Actions → the run of CI for `formalized-r1` → "Re-run all
+jobs". (A run started by hand with "Run workflow" checks everything but does
+not deploy: the deployment step acts only on runs started by a push.)
 
 Parts of this project were developed with the assistance of Claude and ChatGPT.

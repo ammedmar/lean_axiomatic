@@ -1,6 +1,7 @@
 # Progress ledger
 
-Each row links a result of the paper (version recorded in `README.md`) to its
+Each row links a result of the paper (commit recorded in `README.md`, "Paper
+version") to its
 Lean declaration. Status is one of: **open** (not stated), **stated**
 (statement compiles, proof is `sorry`), **proved** (no `sorry`; axioms
 checked with `#print axioms`).
@@ -333,6 +334,9 @@ paper labels keep their names. The labels below are added by the blueprint:
 paragraphs of the paper wrapped as definitions, statements the paper makes
 without a theorem environment, and the formalization-only chapter
 (`blueprint/src/formalization.tex`). They introduce no new declarations.
+`blueprint/src/content.tex` was regenerated on 11 December 2026 from the
+paper at commit `49fe1d3` (see "Paper version" in `README.md`); every paper
+label cited in this ledger exists at that commit.
 
 | Blueprint label | Content | Lean declarations | Status |
 | --- | --- | --- | --- |
