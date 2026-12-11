@@ -46,8 +46,11 @@ lemma transposing_of_not {k n₀ i n : ℕ} (h₁ : ¬ (i = k + 1 ∧ n = n₀))
 
 /-! ### Perturbations
 
-The five cases of the paper's proof of `st:transposing` are instances of one
-computation. Write the defining identity of a family `Δ` as `dΔ = 0`, where
+The proof of `st:transposing` (Lemma 8.4 of the paper) given in this file differs from
+the paper's proof, which checks the defining identity of `Δ̃` in five cases. The five
+cases are instances of one computation, and the formal proof is organized around it.
+
+Write the defining identity of a family `Δ` as `dΔ = 0`, where
 `(dΔ)_i[n] = ∂Δ_i[n] + Δ_i∂[n] + (1 + T)Δ_{i-1}[n]`. Then `d ∘ d = 0`, so that
 `Δ + dg` satisfies the identity whenever `Δ` does, for every family `g`. The family
 `Δ̃` is `Δ + dg` for the family `g` whose only non-zero component is
@@ -144,9 +147,13 @@ lemma transposing_eq (Δ : Family) (k n₀ : ℕ) :
       · rw [ite_eq_left h₃, ite_eq_left h₃, h₃.1]
       · rw [ite_eq_right h₃, ite_eq_right h₃, tensorBoundary_zero, add_zero]
 
-/-- `st:transposing`: if `Δ` is a cup-i construction then so is `Δ̃`. The paper's proof
-checks the identity in five cases; here it follows from `Δ̃ = Δ + dg` and `d(dg) = 0`
-(`transposing_eq`, `perturbation_identity`). -/
+/-- `st:transposing` (Lemma 8.4 of the paper): if `Δ` is a cup-i construction then so
+is `Δ̃`.
+
+The statement is the paper's; the proof is not. The paper verifies the defining identity
+of `Δ̃` directly, in five cases according to the value of `i`. Here the identity follows
+from `Δ̃ = Δ + dg` and `d(dg) = 0` (`transposing_eq`, `perturbation_identity`), as
+explained under "Perturbations" above. -/
 theorem isCupIConstruction_transposing (hΔ : IsCupIConstruction Δ) (k n₀ : ℕ) :
     IsCupIConstruction (transposing Δ k n₀) where
   graded := by
