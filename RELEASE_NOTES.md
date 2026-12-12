@@ -3,19 +3,26 @@
 A release is a pair of tags with the same name: one in this repository and one
 in the paper's repository, <https://github.com/ammedmar/axiomatic>. The tag
 here certifies the statements of the paper at the tag there. Tags are never
-moved; a later version of the paper gets a new pair of tags.
+moved; a later version of the paper or of the formalization gets a new pair
+of tags.
 
 ## formalized-r2
 
-Not yet released: this section describes the changes made since
-`formalized-r1` and becomes final when the tag is made.
+Release date: 12 December 2026.
 
-This release certifies the paper at the tag `formalized-r2` of
-<https://github.com/ammedmar/axiomatic>. PENDING: the commit of that tag is
-recorded here, in `README.md` ("Paper version"), in `CITATION.cff` and in
-`blueprint/src/content.tex` once the paper is frozen; until then those files
-name the commit `1ffa2135439019adbe939bf5196d1d4685598ddf` certified by
-`formalized-r1`.
+### What is certified
+
+The paper *An axiomatic characterization of Steenrod's cup-i products* at
+commit `db9a07fcf1459bfac8c646c2ab9fad2478523e40` of
+<https://github.com/ammedmar/axiomatic> (tag `formalized-r2` there), dated
+December 12, 2026. It differs from the commit certified by `formalized-r1`
+only in its date and in the subsection "Formalization" of the outline: the tag
+named there is `formalized-r2`; a sentence says that being simplicial is
+formalized as the property of preserving normalized cochains and that the
+independence of the axioms relies on computations checked by compiled
+evaluation (`native_decide`); and the blueprint is described as relating the
+statements of the paper, except those of `s:others`, to their formal
+counterparts. No mathematical statement of the paper changed.
 
 No definition, statement or proof of the library changed; only comments and
 docstrings in `LeanAxiomatic/` did. What is formalized is as described for
@@ -78,6 +85,8 @@ the release notes said.
   paper's words. References to `sec/preliminaries.tex`, which is not part of
   the compiled paper, are replaced by references to the paper's sections.
   The blueprint note on the ComCH computations names all six lemmas.
+- **Paper version.** `README.md`, `CITATION.cff` and `LEDGER.md` name the new
+  commit of the paper, and `blueprint/src/content.tex` is regenerated from it.
 - **Site.** The home page describes the release and names the tag and commit
   it was built from; the title page of the blueprint pdf names the release
   instead of the day of compilation.

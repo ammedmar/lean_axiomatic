@@ -345,8 +345,8 @@ paper labels keep their names. The labels below are added by the blueprint:
 paragraphs of the paper wrapped as definitions, statements the paper makes
 without a theorem environment, and the formalization-only chapter
 (`blueprint/src/formalization.tex`). They introduce no new declarations.
-`blueprint/src/content.tex` was regenerated on 11 December 2026 from the
-paper at commit `1ffa213` (see "Paper version" in `README.md`); every paper
+`blueprint/src/content.tex` was regenerated on 12 December 2026 from the
+paper at commit `db9a07f` (see "Paper version" in `README.md`); every paper
 label cited in this ledger exists in the paper as compiled from that commit.
 (The file `sec/preliminaries.tex` of the paper's repository is not part of the
 compiled paper and is not cited.)

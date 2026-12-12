@@ -127,7 +127,7 @@ counterpart.
 
   ```sh
   git clone https://github.com/ammedmar/axiomatic ../axiomatic   # once
-  git -C ../axiomatic checkout 1ffa213
+  git -C ../axiomatic checkout db9a07f
   python3 blueprint/tools/build_content.py ../axiomatic blueprint/src/content.tex
   ```
 
@@ -179,7 +179,7 @@ use this folder.
 The formalization follows the paper *An axiomatic characterization of
 Steenrod's cup-i products* at commit
 
-    1ffa2135439019adbe939bf5196d1d4685598ddf
+    db9a07fcf1459bfac8c646c2ab9fad2478523e40
 
 of its repository <https://github.com/ammedmar/axiomatic>. The blueprint
 (`blueprint/src/content.tex`) is generated from that commit, and references to
@@ -189,12 +189,19 @@ This version of the paper states irreducibility and freeness on the standard
 semi-simplices, proves `l:dual_axioms` (2) without extra hypotheses, and
 corrects `sec/examples.tex` accordingly. It supersedes commit `d35c41b`
 ("Sent to PEMS", July 2026) of the paper's repository, which the formalization
-followed until 12 November 2026.
+followed until 12 November 2026. It differs from the commit `1ffa213`
+certified by `formalized-r1` only in the paper's date and in the subsection
+"Formalization" of its outline, which now names the tag `formalized-r2`, says
+that "simplicial" is formalized as a property and that the independence of
+the axioms relies on `native_decide`, and excepts `s:others` from the
+statements that have formal counterparts.
 
 Releases are pairs of tags with the same name, one in each repository: the tag
-`formalized-r1` of this repository certifies the statements of the paper at
-the tag `formalized-r1` of the paper's repository (see `RELEASE_NOTES.md`).
-Tags are never moved; if the paper changes, a new pair `formalized-r2` is made.
+`formalized-r2` of this repository certifies the statements of the paper at
+the tag `formalized-r2` of the paper's repository, and likewise for the
+earlier pair `formalized-r1` (see `RELEASE_NOTES.md`). Tags are never moved; a
+later release gets a new pair of tags, also when only one of the two
+repositories changes in substance.
 Update this section, `CITATION.cff` and `RELEASE_NOTES.md` whenever a later
 version of the paper is adopted.
 
