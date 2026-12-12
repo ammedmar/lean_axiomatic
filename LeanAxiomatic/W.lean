@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Anibal M. Medina-Mardones. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Anibal M. Medina-Mardones
+-/
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import Mathlib.Algebra.MonoidAlgebra.Basic

@@ -11,10 +11,6 @@ lintDriver = "batteries/runLinter"
 autoImplicit = false
 # Mathlib's standard style linters (naming, documentation, formatting)
 weak.linter.mathlibStandardSet = true
-# The header linter requires Mathlib's copyright block at the top of every
-# file. The licence is Apache-2.0 (see LICENSE), but the files carry no such
-# block, so the linter stays disabled.
-weak.linter.style.header = false
 
 [[require]]
 name = "mathlib"
