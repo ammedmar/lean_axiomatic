@@ -1,6 +1,7 @@
 # The workflow of this repository. On every push it runs the checks of
-# `build.yml`: the Lean build (no warnings allowed) with the trust policy, the
-# linters, the blueprint and the home page.
+# `build.yml`: a scan of the library's sources, the Lean build (no warnings
+# allowed) with the trust policy, the linters, a replay of the library in Lean's
+# kernel, the blueprint and the home page.
 #
 # Runs for branches, `main` included, publish nothing and hold no permission
 # beyond reading the repository. Only the run for a release tag

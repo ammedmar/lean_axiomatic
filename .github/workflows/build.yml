@@ -1,10 +1,12 @@
 # The steps of CI, called by `ci.yml` (this file is never started on its own).
 # In order:
 #   1. that every Lean file is part of the build,
-#   2. the Lean build (no warnings allowed), which includes the trust policy,
-#   3. the trust policy on its own (`lake test`) and the linters (`lake lint`),
-#   4. the blueprint (pdf and web) and that the Lean names it cites exist,
-#   5. the home page,
+#   2. a scan of the library's sources for constructs the trust policy excludes,
+#   3. the Lean build (no warnings allowed), which includes the trust policy,
+#   4. the trust policy on its own (`lake test`) and the linters (`lake lint`),
+#   5. a replay of the library in Lean's kernel (leanchecker),
+#   6. the blueprint (pdf and web) and that the Lean names it cites exist,
+#   7. the home page,
 # and keeps the blueprint (web and pdf) as a run artifact for 14 days.
 # With `publish: true` (release tags only, see `ci.yml`), and if GitHub Pages is
 # enabled for the repository (Settings → Pages → Source: GitHub Actions), it
@@ -31,7 +33,7 @@ jobs:
     timeout-minutes: 240
     steps:
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.0
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
         with:
           tool-cache: false
           android: true
@@ -49,6 +51,12 @@ jobs:
           diff <(find LeanAxiomatic -name '*.lean' | sed 's|/|.|g; s|\.lean$||' | sort) \
                <(sed -n 's/^import //p' LeanAxiomatic.lean | sort)
 
+      # Reads the text of the library without running Lean and fails if it
+      # contains a construct the trust policy excludes (a metaprogram, an
+      # axiom, a compiler override, an import outside the library and Mathlib).
+      - name: Scan the library's sources for excluded constructs
+        run: python3 scripts/check_sources.py
+
       # Installs Lean, downloads Mathlib's compiled files (no Mathlib build),
       # then runs `lake build --wfail`, `lake test` and `lake lint`.
       # GitHub's own cache is not used: it would store several GB per commit to
@@ -62,6 +70,15 @@ jobs:
           lint: true
           use-github-cache: false
 
+      # Replays every declaration of the library's compiled files in Lean's
+      # kernel, in a separate program (leanchecker, shipped with Lean): a check
+      # that does not depend on Lean's elaborator or on TrustPolicy.lean.
+      # Mathlib's files are loaded, not replayed. Two threads, to bound memory.
+      - name: Replay the library in the kernel (leanchecker)
+        env:
+          LEAN_NUM_THREADS: "2"
+        run: ~/.elan/bin/lake env leanchecker LeanAxiomatic
+
       # Records which version is being built, for the home page and for the
       # title page of the blueprint pdf: the tag for a release, otherwise the
       # commit. Both files are generated here and are not in the repository.
@@ -69,6 +86,12 @@ jobs:
         run: |
           short=${GITHUB_SHA::7}
           mkdir -p home_page/_data
+          # A release tag is `formalized-r` followed by a number, and nothing else:
+          # the name is written into TeX and YAML below.
+          if [[ "$GITHUB_REF" == refs/tags/formalized-r* && ! "$GITHUB_REF_NAME" =~ ^formalized-r[0-9]+$ ]]; then
+            echo "The tag '$GITHUB_REF_NAME' is not a release tag (formalized-r<number>)."
+            exit 1
+          fi
           if [[ "$GITHUB_REF" == refs/tags/formalized-r* ]]; then
             printf 'tag: "%s"\ncommit: "%s"\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > home_page/_data/release.yml
             printf '\\date{Release \\texttt{%s} (commit \\texttt{%s})}\n' "$GITHUB_REF_NAME" "$short" > blueprint/src/release.tex
