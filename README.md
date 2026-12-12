@@ -98,7 +98,7 @@ dependency graph coloured by formalization status.
 
   ```sh
   git clone https://github.com/ammedmar/axiomatic ../axiomatic   # once
-  git -C ../axiomatic checkout 49fe1d3
+  git -C ../axiomatic checkout 1ffa213
   python3 blueprint/tools/build_content.py ../axiomatic blueprint/src/content.tex
   ```
 
@@ -150,7 +150,7 @@ use this folder.
 The formalization follows the paper *An axiomatic characterization of
 Steenrod's cup-i products* at commit
 
-    49fe1d3dcfab343192402a0a7cfd76c053f8e467
+    1ffa2135439019adbe939bf5196d1d4685598ddf
 
 of its repository <https://github.com/ammedmar/axiomatic>. The blueprint
 (`blueprint/src/content.tex`) is generated from that commit, and references to

@@ -7,12 +7,12 @@ moved; a later version of the paper gets a new pair of tags.
 
 ## formalized-r1
 
-Release date: set on the day of the release.
+Release date: 11 December 2026.
 
 ### What is certified
 
 The paper *An axiomatic characterization of Steenrod's cup-i products* at
-commit `49fe1d3dcfab343192402a0a7cfd76c053f8e467` of
+commit `1ffa2135439019adbe939bf5196d1d4685598ddf` of
 <https://github.com/ammedmar/axiomatic> (tag `formalized-r1` there).
 
 ### Versions

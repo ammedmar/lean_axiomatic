@@ -335,7 +335,7 @@ paragraphs of the paper wrapped as definitions, statements the paper makes
 without a theorem environment, and the formalization-only chapter
 (`blueprint/src/formalization.tex`). They introduce no new declarations.
 `blueprint/src/content.tex` was regenerated on 11 December 2026 from the
-paper at commit `49fe1d3` (see "Paper version" in `README.md`); every paper
+paper at commit `1ffa213` (see "Paper version" in `README.md`); every paper
 label cited in this ledger exists at that commit.
 
 | Blueprint label | Content | Lean declarations | Status |
