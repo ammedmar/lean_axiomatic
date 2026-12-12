@@ -12,13 +12,15 @@ formalization is therefore a requirement, not a nicety.
 ## Sources
 
 - The paper: the repository `ammedmar/axiomatic` (`axiomatic.tex`, sections
-  in `sec/`). Read-only: never commit to it except on a branch named in the
-  task. On the owner's Mac a copy also sits in `paper/`, which is excluded
-  from git on purpose; never edit it.
-- `python/claude_checks/` in the paper repository: an executable Python model
-  of the paper's constructions (`cupi.py` is the core). Useful for checking
-  conventions on small cases. Note: its `is_free` is weaker than the paper's
-  freeness; use the strict version (see `FORMALIZATION_PLAN.md`).
+  in `sec/`), at the commit recorded under "Paper version" in `README.md`.
+  Read-only: never commit to it except on a branch named in the task. No copy
+  of the paper is kept in this repository; `blueprint/tools/build_content.py`
+  takes the path of a checkout.
+- `python/claude_checks/` in the paper repository up to commit `2404a3b`
+  (removed in `49fe1d3`): an executable Python model of the paper's
+  constructions (`cupi.py` is the core). Useful for checking conventions on
+  small cases. Note: its `is_free` is weaker than the paper's freeness; use
+  the strict version (see `FORMALIZATION_PLAN.md`).
 - `FORMALIZATION_PLAN.md`: design decisions and milestones. Follow it unless
   there is a concrete reason not to; record any deviation in the plan.
 - `LEDGER.md`: the progress ledger linking each paper result to its Lean

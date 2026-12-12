@@ -6,10 +6,13 @@
 #   5. the home page,
 # and keeps the blueprint (web and pdf) as a run artifact for 14 days.
 # If GitHub Pages is enabled for the repository (Settings → Pages → Source:
-# GitHub Actions), a push to `main` also builds the API documentation and
-# publishes home page, blueprint, pdf and API documentation. While Pages is
-# disabled, the API documentation is not built (it is long; build it locally
-# in docgen/), nothing is published and the workflow still succeeds. See "Building, checking and publishing" in README.md.
+# GitHub Actions), the run for a release tag (`formalized-r…`) also builds the
+# API documentation and publishes home page, blueprint, pdf and API
+# documentation, so that the site always shows a released version. Runs for
+# branches, `main` included, publish nothing. While Pages is disabled, the API
+# documentation is not built (it is long; build it locally in docgen/), nothing
+# is published and the workflow still succeeds. See "Building, checking and
+# publishing" in README.md.
 name: CI
 
 on:
@@ -68,19 +71,20 @@ jobs:
 
       # The one switch for publication: build the API documentation and deploy
       # only if Pages is enabled with "GitHub Actions" as its source, and only
-      # from `main`.
+      # for a release tag (`formalized-r…`). The action below deploys only in
+      # runs started by a push, here the push of the tag.
       - name: Check whether GitHub Pages is enabled
         id: pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           build_type=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || true)
-          if [ "$build_type" = "workflow" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+          if [ "$build_type" = "workflow" ] && [[ "$GITHUB_REF" == refs/tags/formalized-r* ]]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
             echo "GitHub Pages is enabled: this run publishes the site."
           else
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "Not publishing (Pages: '${build_type:-disabled}', ref: ${{ github.ref }})."
+            echo "Not publishing (Pages: '${build_type:-disabled}', ref: $GITHUB_REF)."
           fi
 
       # The API documentation build needs more than the runner's 16 GB of

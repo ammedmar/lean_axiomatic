@@ -1,0 +1,39 @@
+# Citation metadata for the formalization. The release is identified by the
+# tag given under `version`; there is no DOI.
+cff-version: 1.2.0
+message: >-
+  If you use this formalization, please cite it using the metadata below,
+  giving the repository and the tag.
+type: software
+title: >-
+  lean_axiomatic: a Lean 4 formalization of "An axiomatic characterization of
+  Steenrod's cup-i products"
+abstract: >-
+  A Lean 4 / Mathlib formalization of the main theorem of the paper "An
+  axiomatic characterization of Steenrod's cup-i products" (there is up to
+  isomorphism only one non-zero, irreducible and free semi-simplicial cup-i
+  construction, and it is simplicial) and of the independence of its axioms.
+authors:
+  - family-names: Medina-Mardones
+    given-names: Anibal M.
+repository-code: "https://github.com/ammedmar/lean_axiomatic"
+url: "https://ammedmar.github.io/lean_axiomatic"
+version: formalized-r1
+date-released: 2026-12-11
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Mathlib
+  - formalization
+  - Steenrod squares
+  - cup-i products
+references:
+  - type: unpublished
+    title: "An axiomatic characterization of Steenrod's cup-i products"
+    authors:
+      - family-names: Medina-Mardones
+        given-names: Anibal M.
+    repository-code: "https://github.com/ammedmar/axiomatic"
+    version: formalized-r1
+    commit: 1ffa2135439019adbe939bf5196d1d4685598ddf
+    notes: The version of the paper whose statements this release certifies.
