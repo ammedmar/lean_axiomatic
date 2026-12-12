@@ -372,15 +372,18 @@ s = sub(s, "\tIf $i<i_0-1$ the identity on $\\widetilde\\triangle$ reduces to th
         "$g_{i_0-1}[n_0] = \\triangle_{i_0}[n_0]$; the five cases above are the components of this identity.}\n\\end{proof}")
 s = sub(s, "\\medskip\\noindent\nThe construction is non-zero",
         "\\formalnote{The ComCH computations are reproduced in Lean, in "
-        "\\texttt{LeanAxiomatic/Examples/NonIrreducible.lean}, by four lemmas proved with \\texttt{native\\_decide}, "
+        "\\texttt{LeanAxiomatic/Examples/NonIrreducible.lean}, by six lemmas proved with \\texttt{native\\_decide}, "
         "which evaluates a decidable statement with compiled code instead of the kernel and records an extra axiom: "
         "that $\\{2\\} \\ot \\{2,3\\}$ is a summand of $\\widetilde\\triangle_0[3]$ "
         "(\\texttt{transposedCanonical\\_zero\\_three\\_apply}); that neither $\\widetilde\\triangle_0[3]$ nor "
         "$\\widetilde\\triangle_0[4]$ contains a summand together with its transposition "
         "(\\texttt{isFree\\_transposedCanonical\\_zero\\_three}, \\texttt{isFree\\_transposedCanonical\\_zero\\_four}); and "
         "that $\\widetilde\\triangle_1[3]$, $\\widetilde\\triangle_0[3]$, $\\widetilde\\triangle_0[4]$ are annihilated by every "
-        "$\\cP(\\sigma_j)^{\\ot 2}$ (\\texttt{codegeneracyPush\\_transposedCanonical}). The independence of the axioms "
-        "(\\cref{t:independence}) depends on them; the main theorem does not.}\n\n"
+        "$\\cP(\\sigma_j)^{\\ot 2}$ (\\texttt{codegeneracyPush\\_transposedCanonical}); and that the two chains "
+        "displayed above are the components $\\widetilde\\triangle_0[3]$ and $\\widetilde\\triangle_0[4]$ "
+        "(\\texttt{transposedCanonical\\_zero\\_three\\_eq}, \\texttt{transposedCanonical\\_zero\\_four\\_eq}). "
+        "The independence of the axioms (\\cref{t:independence}) depends on the first four; nothing depends on the "
+        "last two; the main theorem depends on none.}\n\n"
         "\\medskip\\noindent\nThe construction is non-zero")
 out.append(s)
 

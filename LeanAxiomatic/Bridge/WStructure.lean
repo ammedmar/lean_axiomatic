@@ -300,7 +300,8 @@ theorem wStructure_e (C : CupIConstruction) (X : SemiSSet.{0}) (i : ℕ) (α β 
 sense of `MainBridge.lean` (a choice `ε : ℕ → {0, 1}`) if and only if there is an
 automorphism `φ` of `W` making the paper's diagram commute for every `X`:
 `μ_X = μ'_X ∘ (φ ⊗ id)`, where `μ_X` and `μ'_X` are the chain maps of `C` and `C'`. The
-same `φ` serves for all `X`: this is the paper's "natural family of cup-i isomorphisms". -/
+same `φ` serves for all `X`: this is the paper's "a single automorphism `φ` of `W` that is a
+cup-i isomorphism for every such `X`". -/
 theorem isIsomorphic_iff_exists_aut (C C' : CupIConstruction) :
     C.IsIsomorphic C' ↔
       ∃ φ : Aut W, ∀ X : SemiSSet.{0}, C.wStructure X = (C'.wStructure X).comp φ := by

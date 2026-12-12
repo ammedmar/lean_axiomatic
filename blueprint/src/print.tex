@@ -40,6 +40,10 @@
 \title{An axiomatic characterization of Steenrod's cup-$i$ products\\[1ex]
 \large Blueprint of the Lean formalization}
 \author{Anibal M. Medina-Mardones}
+% The title page names the version instead of the day of compilation. CI writes
+% release.tex (the release tag, or the commit for an unreleased version); it is
+% not in the repository, and a local build shows no date.
+\IfFileExists{release.tex}{\input{release.tex}}{\date{}}
 
 \begin{document}
 \maketitle

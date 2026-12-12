@@ -42,7 +42,7 @@ finite computations in `Examples/NonIrreducible.lean` are evaluated with
 **Peripheral.** `LeanAxiomatic/IrreducibleSimplicial.lean` proves
 `t:irreducible_implies_simplicial` in coefficient form (every irreducible
 construction is simplicial), from the three standard axioms. As in the paper,
-nothing else uses it. `LeanAxiomatic/Supplements.lean` restates it in the paper's
+the proof of the main theorem does not use it. `LeanAxiomatic/Supplements.lean` restates it in the paper's
 language and completes `l:simplicial_from_semisimplicial` with its converse
 direction (a simplicial construction satisfies the codegeneracy criterion).
 
@@ -74,8 +74,35 @@ diagonal for `n ≤ 2`).
   products preserve normalized cochains on every simplicial set
   (`CupIConstruction.IsSimplicial`); the sentence of the paper identifying
   simplicial constructions with such semi-simplicial ones is not formalized.
+- **The chain complexes of `st:chains_functor_equivalence`.** The bijection on
+  simplices and the face relation behind it are certified; the isomorphism of
+  functors to chain complexes is not stated.
+- **The cup-i coproducts of `s:reformulation`.** The passage from products on
+  cochains to the chains `Δ_i[n]` is certified directly
+  (`Bridge/Correspondence.lean`); the cup-i coproduct structures and the
+  hom-tensor adjunction through which the paper describes it are not
+  formalized.
+- **The Koszul and Hopf algebra description of `P(Δⁿ)`** in `s:irreducible`.
+  The results of that section are certified in terms of partition chains and
+  the augmented boundary; the Koszul complex and the Hopf algebra structure
+  in which the paper phrases them are not formalized, and "largest
+  subcomplex" in `st:augmented_partition_subcomplex` is certified as the
+  characterization of the irreducible chains with irreducible boundary.
+- **The Remark of `s:statement`** (irreducibility and freeness fail on a
+  general `X`). Its example is described in a docstring of `MainBridge.lean`
+  and is not a Lean statement.
 - **The comparison with other constructions**: Steenrod's original formulas
-  and the operadic descriptions (`s:others` and the sections after it).
+  and the operadic descriptions (`s:others`, the last section of the paper). Their
+  three results (`t:steenrod cup-i`, the theorem on the Alexander–Whitney and
+  Eilenberg–Zilber formulas, and the lemma of the section on operads) have no
+  Lean counterpart.
+- **Universes and the size of the cochains.** The statements quantify over
+  semi-simplicial and simplicial sets whose simplices form sets in Lean's
+  lowest universe (`SemiSSet.{0}`, `SSet.{0}`), which contains every `Δⁿ`. A
+  cochain is a function on the simplices of all dimensions, so `Cochain X` is
+  the product over all degrees, not the paper's direct sum. A natural
+  construction is determined by its values on the `Δⁿ`, so neither choice
+  affects the theorems about constructions.
 - **The paper's proofs as written.** Lean certifies the statements, by proofs
   that follow the paper's but need not coincide with them line by line.
 
@@ -87,8 +114,10 @@ status, including what is deferred.
 `blueprint/` is a [leanblueprint](https://github.com/PatrickMassot/leanblueprint)
 for this formalization, in the style of the
 [PFR blueprint](https://teorth.github.io/pfr/blueprint/): the paper's text,
-labels and numbering, with every result linked to its Lean declarations and a
-dependency graph coloured by formalization status.
+labels and numbering, with every formalized result linked to its Lean
+declarations and a dependency graph coloured by formalization status. The
+results of `s:others` are shown without a Lean
+counterpart.
 
 - `blueprint/src/content.tex` is generated from the paper's `sec/*.tex` by
   `blueprint/tools/build_content.py`. The script takes the path of a git
@@ -98,7 +127,7 @@ dependency graph coloured by formalization status.
 
   ```sh
   git clone https://github.com/ammedmar/axiomatic ../axiomatic   # once
-  git -C ../axiomatic checkout 1ffa213
+  git -C ../axiomatic checkout db9a07f
   python3 blueprint/tools/build_content.py ../axiomatic blueprint/src/content.tex
   ```
 
@@ -150,7 +179,7 @@ use this folder.
 The formalization follows the paper *An axiomatic characterization of
 Steenrod's cup-i products* at commit
 
-    1ffa2135439019adbe939bf5196d1d4685598ddf
+    db9a07fcf1459bfac8c646c2ab9fad2478523e40
 
 of its repository <https://github.com/ammedmar/axiomatic>. The blueprint
 (`blueprint/src/content.tex`) is generated from that commit, and references to
@@ -160,12 +189,19 @@ This version of the paper states irreducibility and freeness on the standard
 semi-simplices, proves `l:dual_axioms` (2) without extra hypotheses, and
 corrects `sec/examples.tex` accordingly. It supersedes commit `d35c41b`
 ("Sent to PEMS", July 2026) of the paper's repository, which the formalization
-followed until 12 November 2026.
+followed until 12 November 2026. It differs from the commit `1ffa213`
+certified by `formalized-r1` only in the paper's date and in the subsection
+"Formalization" of its outline, which now names the tag `formalized-r2`, says
+that "simplicial" is formalized as a property and that the independence of
+the axioms relies on `native_decide`, and excepts `s:others` from the
+statements that have formal counterparts.
 
 Releases are pairs of tags with the same name, one in each repository: the tag
-`formalized-r1` of this repository certifies the statements of the paper at
-the tag `formalized-r1` of the paper's repository (see `RELEASE_NOTES.md`).
-Tags are never moved; if the paper changes, a new pair `formalized-r2` is made.
+`formalized-r2` of this repository certifies the statements of the paper at
+the tag `formalized-r2` of the paper's repository, and likewise for the
+earlier pair `formalized-r1` (see `RELEASE_NOTES.md`). Tags are never moved; a
+later release gets a new pair of tags, also when only one of the two
+repositories changes in substance.
 Update this section, `CITATION.cff` and `RELEASE_NOTES.md` whenever a later
 version of the paper is adopted.
 
@@ -175,21 +211,40 @@ Licence: Apache-2.0 (`LICENSE`). To cite the formalization, see `CITATION.cff`.
 
 - Every completed theorem is checked with `#print axioms`; it may depend only
   on Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- For the main results this is checked by the machine: `TrustPolicy.lean` lists
-  them with the axioms each may depend on, and `lake build` (and `lake test`)
-  fails if one of them depends on anything else.
+- This is checked by the machine for every declaration of the library, not
+  only for the main results: `TrustPolicy.lean` states the policy as commands,
+  and `lake build` (and `lake test`) fails if any declaration of any module of
+  `LeanAxiomatic` depends on an axiom the policy does not allow for it. The
+  main results are, in addition, listed there one by one.
 - `native_decide` is not used, with one exception. It evaluates a decidable
   statement with compiled code instead of Lean's kernel, and records each such
   evaluation as an extra axiom (named `…._native.native_decide.ax_…`).
   Exception: the finite computations of the independence of the axioms
   (`sec/examples.tex`, the ComCH computation of `Δ̃_0[3]` and `Δ̃_0[4]`), in
-  `LeanAxiomatic/Examples/NonIrreducible.lean` only. These are the four lemmas
-  marked **proved (native_decide)** in `LEDGER.md`, together with the results
-  depending on them, including `independence_of_axioms`, and two further
-  lemmas on which nothing depends, checking the two chains printed in the
-  paper (`transposedCanonical_zero_three_eq`, `transposedCanonical_zero_four_eq`). `native_decide` must
-  never enter the dependencies of `main_theorem` or `main_theorem_bridge`,
-  which depend only on the three standard axioms.
+  `LeanAxiomatic/Examples/NonIrreducible.lean` only. There are six such
+  computations: four lemmas on which `independence_of_axioms` depends
+  (`transposedCanonical_zero_three_apply`,
+  `isFree_transposedCanonical_zero_three`,
+  `isFree_transposedCanonical_zero_four`,
+  `codegeneracyPush_transposedCanonical`), and two lemmas on which nothing
+  depends, checking the two chains printed in the paper
+  (`transposedCanonical_zero_three_eq`, `transposedCanonical_zero_four_eq`).
+  They and the results depending on them are marked
+  **proved (native_decide)** in `LEDGER.md`. `native_decide` must never enter
+  the dependencies of `main_theorem` or `main_theorem_bridge`, which depend
+  only on the three standard axioms.
+- An axiom is never accepted because of its name. Lean does not record who
+  added an axiom, and anyone can write `axiom` with a name of the shape
+  `native_decide` uses. For each of the six computations the trust policy
+  therefore checks that the recorded axiom states `e = true` for a closed
+  Boolean expression `e`, and evaluates `e` again. Any other axiom in a
+  declaration of the library fails the trust policy.
+- The library contains no program that runs during elaboration (no `macro`,
+  `elab`, `syntax`, `run_cmd`, `initialize`), sets no option besides
+  `linter.style.native` and `quotPrecheck`, uses none of `unsafe`, `partial`,
+  `opaque`, `implemented_by`, `extern`, `init`, `csimp`, and imports only
+  itself and Mathlib. What these rules are for, and how each is checked, is in
+  [What the trust policy guarantees](#what-the-trust-policy-guarantees).
 - `sorry` is allowed during development only for statements listed as open in
   the progress ledger. Before a milestone is declared complete, the build
   must pass with no warnings.
@@ -206,19 +261,109 @@ commands are for building locally with Mathlib installed.
 | `lake build` | Every proof, and the trust policy (`TrustPolicy.lean`). `lake build --wfail` also fails on warnings. |
 | `lake test` | The trust policy alone. |
 | `lake lint` | The Batteries/Mathlib environment linters (documentation, `simp` lemmas, unused arguments, …). |
+| `lake env leanchecker LeanAxiomatic` | Every declaration of the library, replayed in Lean's kernel by a separate program. |
+| `python3 scripts/check_sources.py` | The library's sources contain no construct the trust policy excludes. |
 | `lake exe checkdecls blueprint/lean_decls` | Every Lean name cited in the blueprint exists (after `leanblueprint web`). |
 
-`TrustPolicy.lean` has one line per result. `assert_axioms T` allows only the
-three standard axioms; `assert_axioms T plus native_decide in M` also allows
-the axioms generated by `native_decide` in the module `M`. To cover a new
-result, add a line; to tighten the policy, delete the `plus …` clause (the
-build says when a clause is no longer needed).
+### What the trust policy guarantees
+
+Three checks run on every push. They are independent programs, and each covers
+what the others cannot.
+
+| Check | Runs in | What it establishes |
+| --- | --- | --- |
+| `TrustPolicy.lean` (`lake build`, `lake test`) | Lean's elaborator, after the library | The axioms of every declaration of the library, and the six `native_decide` evaluations, repeated |
+| `lake env leanchecker LeanAxiomatic` | A separate program shipped with Lean | Every declaration in the library's compiled files is accepted by Lean's kernel |
+| `python3 scripts/check_sources.py` | Python, on the text of the sources | The library's files contain none of the constructs listed below |
+
+**`TrustPolicy.lean`** (commands defined in `TrustPolicy/Commands.lean`):
+
+1. `verify_native_decide in M: l₁ … l₆` lists the six results proved by
+   `native_decide`, checks the form of the axiom each one records, and repeats
+   the evaluation.
+2. `assert_library_axioms LeanAxiomatic plus native_decide in M₁ M₂` checks
+   every declaration of the library: outside the two modules named, only the
+   three standard axioms; inside them, in addition, only the six axioms
+   accepted in part 1. It also rejects the known ways of making compiled code
+   differ from the definitions: `unsafe`, `partial` and `opaque` declarations
+   and the attributes `implemented_by`, `extern`, `init` and `csimp`. Its
+   message, with the numbers of declarations, modules and evaluations, is
+   fixed in the file by `#guard_msgs`, so these numbers must be updated when
+   the library gains or loses a declaration. `assert_library_imports
+   LeanAxiomatic only Mathlib` checks that the library imports only itself and
+   Mathlib.
+3. `assert_axioms T` (only the three standard axioms) and
+   `assert_axioms T plus native_decide in M` (in addition, the axioms accepted
+   in part 1), one line per main result. Add a line for a new final result; to
+   tighten the policy, delete the `plus …` clause (the build says when a
+   clause is no longer needed).
+
+`TrustPolicy/Tests.lean` checks the policy itself: it declares forged axioms
+(among them one with the name of a `native_decide` record), compiler overrides
+by `implemented_by` and by `init`, and an attempt to mark an axiom as accepted
+by hand, and checks that the commands reject them.
+
+**Limits of `TrustPolicy.lean`, and what covers them.** The policy is a Lean
+program run by the process that elaborates the library. Two things are beyond
+it.
+
+- *A library file that runs its own program during elaboration* could
+  redefine the policy's commands, or add a declaration without the kernel
+  checking it. The source scan excludes such programs from the library: it
+  fails on `macro`, `elab`, `syntax`, `run_cmd`, `initialize`, `attribute`,
+  `#eval`, any use of Lean's metaprogramming library, any option other than
+  `linter.style.native` and `quotPrecheck`, any import outside the library and
+  Mathlib, and on `axiom`, `sorry` and the compiler overrides above. The kernel
+  replay, which does not go through the elaborator, rejects a declaration that
+  the kernel was made to skip.
+- *Agreement of compiled code with the definitions.* `native_decide` trusts
+  that the compiler evaluates the statement as defined. The lists of overrides
+  in the policy and in the source scan contain the mechanisms known to the
+  author; they are not claimed to be complete. This matters only for the six
+  computations: nothing else in the library uses compiled evaluation.
+
+**What the three checks establish together.** For the sources at a given
+commit, under the assumptions below:
+
+- every declaration of `LeanAxiomatic` is accepted by Lean's kernel;
+- `main_theorem`, `main_theorem_bridge` and every other declaration outside
+  `Examples/NonIrreducible.lean` and `Examples/Main.lean` depend only on
+  `propext`, `Classical.choice` and `Quot.sound`. For these results compiled
+  evaluation plays no role;
+- the declarations of those two modules depend, in addition, only on six
+  axioms, each stating `e = true` for a closed Boolean expression `e` that
+  Lean's compiler evaluates to `true`.
+
+**Assumptions.** Lean's kernel is correct. Lean's compiler evaluates the six
+expressions correctly. The compiled files of Lean and Mathlib, as downloaded
+at the pinned versions, are what their sources produce (Mathlib is loaded, not
+replayed). The files under `TrustPolicy/`, `scripts/` and `.github/` are as
+published: they are short and are meant to be read. The checks are designed to
+catch mistakes and to make the claims above reproducible; they are not a
+defence against someone who can also change those files. They say nothing
+about whether the Lean statements express the paper's statements; that
+comparison is for a reader (see [What is certified](#what-is-certified)).
+
+**To repeat the checks without relying on this repository's policy files**,
+after `lake build`:
+
+```sh
+lake env leanchecker LeanAxiomatic        # kernel replay of the library
+echo 'import LeanAxiomatic
+#print axioms LeanAxiomatic.main_theorem_bridge
+#print axioms LeanAxiomatic.main_theorem
+#print axioms LeanAxiomatic.independence_of_axioms' > /tmp/axioms.lean
+lake env lean /tmp/axioms.lean
+```
+
+The first two reports list `propext`, `Classical.choice`, `Quot.sound`; the
+third lists these and four axioms `…_native.native_decide.ax_1_1`.
 
 ### Dependencies
 
 Every dependency is pinned: Lean by `lean-toolchain`; Mathlib, its own
 dependencies and `checkdecls` by the commit hashes in `lake-manifest.json`; the
-GitHub actions by commit hashes in `.github/workflows/ci.yml`. Never run a bare
+GitHub actions by commit hashes in `.github/workflows/build.yml`. Never run a bare
 `lake update`: it would move these pins.
 
 Lake keeps dependencies in `.lake/packages` inside the project. On the author's
@@ -267,10 +412,12 @@ terminal. `.venv/` is not version controlled.
 
 ### GitHub
 
-The single workflow `.github/workflows/ci.yml` runs on every push and does,
-once each: the check that `LeanAxiomatic.lean` imports every file,
+The workflow `.github/workflows/ci.yml` runs on every push; its steps are in
+`.github/workflows/build.yml`. It does, once each: the check that
+`LeanAxiomatic.lean` imports every file, the scan of the sources,
 `lake build --wfail` (with Mathlib's compiled files downloaded, not built),
-`lake test`, `lake lint`, the blueprint (pdf and web), `checkdecls` and the
+`lake test`, `lake lint`, the kernel replay, the blueprint (pdf and web),
+`checkdecls` and the
 home page `home_page/`. The API documentation is not built there until
 publication, because it covers Mathlib and is long; until then, build it
 locally in `docgen/`.
@@ -279,7 +426,11 @@ The site <https://ammedmar.github.io/lean_axiomatic> is published from release
 tags only, so that it always shows a released version: the run of the workflow
 for a tag named `formalized-r…` also builds the API documentation (long) and
 deploys the home page, the blueprint, its pdf and the API documentation. Runs
-for branches, `main` included, publish nothing. Two settings are needed, once:
+for branches, `main` included, publish nothing and run with read access to
+the repository only; the permissions needed to deploy are given to the run
+for a release tag alone. The home page and the title page of the blueprint pdf
+name the tag and the commit they were built from. Two settings are needed,
+once:
 
 1. Settings → Pages → Source: **GitHub Actions** (the repository must be
    public, or on a plan with Pages for private repositories). While Pages is
@@ -289,7 +440,7 @@ for branches, `main` included, publish nothing. Two settings are needed, once:
    branch deploy to Pages and rejects a deployment from a tag.
 
 If these settings are made after the tag was pushed, publish by running the
-tag's run again: Actions → the run of CI for `formalized-r1` → "Re-run all
+tag's run again: Actions → the run of CI for the tag → "Re-run all
 jobs". (A run started by hand with "Run workflow" checks everything but does
 not deploy: the deployment step acts only on runs started by a push.)
 

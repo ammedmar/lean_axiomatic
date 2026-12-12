@@ -224,8 +224,10 @@ theorem isNonzero_transposedCanonical : IsNonzero transposedCanonical := by
 the paper computes with ComCH. Here they are evaluated by Lean's compiler
 (`native_decide`), which the owner allowed for these computations (`CLAUDE.md`). The
 statements checked are finite: they quantify over the basis elements of `P(Δ³)^{⊗2}` and
-`P(Δ⁴)^{⊗2}`. Mathlib's style linter for `native_decide` is switched off for these four
-lemmas only. -/
+`P(Δ⁴)^{⊗2}`. There are six such computations in this file: the four lemmas that follow,
+on which the independence of the axioms depends, and the two lemmas of the next section.
+Mathlib's style linter for `native_decide` is switched off for these six lemmas only.
+`TrustPolicy.lean` lists the six and repeats each evaluation. -/
 
 set_option linter.style.native false in
 /-- `{2} ⊗ {2, 3}` is a summand of `Δ̃_0[3]`. -/

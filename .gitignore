@@ -13,6 +13,10 @@ blueprint/src/*.aux
 blueprint/src/*.log
 __pycache__/
 
+# Written by CI: the version being built (see .github/workflows/build.yml)
+blueprint/src/release.tex
+home_page/_data/release.yml
+
 # Local Python environment for leanblueprint (see README)
 .venv/
 

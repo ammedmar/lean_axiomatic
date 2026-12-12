@@ -12,9 +12,11 @@ Every irreducible semi-simplicial cup-i construction is simplicial, in the coeff
 form of `LeanAxiomatic/Main.lean`: an irreducible family satisfying the cup-i identity
 satisfies the codegeneracy criterion `IsSimplicial`.
 
-The paper states that this theorem "is not used in this paper", and the same holds
-here: no other file depends on this one, and `main_theorem` proves the simpliciality of
-the canonical construction directly (`isSimplicial_canonical`).
+The paper presents this theorem as a second proof that the canonical construction is
+simplicial, showing that the last claim of the main theorem follows from irreducibility
+alone; its proof of the main theorem does not use it. The same holds here: no other file
+depends on this one, and `main_theorem` proves the simpliciality of the canonical
+construction directly (`isSimplicial_canonical`).
 
 The proof follows the paper's. Write `τ` for the exchange of `j` and `j + 1`, acting on
 subsets of `{0, …, n + 1}` (`swapAdjacent`).

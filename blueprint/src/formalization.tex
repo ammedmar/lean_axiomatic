@@ -14,8 +14,8 @@ Design decisions are recorded in \texttt{FORMALIZATION\_PLAN.md} and the corresp
 \leanok
 The paper's formulation (\cref{s:statement}) is stated in Lean (\texttt{MainBridge.lean}) with the following choices.
 \begin{enumerate}
-	\item[D1.] Semi-simplicial sets are presheaves on Mathlib's semi-simplex category, whose morphisms are the order embeddings; $\simplex^n$ is the representable presheaf $\Delta_s[n]$. A simplicial set has an underlying semi-simplicial set, and the face $d_U x$ is indexed by the set $U$ of deleted vertices.
-	\item[D2.] Cochains are ungraded: a cochain of $X$ is a function on the simplices of all dimensions, with coboundary $(\cbd\alpha)(x) = \sum_j \alpha(d_j x)$; a cochain has degree $p$ if it vanishes outside dimension $p$. The products are bilinear maps on this space, and ``$\cup_i$ has degree $i$'' is a property.
+	\item[D1.] Semi-simplicial sets are presheaves on Mathlib's semi-simplex category, whose morphisms are the order embeddings; $\simplex^n$ is the representable presheaf $\Delta_s[n]$. The sets of simplices are taken in Lean's lowest universe (\texttt{Type}), which contains every $\simplex^n$; constructions are natural families over these. A simplicial set has an underlying semi-simplicial set, and the face $d_U x$ is indexed by the set $U$ of deleted vertices.
+	\item[D2.] Cochains are ungraded: a cochain of $X$ is a function on the simplices of all dimensions, with coboundary $(\cbd\alpha)(x) = \sum_j \alpha(d_j x)$; a cochain has degree $p$ if it vanishes outside dimension $p$. The products are bilinear maps on this space, and ``$\cup_i$ has degree $i$'' is a property. This space is the product of the cochain groups over all degrees, which is larger than the direct sum $\cochains(X)$ of the paper: a cochain may be non-zero in infinitely many degrees. A construction is determined by its values on cochains with a degree on the $\simplex^n$, so the main theorem and the independence of the axioms are not affected; for a single $X$, \cref{lem:w_structure} is a statement about this product.
 	\item[D3.] The unpacked form is the definition: a \mbox{cup-$i$} product structure is a family of bilinear maps $\cup_i$ satisfying the degree condition and the defining identity of \cref{def:cup_i_structure}. A construction is such a structure for every semi-simplicial set, natural for semi-simplicial maps.
 	\item[D4.] A construction is simplicial if, on every simplicial set, its products preserve the cochains vanishing on degenerate simplices (the normalized cochains).
 	\item[D5.] Two constructions are isomorphic if there is $\varepsilon \colon \N \to \set{0,1}$ with $\alpha \cup'_i \beta = \alpha \cup_i \beta$ when $\varepsilon_i = 0$ and $\alpha \cup'_i \beta = \beta \cup_i \alpha$ when $\varepsilon_i = 1$, the action of the automorphism $e_i \mapsto T^{\varepsilon_i} e_i$ of $W$ (\cref{lem:iso_aut_W}).
@@ -109,7 +109,7 @@ Conversely, $W_i$ is free over $\Ftwo$ on $e_i$ and $Te_i$, so $\mu$ is determin
 \uses{def:cup_i_construction, lem:aut_W, lem:w_structure}
 Let two semi-simplicial \mbox{cup-$i$} constructions be given, with corresponding chain maps $\mu_X$ and $\mu'_X$ for every semi-simplicial set $X$ (\cref{lem:w_structure}).
 They are isomorphic in the sense of D5 in \cref{def:bridge} if and only if there is an automorphism $\phi$ of $W$ with $\mu_X = \mu'_X \circ (\phi \ot \id)$ for every $X$.
-\formalnote{The same $\phi$ serves for every $X$; this is how the paper's ``natural family of cup-$i$ isomorphisms'' is read (\texttt{FORMALIZATION\_PLAN.md}, W5).}
+\formalnote{The same $\phi$ serves for every $X$, as in the paper's definition: ``a single automorphism $\phi$ of $W$ that is a cup-$i$ isomorphism for every such $X$'' (\texttt{FORMALIZATION\_PLAN.md}, W5).}
 \end{ulemma}
 
 \begin{proof}

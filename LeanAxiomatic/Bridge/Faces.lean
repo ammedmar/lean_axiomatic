@@ -10,7 +10,7 @@ import LeanAxiomatic.Bridge.SemiSimplicial
 
 The paper indexes the faces of an `n`-simplex `x` by the set `U ⊆ {0, …, n}` of
 *deleted* vertices: `d_U x` is the face spanned by the remaining vertices
-`{0, …, n} ∖ U`, of dimension `n - |U|` (`sec/preliminaries.tex`; this is also the
+`{0, …, n} ∖ U`, of dimension `n - |U|` (`s:statement`; this is also the
 indexing of the basis of `P(Δⁿ)` in `LeanAxiomatic/Main.lean`). This file expresses
 the faces of `Bridge/SemiSimplicial.lean`, which are indexed by the retained
 vertices, in these terms, and defines the face relations used by the axioms
@@ -194,7 +194,7 @@ lemma exists_deletedFace_eq_of_subset {k m n : ℕ} (x : X _⦋n⦌ₛ) {U V : F
       Finset.sdiff_sdiff_eq_self (Finset.subset_univ _)]
   rw [deletedFace_congr x hVeq]
 
-/-- `y` is a face of `x` (`sec/preliminaries.tex`): `y = d_U x` for some `U`,
+/-- `y` is a face of `x` (`s:statement`): `y = d_U x` for some `U`,
 possibly empty, so that `x` is a face of itself. -/
 def IsFace {m n : ℕ} (y : X _⦋m⦌ₛ) (x : X _⦋n⦌ₛ) : Prop :=
   ∃ (U : Finset (Fin (n + 1))) (h : (Finset.univ \ U).card = m + 1), deletedFace x U h = y

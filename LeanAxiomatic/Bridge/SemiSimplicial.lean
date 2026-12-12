@@ -61,7 +61,8 @@ lemma toSimplexCategory_map_δ {n : ℕ} (i : Fin (n + 2)) :
     toSimplexCategory.map (δ i) = SimplexCategory.δ i :=
   rfl
 
-/-- The cosimplicial identity `δ_j δ_i = δ_i δ_{j-1}` for `i < j` (`e:cosimplicial identities`),
+/-- The cosimplicial identity `δ_j δ_i = δ_i δ_{j-1}` for `i < j` (standard; the paper uses it
+without stating it),
 in the form `δ i ≫ δ j.succ = δ j ≫ δ i.castSucc` for `i ≤ j`, transported from
 `SimplexCategory.δ_comp_δ` along the faithful functor `toSimplexCategory`. -/
 lemma δ_comp_δ {n : ℕ} {i j : Fin (n + 2)} (H : i ≤ j) :
