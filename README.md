@@ -189,8 +189,10 @@ This version of the paper states irreducibility and freeness on the standard
 semi-simplices, proves `l:dual_axioms` (2) without extra hypotheses, and
 corrects `sec/examples.tex` accordingly. It supersedes commit `d35c41b`
 ("Sent to PEMS", July 2026) of the paper's repository, which the formalization
-followed until 12 November 2026. It differs from the commit `1ffa213`
-certified by `formalized-r1` only in the paper's date and in the subsection
+followed until 12 November 2026, when commit `27e5945` of this repository
+restated irreducibility and freeness on the standard semi-simplices. It
+differs from the commit `1ffa213` certified by `formalized-r1` only in the
+paper's date and in the subsection
 "Formalization" of its outline, which now names the tag `formalized-r2`, says
 that "simplicial" is formalized as a property and that the independence of
 the axioms relies on `native_decide`, and excepts `s:others` from the
