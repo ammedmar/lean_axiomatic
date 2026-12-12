@@ -747,7 +747,9 @@ the canonical construction (all axioms hold) when `n₀ = k`.
   axioms in addition to the three standard ones; `main_theorem` and
   `main_theorem_bridge` do not, since nothing they depend on imports
   `Examples/`. The first and third examples (zero, `(1 + T)Δᶜⁿ`) and
-  `st:transposing` itself use no `native_decide`.
+  `st:transposing` itself use no `native_decide`. (Two further `native_decide`
+  lemmas, on which nothing depends, were added on 15 November 2026 for the two
+  chains displayed in the paper; the file has six such computations in all.)
 - **Simpliciality of `Δ̃`.** The general lemma `isSimplicial_transposing`
   (for every simplicial `Δ`, `i₀`, `n₀`), stated in the statement phase, was
   removed. Only the example is needed, and its three modified components are

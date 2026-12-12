@@ -29,8 +29,11 @@ formalization is therefore a requirement, not a nicety.
 ## Build
 
 - Every commit must build: `lake build --wfail` (which also checks the trust
-  policy, `TrustPolicy.lean`; every new final result gets an `assert_axioms`
-  line there), `lake test` and `lake lint`.
+  policy, `TrustPolicy.lean`: it covers every declaration of the library, and
+  every new final result gets, in addition, an `assert_axioms` line there),
+  `lake test` and `lake lint`. Never make the policy accept an axiom by its
+  name, and never add a `native_decide` computation to its list without the
+  owner's approval.
 - These checks run in GitHub CI on every push (`.github/workflows/ci.yml`).
   Push the branch and read the result of its CI run; a pull request is not
   ready for review until CI is green, except for the statement phase (see
