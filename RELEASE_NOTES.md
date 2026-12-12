@@ -5,6 +5,65 @@ in the paper's repository, <https://github.com/ammedmar/axiomatic>. The tag
 here certifies the statements of the paper at the tag there. Tags are never
 moved; a later version of the paper gets a new pair of tags.
 
+## formalized-r2
+
+Not yet released: this section describes the changes made since
+`formalized-r1` and becomes final when the tag is made.
+
+The paper is unchanged: this release certifies the same commit
+`1ffa2135439019adbe939bf5196d1d4685598ddf` of
+<https://github.com/ammedmar/axiomatic>. No definition, statement or proof of
+the library changed; only one comment in `LeanAxiomatic/` did. What is
+formalized and what is not are as described for `formalized-r1` below.
+
+### Why a second release
+
+In `formalized-r1` the trust policy recognized the axioms recorded by
+`native_decide` by their names. A hand-written axiom with a name of the same
+shape, placed in `LeanAxiomatic/Examples/NonIrreducible.lean`, was therefore
+accepted for the two results on the independence of the axioms. No such axiom
+was present in `formalized-r1`, and the check of the main theorem was not
+affected (it allows no axiom besides the three standard ones), but the policy
+did not exclude one, so the check for the independence results was weaker than
+the release notes said.
+
+### Changes
+
+- **Trust policy.** An axiom is now accepted for what it says, not for its
+  name. `TrustPolicy.lean` lists the six results proved by `native_decide`;
+  for each it checks that the recorded axiom states `e = true` for a closed
+  Boolean expression `e` and evaluates `e` again
+  (`verify_native_decide`, defined in `TrustPolicy/Commands.lean`).
+- **Scope of the policy.** In `formalized-r1` the policy checked 19 named
+  results. It now checks every declaration of every module of `LeanAxiomatic`
+  (`assert_library_axioms`): only the three standard axioms, except in
+  `Examples/NonIrreducible.lean` and `Examples/Main.lean`, where the six
+  axioms above are also allowed. It also checks that the library has no
+  `unsafe` or `partial` declaration and no `implemented_by`, `extern` or
+  `csimp` attribute. The 19 named lines are kept.
+- **Tests of the policy.** `TrustPolicy/Tests.lean` declares forged axioms and
+  checks that the policy rejects them.
+- **Count of the computations.** `native_decide` is used six times, not four
+  as the notes of `formalized-r1` and a source comment said. The independence
+  of the axioms depends on four of the six.
+- **Ledger.** The four definitions that express the main statements are
+  labelled "statement" instead of "stated", which the ledger defines as
+  "proof is `sorry`". No result was or is unproved.
+- **Site.** The home page describes the release and names the tag and commit
+  it was built from; the title page of the blueprint pdf names the release
+  instead of the day of compilation.
+- **CI.** Only the run for a release tag holds the permissions to deploy to
+  GitHub Pages; all other runs have read access only.
+
+### Checks
+
+As for `formalized-r1`, with the corrected statement: the independence of the
+axioms depends, besides the three standard axioms, on four of the six axioms
+recorded by `native_decide` in `LeanAxiomatic/Examples/NonIrreducible.lean`;
+no other declaration of the library depends on any axiom besides the three
+standard ones, except the two unused lemmas for the displayed chains, which
+depend on the remaining two.
+
 ## formalized-r1
 
 Release date: 11 December 2026.
@@ -66,6 +125,10 @@ See "What is not certified" in `README.md`.
   by `native_decide` for four finite computations in
   `LeanAxiomatic/Examples/NonIrreducible.lean`, which reproduce the ComCH
   computations of the paper. Nothing in the main theorem depends on them.
+  (Correction, made after the release: that file contains six `native_decide`
+  computations. The independence of the axioms depends on four of them;
+  nothing depends on the other two, which check the two chains displayed in
+  the paper.)
 
 ### Differences from the paper's proofs
 
