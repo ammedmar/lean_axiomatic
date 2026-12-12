@@ -78,7 +78,7 @@ the release notes said.
   theorems about constructions. The README list of what is not certified is
   completed (chain complexes of `st:chains_functor_equivalence`, cup-i
   coproducts, the Koszul and Hopf algebra description, the Remark of
-  `s:statement`, the three results of `s:others` and after).
+  `s:statement`, the three results of `s:others`).
 - **Stale text.** Docstrings in `MainBridge.lean` described the axioms as a
   deviation from the paper; the paper states them on the standard simplices,
   as Lean does. Two phrases attributed to the paper are replaced by the
@@ -97,10 +97,12 @@ the release notes said.
 
 As for `formalized-r1`, with the corrected statement: the independence of the
 axioms depends, besides the three standard axioms, on four of the six axioms
-recorded by `native_decide` in `LeanAxiomatic/Examples/NonIrreducible.lean`;
-no other declaration of the library depends on any axiom besides the three
-standard ones, except the two unused lemmas for the displayed chains, which
-depend on the remaining two.
+recorded by `native_decide` in `LeanAxiomatic/Examples/NonIrreducible.lean`,
+and the two lemmas for the displayed chains, on which nothing depends, use the
+remaining two. Every declaration outside `Examples/NonIrreducible.lean` and
+`Examples/Main.lean`, `main_theorem` and `main_theorem_bridge` among them,
+depends only on the three standard axioms; the declarations of those two
+modules depend in addition only on the six `native_decide` axioms.
 
 ## formalized-r1
 

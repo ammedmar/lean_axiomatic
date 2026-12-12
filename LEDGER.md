@@ -208,7 +208,7 @@ casts from the face relations.
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
 | Standard (used in `ss:equivalence_of_functors` without definition) | Cofaces of the semi-simplex category and compatibility with `SimplexCategory.δ` | `SemiSimplexCategory.δ`, `homEquiv_δ`, `toSimplexCategory_map_δ` | `Bridge/SemiSimplicial.lean` | proved |
-| `e:cosimplicial identities` | `δ_j δ_i = δ_i δ_{j-1}` for `i < j`, and `d_i d_{j+1} = d_j d_i` | `SemiSimplexCategory.δ_comp_δ`, `SemiSimplicialObject.δ_comp_δ` | `Bridge/SemiSimplicial.lean` | proved |
+| Standard (the cosimplicial identities, used in `ss:equivalence_of_functors` without being stated) | `δ_j δ_i = δ_i δ_{j-1}` for `i < j`, and `d_i d_{j+1} = d_j d_i` | `SemiSimplexCategory.δ_comp_δ`, `SemiSimplicialObject.δ_comp_δ` | `Bridge/SemiSimplicial.lean` | proved |
 | `st:chains_functor_equivalence` (on morphisms) | Morphisms `⦋m⦌ₛ ⟶ ⦋n⦌ₛ` ↔ subsets of cardinality m+1 | `homOfFinset`, `image`, `homEquivFinset`, `image_homOfFinset` | `Bridge/SemiSimplicial.lean` | proved |
 | — | Image of `δ i` is the complement of `{i}` | `image_δ` | `Bridge/SemiSimplicial.lean` | proved |
 | `s:statement` ("contravariant functors from the injective simplex category") | Semi-simplicial objects, face maps `d_i` and faces along a subset of retained vertices | `SemiSimplicialObject`, `.δ`, `.face`, `face_naturality` | `Bridge/SemiSimplicial.lean` | proved |

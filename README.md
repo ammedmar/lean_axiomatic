@@ -92,7 +92,7 @@ diagonal for `n ≤ 2`).
   general `X`). Its example is described in a docstring of `MainBridge.lean`
   and is not a Lean statement.
 - **The comparison with other constructions**: Steenrod's original formulas
-  and the operadic descriptions (`s:others` and the sections after it). Their
+  and the operadic descriptions (`s:others`, the last section of the paper). Their
   three results (`t:steenrod cup-i`, the theorem on the Alexander–Whitney and
   Eilenberg–Zilber formulas, and the lemma of the section on operads) have no
   Lean counterpart.
@@ -116,7 +116,7 @@ for this formalization, in the style of the
 [PFR blueprint](https://teorth.github.io/pfr/blueprint/): the paper's text,
 labels and numbering, with every formalized result linked to its Lean
 declarations and a dependency graph coloured by formalization status. The
-results of `s:others` and the sections after it are shown without a Lean
+results of `s:others` are shown without a Lean
 counterpart.
 
 - `blueprint/src/content.tex` is generated from the paper's `sec/*.tex` by
