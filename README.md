@@ -305,8 +305,8 @@ terminal. `.venv/` is not version controlled.
 
 ### GitHub
 
-The single workflow `.github/workflows/ci.yml` runs on every push and does,
-once each: the check that `LeanAxiomatic.lean` imports every file,
+The workflow `.github/workflows/ci.yml` runs on every push; its steps are in
+`.github/workflows/build.yml`. It does, once each: the check that `LeanAxiomatic.lean` imports every file,
 `lake build --wfail` (with Mathlib's compiled files downloaded, not built),
 `lake test`, `lake lint`, the blueprint (pdf and web), `checkdecls` and the
 home page `home_page/`. The API documentation is not built there until
@@ -317,7 +317,9 @@ The site <https://ammedmar.github.io/lean_axiomatic> is published from release
 tags only, so that it always shows a released version: the run of the workflow
 for a tag named `formalized-r…` also builds the API documentation (long) and
 deploys the home page, the blueprint, its pdf and the API documentation. Runs
-for branches, `main` included, publish nothing. Two settings are needed, once:
+for branches, `main` included, publish nothing and run with read access to
+the repository only; the permissions needed to deploy are given to the run
+for a release tag alone. Two settings are needed, once:
 
 1. Settings → Pages → Source: **GitHub Actions** (the repository must be
    public, or on a plan with Pages for private repositories). While Pages is

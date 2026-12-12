@@ -1,0 +1,127 @@
+# The steps of CI, called by `ci.yml` (this file is never started on its own).
+# In order:
+#   1. that every Lean file is part of the build,
+#   2. the Lean build (no warnings allowed), which includes the trust policy,
+#   3. the trust policy on its own (`lake test`) and the linters (`lake lint`),
+#   4. the blueprint (pdf and web) and that the Lean names it cites exist,
+#   5. the home page,
+# and keeps the blueprint (web and pdf) as a run artifact for 14 days.
+# With `publish: true` (release tags only, see `ci.yml`), and if GitHub Pages is
+# enabled for the repository (Settings → Pages → Source: GitHub Actions), it
+# also builds the API documentation and publishes home page, blueprint, pdf and
+# API documentation. See "Building, checking and publishing" in README.md.
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Build the API documentation and deploy the site to GitHub Pages
+        required: true
+        type: boolean
+
+# The permissions are those of the calling job in `ci.yml`.
+
+jobs:
+  build:
+    name: Build and check
+    # ubuntu-24.04: ruby/setup-ruby has no prebuilt Ruby 3.1 (needed by the
+    # home page's Jekyll 3.9) for ubuntu-26.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.0
+        with:
+          tool-cache: false
+          android: true
+          dotnet: false
+          haskell: false
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Check that LeanAxiomatic.lean imports every file of the library
+        run: |
+          diff <(find LeanAxiomatic -name '*.lean' | sed 's|/|.|g; s|\.lean$||' | sort) \
+               <(sed -n 's/^import //p' LeanAxiomatic.lean | sort)
+
+      # Installs Lean, downloads Mathlib's compiled files (no Mathlib build),
+      # then runs `lake build --wfail`, `lake test` and `lake lint`.
+      # GitHub's own cache is not used: it would store several GB per commit to
+      # save a build of under a minute, and crowd out the documentation cache.
+      - name: Build, test (trust policy) and lint
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          build: true
+          build-args: "--wfail"
+          test: true
+          lint: true
+          use-github-cache: false
+
+      # The one switch for publication: build the API documentation and deploy
+      # only when called with `publish: true` (release tags, see `ci.yml`) and
+      # Pages is enabled with "GitHub Actions" as its source. Reading the Pages
+      # setting needs the `pages` permission, which only the release job has.
+      # The action below deploys only in runs started by a push, here the push
+      # of the tag.
+      - name: Check whether GitHub Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          build_type=""
+          if [ "$PUBLISH" = "true" ]; then
+            build_type=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || true)
+          fi
+          if [ "$build_type" = "workflow" ] && [[ "$GITHUB_REF" == refs/tags/formalized-r* ]]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "GitHub Pages is enabled: this run publishes the site."
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Not publishing (publish: $PUBLISH, Pages: '${build_type:-not read}', ref: $GITHUB_REF)."
+          fi
+
+      # The API documentation build needs more than the runner's 16 GB of
+      # memory at its peak (it failed with "not enough memory"). Swap space lets
+      # the runner use disk as extra memory.
+      - name: Add 16 GB of swap space for the API documentation
+        if: steps.pages.outputs.deploy == 'true'
+        run: |
+          sudo fallocate -l 16G /mnt/swapfile-docs
+          sudo chmod 600 /mnt/swapfile-docs
+          sudo mkswap /mnt/swapfile-docs
+          sudo swapon /mnt/swapfile-docs
+          free -h
+          df -h / /mnt
+
+      # Builds the blueprint (pdf and web) and the home page and runs
+      # `lake exe checkdecls`; if the previous step said so, also builds the API
+      # documentation (doc-gen4) and deploys everything.
+      - name: Blueprint, declaration check, API documentation, home page
+        uses: leanprover-community/docgen-action@dacc1acc2a3f532cc577266979ba9c36c7593f7c # 2026-10-05
+        with:
+          blueprint: true
+          homepage: home_page
+          # home_page/Gemfile.lock (Jekyll 3.9) needs Ruby 3.1
+          ruby-version: "3.1"
+          api-docs: ${{ steps.pages.outputs.deploy }}
+          deploy: ${{ steps.pages.outputs.deploy }}
+
+      # Keeps the blueprint (web pages and pdf) of every run for 14 days, so
+      # that it can be previewed without building it locally. Runs even when
+      # the home page step fails.
+      - name: Keep the blueprint as a run artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blueprint
+          path: |
+            blueprint/web/
+            blueprint/print/print.pdf
+          retention-days: 14
+          if-no-files-found: warn
