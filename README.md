@@ -319,7 +319,9 @@ for a tag named `formalized-r…` also builds the API documentation (long) and
 deploys the home page, the blueprint, its pdf and the API documentation. Runs
 for branches, `main` included, publish nothing and run with read access to
 the repository only; the permissions needed to deploy are given to the run
-for a release tag alone. Two settings are needed, once:
+for a release tag alone. The home page and the title page of the blueprint pdf
+name the tag and the commit they were built from. Two settings are needed,
+once:
 
 1. Settings → Pages → Source: **GitHub Actions** (the repository must be
    public, or on a plan with Pages for private repositories). While Pages is

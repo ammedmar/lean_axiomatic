@@ -62,6 +62,22 @@ jobs:
           lint: true
           use-github-cache: false
 
+      # Records which version is being built, for the home page and for the
+      # title page of the blueprint pdf: the tag for a release, otherwise the
+      # commit. Both files are generated here and are not in the repository.
+      - name: Record the version being built
+        run: |
+          short=${GITHUB_SHA::7}
+          mkdir -p home_page/_data
+          if [[ "$GITHUB_REF" == refs/tags/formalized-r* ]]; then
+            printf 'tag: "%s"\ncommit: "%s"\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > home_page/_data/release.yml
+            printf '\\date{Release \\texttt{%s} (commit \\texttt{%s})}\n' "$GITHUB_REF_NAME" "$short" > blueprint/src/release.tex
+          else
+            printf 'commit: "%s"\n' "$GITHUB_SHA" > home_page/_data/release.yml
+            printf '\\date{Unreleased version (commit \\texttt{%s})}\n' "$short" > blueprint/src/release.tex
+          fi
+          cat home_page/_data/release.yml blueprint/src/release.tex
+
       # The one switch for publication: build the API documentation and deploy
       # only when called with `publish: true` (release tags, see `ci.yml`) and
       # Pages is enabled with "GitHub Actions" as its source. Reading the Pages
