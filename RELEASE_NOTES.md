@@ -10,11 +10,17 @@ moved; a later version of the paper gets a new pair of tags.
 Not yet released: this section describes the changes made since
 `formalized-r1` and becomes final when the tag is made.
 
-The paper is unchanged: this release certifies the same commit
-`1ffa2135439019adbe939bf5196d1d4685598ddf` of
-<https://github.com/ammedmar/axiomatic>. No definition, statement or proof of
-the library changed; only one comment in `LeanAxiomatic/` did. What is
-formalized and what is not are as described for `formalized-r1` below.
+This release certifies the paper at the tag `formalized-r2` of
+<https://github.com/ammedmar/axiomatic>. PENDING: the commit of that tag is
+recorded here, in `README.md` ("Paper version"), in `CITATION.cff` and in
+`blueprint/src/content.tex` once the paper is frozen; until then those files
+name the commit `1ffa2135439019adbe939bf5196d1d4685598ddf` certified by
+`formalized-r1`.
+
+No definition, statement or proof of the library changed; only comments and
+docstrings in `LeanAxiomatic/` did. What is formalized is as described for
+`formalized-r1` below; what is not formalized is listed more completely in
+"What is not certified" in `README.md`.
 
 ### Why a second release
 
@@ -49,6 +55,20 @@ the release notes said.
 - **Ledger.** The four definitions that express the main statements are
   labelled "statement" instead of "stated", which the ledger defines as
   "proof is `sorry`". No result was or is unproved.
+- **Disclosure of modelling choices.** The README and the blueprint now say
+  that a Lean cochain is a function on the simplices of all dimensions (the
+  product over degrees, not the direct sum) and that the statements quantify
+  over (semi-)simplicial sets in Lean's lowest universe; neither affects the
+  theorems about constructions. The README list of what is not certified is
+  completed (chain complexes of `st:chains_functor_equivalence`, cup-i
+  coproducts, the Koszul and Hopf algebra description, the Remark of
+  `s:statement`, the three results of `s:others` and after).
+- **Stale text.** Docstrings in `MainBridge.lean` described the axioms as a
+  deviation from the paper; the paper states them on the standard simplices,
+  as Lean does. Two phrases attributed to the paper are replaced by the
+  paper's words. References to `sec/preliminaries.tex`, which is not part of
+  the compiled paper, are replaced by references to the paper's sections.
+  The blueprint note on the ComCH computations names all six lemmas.
 - **Site.** The home page describes the release and names the tag and commit
   it was built from; the title page of the blueprint pdf names the release
   instead of the day of compilation.

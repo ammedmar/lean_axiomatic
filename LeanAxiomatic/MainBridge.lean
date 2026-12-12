@@ -100,12 +100,12 @@ def IsNonzero (C : CupIConstruction) : Prop :=
 `i`, every proper face `y` of the top simplex `[n]` of `Δₛ[n]`, and all faces `y₁`, `y₂` of
 `y` (possibly equal to `y`), `(y₁^∗ ∪_i y₂^∗)([n]) = 0`.
 
-The paper states this for a simplex `x` of an arbitrary semi-simplicial set `X`. By
-naturality a construction is determined by its values on the `Δₛ[n]`, but this condition
-does not transfer to arbitrary `X`, where distinct faces of a simplex may coincide: on the
+This is the paper's condition: the paper also states it on the top simplex `[n]` of `Δⁿ`.
+By naturality a construction is determined by its values on the `Δₛ[n]`, but the condition
+does not extend to a simplex `x` of an arbitrary semi-simplicial set `X`, where distinct
+faces of a simplex may coincide (the Remark after the axioms in `s:statement`): on the
 semi-simplicial set with one `2`-simplex `x` all of whose edges are a single edge `e`, the
-canonical construction has `(e^∗ ∪_0 e^∗)(x) = e^∗(d_2 x) e^∗(d_0 x) = 1`. The paper's
-proof of `l:dual_axioms` works on `[n]` in `Δⁿ`, which is the condition stated here
+canonical construction has `(e^∗ ∪_0 e^∗)(x) = e^∗(d_2 x) e^∗(d_0 x) = 1`
 (`FORMALIZATION_PLAN.md`, D6). -/
 def IsIrreducible (C : CupIConstruction) : Prop :=
   ∀ (n : ℕ) {m : ℕ} (y : Δₛ[n] _⦋m⦌ₛ), IsProperFace y (stdSimplex.top n) →
@@ -114,8 +114,8 @@ def IsIrreducible (C : CupIConstruction) : Prop :=
 
 /-- Free (`s:statement`), stated on the standard semi-simplices: for simplices `x`, `x'` of
 `Δₛ[n]` with `|x| ≠ i` or `|x'| ≠ i`, `x^∗ ∪_i x'^∗ = x'^∗ ∪_i x^∗` (as cochains of `Δₛ[n]`)
-implies `x^∗ ∪_i x'^∗ = 0`. As for irreducibility, the paper's condition on arbitrary
-semi-simplicial sets does not transfer from the `Δₛ[n]` (the same example gives
+implies `x^∗ ∪_i x'^∗ = 0`. This is the paper's condition. As for irreducibility, it does
+not extend from the `Δₛ[n]` to arbitrary semi-simplicial sets (the same example gives
 `e^∗ ∪_0 e^∗ = e^∗ ∪_0 e^∗ ≠ 0` with `|e| = 1 ≠ 0`). -/
 def IsFree (C : CupIConstruction) : Prop :=
   ∀ (n i : ℕ) {m : ℕ} (x : Δₛ[n] _⦋m⦌ₛ) {m' : ℕ} (x' : Δₛ[n] _⦋m'⦌ₛ),

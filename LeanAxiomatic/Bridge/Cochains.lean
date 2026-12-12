@@ -16,11 +16,15 @@ import Mathlib.Data.ZMod.Basic
 # Normalized cochains of semi-simplicial sets
 
 The normalized cochains `C^∨(X)` of a semi-simplicial set `X`, with `F₂`
-coefficients (`sec/preliminaries.tex`; for semi-simplicial sets every simplex is
+coefficients (`s:statement`; for semi-simplicial sets every simplex is
 non-degenerate, so normalization is vacuous). The paper grades `C^∨(X)`
 homologically in non-positive degrees. Here a cochain is a function on the
-simplices of all dimensions at once (`Cochain X`, an infinite product), and
-having a degree is a property (`HasDegree`). This lets the defining identity of
+simplices of all dimensions at once (`Cochain X`, the product over all degrees,
+which is larger than the paper's direct sum: a cochain here may be non-zero in
+infinitely many degrees), and having a degree is a property (`HasDegree`). A
+natural construction is determined by its values on cochains with a degree on the
+standard semi-simplices (`CupIConstruction.ext_of_eq_on_stdSimplex`), so the
+statements about constructions are not affected by this choice. This lets the defining identity of
 a cup-i product structure be stated literally, without arithmetic on degrees.
 The spaces that matter for the comparison with `LeanAxiomatic/Main.lean` are
 the cochains of the standard semi-simplices `Δₛ[n]`, which are finite
@@ -52,7 +56,7 @@ def Cochain.HasDegree (α : Cochain X) (p : ℕ) : Prop :=
   ∀ n, n ≠ p → α n = 0
 
 /-- The coboundary `(δα)(x) = ∑_j α(d_j x)`, the dual of the boundary `∂ = ∑_j d_j`
-of normalized chains (`sec/preliminaries.tex`). -/
+of normalized chains (`s:statement`, `ss:naturality`). -/
 def coboundary : Cochain X →ₗ[ZMod 2] Cochain X where
   toFun α
     | 0 => 0
@@ -222,7 +226,7 @@ namespace SSet
 
 /-- A cochain of (the underlying semi-simplicial set of) a simplicial set `X` is
 normalized if it vanishes on the degenerate simplices. The normalized cochains are
-the dual of the normalized chains of `sec/preliminaries.tex`. -/
+the dual of the normalized chains of `ss:naturality`. -/
 def VanishesOnDegenerate (X : SSet.{u}) (α : SemiSSet.Cochain X.toSemiSSet) : Prop :=
   ∀ (n : ℕ) (x : X _⦋n⦌), x ∈ X.degenerate n → α n x = 0
 

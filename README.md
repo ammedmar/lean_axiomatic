@@ -42,7 +42,7 @@ finite computations in `Examples/NonIrreducible.lean` are evaluated with
 **Peripheral.** `LeanAxiomatic/IrreducibleSimplicial.lean` proves
 `t:irreducible_implies_simplicial` in coefficient form (every irreducible
 construction is simplicial), from the three standard axioms. As in the paper,
-nothing else uses it. `LeanAxiomatic/Supplements.lean` restates it in the paper's
+the proof of the main theorem does not use it. `LeanAxiomatic/Supplements.lean` restates it in the paper's
 language and completes `l:simplicial_from_semisimplicial` with its converse
 direction (a simplicial construction satisfies the codegeneracy criterion).
 
@@ -74,8 +74,35 @@ diagonal for `n ≤ 2`).
   products preserve normalized cochains on every simplicial set
   (`CupIConstruction.IsSimplicial`); the sentence of the paper identifying
   simplicial constructions with such semi-simplicial ones is not formalized.
+- **The chain complexes of `st:chains_functor_equivalence`.** The bijection on
+  simplices and the face relation behind it are certified; the isomorphism of
+  functors to chain complexes is not stated.
+- **The cup-i coproducts of `s:reformulation`.** The passage from products on
+  cochains to the chains `Δ_i[n]` is certified directly
+  (`Bridge/Correspondence.lean`); the cup-i coproduct structures and the
+  hom-tensor adjunction through which the paper describes it are not
+  formalized.
+- **The Koszul and Hopf algebra description of `P(Δⁿ)`** in `s:irreducible`.
+  The results of that section are certified in terms of partition chains and
+  the augmented boundary; the Koszul complex and the Hopf algebra structure
+  in which the paper phrases them are not formalized, and "largest
+  subcomplex" in `st:augmented_partition_subcomplex` is certified as the
+  characterization of the irreducible chains with irreducible boundary.
+- **The Remark of `s:statement`** (irreducibility and freeness fail on a
+  general `X`). Its example is described in a docstring of `MainBridge.lean`
+  and is not a Lean statement.
 - **The comparison with other constructions**: Steenrod's original formulas
-  and the operadic descriptions (`s:others` and the sections after it).
+  and the operadic descriptions (`s:others` and the sections after it). Their
+  three results (`t:steenrod cup-i`, the theorem on the Alexander–Whitney and
+  Eilenberg–Zilber formulas, and the lemma of the section on operads) have no
+  Lean counterpart.
+- **Universes and the size of the cochains.** The statements quantify over
+  semi-simplicial and simplicial sets whose simplices form sets in Lean's
+  lowest universe (`SemiSSet.{0}`, `SSet.{0}`), which contains every `Δⁿ`. A
+  cochain is a function on the simplices of all dimensions, so `Cochain X` is
+  the product over all degrees, not the paper's direct sum. A natural
+  construction is determined by its values on the `Δⁿ`, so neither choice
+  affects the theorems about constructions.
 - **The paper's proofs as written.** Lean certifies the statements, by proofs
   that follow the paper's but need not coincide with them line by line.
 
@@ -87,8 +114,10 @@ status, including what is deferred.
 `blueprint/` is a [leanblueprint](https://github.com/PatrickMassot/leanblueprint)
 for this formalization, in the style of the
 [PFR blueprint](https://teorth.github.io/pfr/blueprint/): the paper's text,
-labels and numbering, with every result linked to its Lean declarations and a
-dependency graph coloured by formalization status.
+labels and numbering, with every formalized result linked to its Lean
+declarations and a dependency graph coloured by formalization status. The
+results of `s:others` and the sections after it are shown without a Lean
+counterpart.
 
 - `blueprint/src/content.tex` is generated from the paper's `sec/*.tex` by
   `blueprint/tools/build_content.py`. The script takes the path of a git

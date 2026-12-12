@@ -392,7 +392,7 @@ arguments of `∪_i` for the `i` with `ε_i = 1`. Identifying these `ε` with
 `Aut(W)` is deliverable 4.
 
 **D6. Axioms on cochains, on the standard semi-simplices.** With `x^∗` the
-indicator cochain, and with the face relations of `sec/preliminaries.tex`: `y`
+indicator cochain, and with the face relations of `s:statement`: `y`
 is a face of `x` (`IsFace y x`) if `y = d_U x` for some set `U` of deleted
 vertices, where `U` may be empty, so that `x` is a face of itself; `y` is a
 proper face of `x` (`IsProperFace y x`) if `y = d_U x` for some non-empty `U`,

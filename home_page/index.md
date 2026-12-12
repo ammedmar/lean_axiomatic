@@ -39,8 +39,8 @@ explains how the claims about axioms are enforced by the machine.
 
 ## Contents
 
-* [Blueprint]({{ site.url }}/blueprint/): each statement of the paper next to
-  its Lean counterpart ([pdf]({{ site.url }}/blueprint.pdf),
+* [Blueprint]({{ site.url }}/blueprint/): the paper's text, with each
+  formalized statement next to its Lean counterpart ([pdf]({{ site.url }}/blueprint.pdf),
   [dependency graph]({{ site.url }}/blueprint/dep_graph_document.html)).
 * [Documentation]({{ site.url }}/docs/): every Lean declaration of the
   formalization, with links to its source.
