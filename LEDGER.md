@@ -3,8 +3,13 @@
 Each row links a result of the paper (commit recorded in `README.md`, "Paper
 version") to its
 Lean declaration. Status is one of: **open** (not stated), **stated**
-(statement compiles, proof is `sorry`), **proved** (no `sorry`; axioms
-checked with `#print axioms`).
+(statement compiles, proof is `sorry`; no row has this status any more),
+**proved** (no `sorry`; axioms checked with `#print axioms`),
+**proved (native_decide)** (proved, and depends in addition on the axioms
+recorded by the `native_decide` computations of
+`Examples/NonIrreducible.lean`), **definition(s)** (a definition; nothing to
+prove) and **statement** (a definition of type `Prop` that expresses a theorem
+of the paper; the theorem is proved by the declaration named in another row).
 
 All Lean declarations are in the namespace `LeanAxiomatic`. Files are in
 `LeanAxiomatic/`. The statement phase for certificate version 1 (coefficient
@@ -20,7 +25,7 @@ paper's formulation) was completed with the same checks.
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `ss:main_theorem` | Statement of the main theorem, coefficient form | `MainTheorem` (definition) | `Main.lean` | stated |
+| `ss:main_theorem` | Statement of the main theorem, coefficient form | `MainTheorem` (definition) | `Main.lean` | statement |
 | `ss:main_theorem` | Proof of the main theorem | `main_theorem` | `MainTheorem.lean` | proved |
 
 ## Basic facts about chains (used without comment in the paper)
@@ -243,7 +248,7 @@ casts from the face relations.
 | `s:statement` (axioms), D6 (revised 12 November 2026: irreducible and free are stated on the `Δₛ[n]`, the paper's version over all semi-simplicial sets being false for the canonical construction) | Non-zero, irreducible, free | `CupIConstruction.IsNonzero`, `.IsIrreducible`, `.IsFree` | `MainBridge.lean` | definitions |
 | `s:statement` (simplicial), D4 | Preservation of normalized cochains | `CupIConstruction.IsSimplicial` | `MainBridge.lean` | definition |
 | `s:statement` (isomorphism, automorphisms of W), D5 | Isomorphism as a twist `ε : ℕ → {0,1}` | `CupIConstruction.IsIsomorphic` | `MainBridge.lean` | definition |
-| `ss:main_theorem` | The main theorem in the paper's formulation | `MainTheoremBridge` (definition) | `MainBridge.lean` | stated |
+| `ss:main_theorem` | The main theorem in the paper's formulation | `MainTheoremBridge` (definition) | `MainBridge.lean` | statement |
 | `ss:main_theorem` | Its proof | `main_theorem_bridge` | `Bridge/Main.lean` | proved |
 
 ### Correspondence with coefficient families (`Bridge/Correspondence.lean`, `Bridge/Axioms.lean`, `Bridge/Simplicial.lean`)
@@ -298,8 +303,8 @@ for every declaration of the library and repeats the six evaluations.
 
 | Paper reference | Content | Lean declaration | File | Status |
 | --- | --- | --- | --- | --- |
-| `s:examples` | Statement: for each axiom, a simplicial construction satisfying the other two and not that one | `IndependenceOfAxioms` (definition) | `Independence.lean` | stated |
-| `s:examples` ("cannot be removed from our main theorem") | Statement: without any one axiom there are two non-isomorphic simplicial constructions satisfying the other two | `UniquenessFailsWithoutEachAxiom` (definition) | `Independence.lean` | stated |
+| `s:examples` | Statement: for each axiom, a simplicial construction satisfying the other two and not that one | `IndependenceOfAxioms` (definition) | `Independence.lean` | statement |
+| `s:examples` ("cannot be removed from our main theorem") | Statement: without any one axiom there are two non-isomorphic simplicial constructions satisfying the other two | `UniquenessFailsWithoutEachAxiom` (definition) | `Independence.lean` | statement |
 | `s:examples`, removing non-zero | The zero family is a cup-i construction, irreducible, free, simplicial, and not non-zero | `isCupIConstruction_zero`, `not_isNonzero_zero`, `isIrreducible_zero`, `isFree_zero`, `isSimplicial_zero` | `Examples/Zero.lean` | proved |
 | `st:transposing` (used without comment in its proof) | Linear extension from basis elements | `TensorChain.sum_smul_tensor`, `tensorBoundary_smul`, `cofacePush_smul`, `cofacePush_sum`, `cofacePush_eq_sum` | `Examples/Operations.lean` | proved |
 | `st:transposing` (`∂∂ = 0`) | The boundary of `P(Δⁿ)^{⊗2}` squares to zero; in `F₂` a symmetric function sums to zero over ordered pairs of distinct elements | `sum_sum_erase_eq_zero`, `tensorBoundary_tensorBoundary` | `Examples/Operations.lean` | proved |
