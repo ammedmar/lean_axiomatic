@@ -86,7 +86,8 @@ verify_native_decide in TrustPolicy.Tests.Forged: genuine
 #guard_msgs in
 assert_axioms genuine plus native_decide in TrustPolicy.Tests.Forged
 
-/-! Verifying `genuine` does not make the forged records acceptable. -/
+/-! Verifying `genuine` does not make the forged records acceptable; nor does the
+attempt of `Forged.lean` to add one to the set of accepted axioms by hand. -/
 
 /--
 error: trust policy violated: TrustPolicy.Tests.fromFalseRecord depends on the axioms [TrustPolicy.Tests.fromFalseRecord._native.native_decide.ax_1_1], which the policy does not allow for it
@@ -94,14 +95,14 @@ error: trust policy violated: TrustPolicy.Tests.fromFalseRecord depends on the a
 #guard_msgs in
 assert_axioms fromFalseRecord plus native_decide in TrustPolicy.Tests.Forged
 
-/-! ### `assert_library_axioms` finds every forged axiom and the compiler override
+/-! ### `assert_library_axioms` finds every forged axiom and the compiler overrides
 
-Here `fromOverride` is verified first: its record is genuine, since the compiler
-does evaluate `honest` to `true`. The library check reports the attribute
-`implemented_by` that makes this possible. -/
+Here `fromOverride` and `fromInit` are verified first: their records are genuine, since
+the compiler does evaluate `honest` and `initFlag` to `true`. The library check reports
+the attributes `implemented_by` and `init` that make this possible. -/
 
 #guard_msgs in
-verify_native_decide in TrustPolicy.Tests.Forged: fromOverride
+verify_native_decide in TrustPolicy.Tests.Forged: fromOverride fromInit
 
 /--
 error: trust policy violated in the library TrustPolicy.Tests:
@@ -111,11 +112,14 @@ error: trust policy violated in the library TrustPolicy.Tests:
   TrustPolicy.Tests.fromFalseRecord (module TrustPolicy.Tests.Forged) depends on the axioms [TrustPolicy.Tests.fromFalseRecord._native.native_decide.ax_1_1]
   TrustPolicy.Tests.fromFalseRecord._native.native_decide.ax_1_1 (module TrustPolicy.Tests.Forged) is an axiom
   TrustPolicy.Tests.fromForged (module TrustPolicy.Tests.Forged) depends on the axioms [TrustPolicy.Tests.forged]
+  TrustPolicy.Tests.fromInit (module TrustPolicy.Tests.Forged) depends on the axioms [TrustPolicy.Tests.fromInit._native.native_decide.ax_1_1]
+  TrustPolicy.Tests.fromInit._native.native_decide.ax_1_1 (module TrustPolicy.Tests.Forged) is an axiom
   TrustPolicy.Tests.fromOverride (module TrustPolicy.Tests.Forged) depends on the axioms [TrustPolicy.Tests.fromOverride._native.native_decide.ax_1_1]
   TrustPolicy.Tests.fromOverride._native.native_decide.ax_1_1 (module TrustPolicy.Tests.Forged) is an axiom
   TrustPolicy.Tests.genuine (module TrustPolicy.Tests.Forged) depends on the axioms [TrustPolicy.Tests.genuine._native.native_decide.ax_1_1]
   TrustPolicy.Tests.genuine._native.native_decide.ax_1_1 (module TrustPolicy.Tests.Forged) is an axiom
   TrustPolicy.Tests.honest (module TrustPolicy.Tests.Forged) has the attribute `implemented_by`
+  TrustPolicy.Tests.initFlag (module TrustPolicy.Tests.ForgedInit) has the attribute `init` (its compiled value is set by an initializer)
 -/
 #guard_msgs in
 assert_library_axioms TrustPolicy.Tests
@@ -129,6 +133,17 @@ error: trust policy violated in the library TrustPolicy.Tests:
   TrustPolicy.Tests.fromFalseRecord._native.native_decide.ax_1_1 (module TrustPolicy.Tests.Forged) is an axiom
   TrustPolicy.Tests.fromForged (module TrustPolicy.Tests.Forged) depends on the axioms [TrustPolicy.Tests.forged]
   TrustPolicy.Tests.honest (module TrustPolicy.Tests.Forged) has the attribute `implemented_by`
+  TrustPolicy.Tests.initFlag (module TrustPolicy.Tests.ForgedInit) has the attribute `init` (its compiled value is set by an initializer)
 -/
 #guard_msgs in
 assert_library_axioms TrustPolicy.Tests plus native_decide in TrustPolicy.Tests.Forged
+
+/-! ### `assert_library_imports` finds imports outside the named packages -/
+
+/--
+error: trust policy violated: modules of TrustPolicy.Tests import modules outside [TrustPolicy.Tests, Mathlib]:
+  TrustPolicy.Tests.Forged imports TrustPolicy.Commands
+  TrustPolicy.Tests.ForgedInit imports Lean
+-/
+#guard_msgs in
+assert_library_imports TrustPolicy.Tests only Mathlib

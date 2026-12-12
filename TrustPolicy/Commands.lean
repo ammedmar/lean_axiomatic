@@ -8,7 +8,7 @@ import Lean
 /-!
 # The commands of the trust policy
 
-This file defines the three commands used in `TrustPolicy.lean`. It contains no
+This file defines the commands used in `TrustPolicy.lean`. It contains no
 mathematics and states no policy: the policy is the list of command lines in
 `TrustPolicy.lean`.
 
@@ -19,11 +19,12 @@ mathematics and states no policy: the policy is the list of command lines in
   it says, not for its name: see `verifyNativeAxiom`.
 * `assert_axioms T` fails unless `T` depends only on the three standard axioms;
   `assert_axioms T plus native_decide in M` also allows the axioms accepted by
-  `verify_native_decide in M`.
+  `verify_native_decide in M` in the same file.
 * `assert_library_axioms L` applies the same check to **every** declaration of
-  every module `L` or `L.…`, and checks that the library contains no `unsafe`
-  declaration and no instruction to the compiler (`implemented_by`, `extern`,
-  `csimp`) that would make compiled code differ from the definitions.
+  every module `L` or `L.…`, and rejects the declarations and attributes known
+  to make compiled code differ from the definitions (see `compilerOverride?`).
+* `assert_library_imports L only P₁ … Pₖ` fails unless every module of `L`
+  imports only modules of `L` and of the packages `P₁, …, Pₖ`.
 
 ## Why re-evaluation
 
@@ -34,8 +35,20 @@ trace of who added an axiom, and anyone can write `axiom` with a name of that
 shape. The policy therefore ignores where an axiom comes from and checks instead
 that it is of the form `e = true` for a closed Boolean expression `e` whose
 compiled evaluation, repeated here, gives `true`. Such an axiom asserts exactly
-what `native_decide` would assert, so accepting it adds no assumption beyond the
-one the policy grants: that Lean's compiler evaluates `e` correctly.
+what `native_decide` would assert.
+
+## What these commands cannot do
+
+These commands are Lean programs, run by the same Lean process that elaborates
+the library. They give no protection against a library file that itself runs
+programs at elaboration time (a `macro`, `elab` or `run_cmd`, an `initialize`,
+an option such as `debug.skipKernelTC`): such a file can redefine these
+commands or add declarations the kernel never checked. They also cannot prove
+that compiled code agrees with the definitions: the list in `compilerOverride?`
+contains the mechanisms known to the authors and is not claimed to be complete.
+Both gaps are covered outside this file, by a scan of the library's sources and
+by an independent replay of the library in Lean's kernel (`leanchecker`), run in
+CI; see "What the trust policy guarantees" in `README.md`.
 -/
 
 open Lean Elab Command Meta
@@ -49,12 +62,13 @@ def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 def moduleOf? (env : Environment) (c : Name) : Option Name :=
   (env.getModuleIdxFor? c).bind fun idx => env.header.moduleNames[idx.toNat]?
 
-/-- The axioms accepted so far by `verify_native_decide`. -/
+/-- The axioms accepted so far by `verify_native_decide` **in the current file**.
+Nothing is inherited from imported modules, so an axiom counts as accepted only if
+the file that relies on it has repeated its evaluation. -/
 initialize verifiedNativeAxioms : SimplePersistentEnvExtension Name NameSet ←
   registerSimplePersistentEnvExtension {
     addEntryFn := NameSet.insert
-    addImportedFn := fun entries =>
-      entries.foldl (fun s names => names.foldl NameSet.insert s) {}
+    addImportedFn := fun _ => {}
   }
 
 /-- Whether `ax` has been accepted by `verify_native_decide in M`. -/
@@ -169,22 +183,30 @@ def elabAssertAxioms : CommandElab
   | _ => throwUnsupportedSyntax
 
 /-- The reason, if any, why the declaration `c` could make compiled code differ
-from the definitions the kernel sees. -/
+from the definitions the kernel sees. The cases are the mechanisms known to the
+authors: `unsafe` and `partial` definitions, `opaque` constants (the kernel does not
+see their values), and the attributes `implemented_by`, `extern` and `init`
+(`initialize`), which make the compiler run other code than the definition. The list
+is not claimed to be complete. -/
 def compilerOverride? (env : Environment) (c : Name) (info : ConstantInfo) : Option String :=
   if info.isUnsafe then some "is `unsafe`"
   else if info.isPartial then some "is `partial`"
+  else if info matches .opaqueInfo _ then some "is `opaque`"
   else if (Compiler.getImplementedBy? env c).isSome then some "has the attribute `implemented_by`"
   else if isExtern env c then some "has the attribute `extern`"
+  else if (getInitFnNameFor? env c).isSome || (getBuiltinInitFnNameFor? env c).isSome
+      || isIOUnitInitFn env c || isIOUnitBuiltinInitFn env c then
+    some "has the attribute `init` (its compiled value is set by an initializer)"
   else none
 
 /-- `assert_library_axioms L` checks every declaration of every imported module
 named `L` or `L.…`, including the auxiliary declarations Lean generates:
 
 * it depends only on `propext`, `Classical.choice` and `Quot.sound`;
-* it is not `unsafe` or `partial` and carries no `implemented_by` or `extern`
-  attribute, and no `csimp` lemma of the library replaces a definition for the
-  compiler. With this, the code `native_decide` runs for a statement about the
-  library's definitions is compiled from those definitions.
+* it is not `unsafe`, `partial` or `opaque` and carries no `implemented_by`,
+  `extern` or `init` attribute, and no `csimp` lemma of the library replaces a
+  definition for the compiler. These are the known ways of making the code that
+  `native_decide` runs differ from the library's definitions.
 
 `assert_library_axioms L plus native_decide in M₁ … Mₖ` allows the declarations of
 the modules `M₁, …, Mₖ`, and only those, to depend in addition on the axioms
@@ -237,13 +259,49 @@ def assertLibraryAxiomsCore (lib : Ident) (native : Array Ident) : CommandElabM 
       (sorted.toList.map (·.2)) Format.line)}"
   let accepted : Nat := (verifiedNativeAxioms.getState env).size
   logInfoAt lib m!"trust policy: checked {declarations} declarations in {modules} modules \
-    of {L}; {accepted} `native_decide` evaluations repeated and accepted"
+    of {L}; repeated {accepted} evaluations"
 
 @[command_elab assertLibraryAxioms, inherit_doc assertLibraryAxioms]
 def elabAssertLibraryAxioms : CommandElab
   | `(assert_library_axioms $lib:ident) => assertLibraryAxiomsCore lib #[]
   | `(assert_library_axioms $lib:ident plus native_decide in $ms:ident*) =>
     assertLibraryAxiomsCore lib ms
+  | _ => throwUnsupportedSyntax
+
+/-- `assert_library_imports L only P₁ … Pₖ` fails unless every module named `L` or
+`L.…` imports, directly, only modules of `L` and modules of the packages
+`P₁, …, Pₖ` (modules named `Pᵢ` or `Pᵢ.…`), besides Lean's core library `Init`, which
+every file imports. `assert_library_axioms L` inspects the
+modules of `L` only; this command keeps anything the library uses that is not in
+`L` inside the named packages. -/
+syntax (name := assertLibraryImports)
+  "assert_library_imports " ident &" only" (ppSpace ident)+ : command
+
+@[command_elab assertLibraryImports, inherit_doc assertLibraryImports]
+def elabAssertLibraryImports : CommandElab
+  | `(assert_library_imports $lib:ident only $pkgs:ident*) => do
+    let env ← getEnv
+    let L := lib.getId
+    let allowed := #[L] ++ pkgs.map (·.getId)
+    let mut modules : Nat := 0
+    let mut violations : Array String := #[]
+    for h : i in [0:env.header.moduleNames.size] do
+      let M := env.header.moduleNames[i]
+      unless L.isPrefixOf M do continue
+      modules := modules + 1
+      let some data := env.header.moduleData[i]? | continue
+      for imp in data.imports do
+        -- every Lean file imports `Init`, Lean's core library, implicitly
+        unless imp.module == `Init || allowed.any (·.isPrefixOf imp.module) do
+          let violation := s!"{M} imports {imp.module}"
+          unless violations.contains violation do violations := violations.push violation
+    if modules == 0 then
+      throwErrorAt lib "trust policy: there is no imported module {L}"
+    unless violations.isEmpty do
+      let sorted := violations.qsort (· < ·)
+      throwErrorAt lib "trust policy violated: modules of {L} import modules outside \
+        {allowed.toList}:{indentD (MessageData.joinSep (sorted.toList.map toMessageData)
+        Format.line)}"
   | _ => throwUnsupportedSyntax
 
 end TrustPolicy

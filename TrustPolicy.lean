@@ -29,6 +29,13 @@ The policy has three parts.
    no `sorry` and no axiom of its own. The only exception: declarations of the
    two modules named in the command may depend, in addition, on the six axioms
    accepted in part 1.
+   The same command rejects the known ways of making compiled code differ from
+   the definitions (`unsafe`, `partial`, `opaque`, `implemented_by`, `extern`,
+   `init`, `csimp`), and `assert_library_imports` keeps the library's imports
+   inside the library and Mathlib. The message of the command, with the numbers
+   of declarations, modules and evaluations, is fixed by `#guard_msgs`: when the
+   library gains or loses a declaration, the number below must be updated, and a
+   check that silently did nothing fails.
 3. **The named results** (`assert_axioms`). The main results are listed one by
    one with the axioms each may depend on. Part 2 already implies these lines;
    they are kept so that the claim made for each headline result can be read
@@ -37,6 +44,13 @@ The policy has three parts.
 To tighten the policy for a result (for example once a computation no longer
 needs `native_decide`), delete its `plus native_decide in M` clause or its entry
 in part 1; when one is no longer needed, the command says so.
+
+This file runs inside the Lean process that elaborates the library, and it is not
+a defence against a library file that runs programs of its own during elaboration.
+That case is excluded by two checks made outside Lean's elaborator, in CI: a scan
+of the library's sources (`scripts/check_sources.py`) and a replay of the library
+in Lean's kernel (`leanchecker`). "What the trust policy guarantees" in `README.md`
+states what the three checks establish together, and what they assume.
 -/
 
 open LeanAxiomatic
@@ -57,8 +71,16 @@ Only `Examples/NonIrreducible.lean`, where the six computations are, and
 `Examples/Main.lean`, which assembles the independence of the axioms from them,
 may depend on `native_decide`. -/
 
+/--
+info: trust policy: checked 1069 declarations in 29 modules of LeanAxiomatic; repeated 6 evaluations
+-/
+#guard_msgs in
 assert_library_axioms LeanAxiomatic
   plus native_decide in LeanAxiomatic.Examples.NonIrreducible LeanAxiomatic.Examples.Main
+
+/-! The library imports only itself and Mathlib (with Lean's core library). -/
+
+assert_library_imports LeanAxiomatic only Mathlib
 
 /-! ## 3. The named results -/
 

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anibal M. Medina-Mardones
 -/
 import Mathlib.Tactic.Linter.DeprecatedSyntaxLinter
+import TrustPolicy.Commands
+import TrustPolicy.Tests.ForgedInit
 
 /-!
 # Forged axioms, for testing the trust policy
@@ -73,5 +75,27 @@ set_option linter.style.native false in
 /-- A false statement proved by a genuine `native_decide`. -/
 theorem fromOverride : honest = true := by
   native_decide
+
+/-! ### A compiled value set by an initializer
+
+`@[init f]` replaces the compiled value of a definition by the result of running `f`.
+`initFlag` (in `TrustPolicy/Tests/ForgedInit.lean`) is `false` for the kernel and `true`
+for compiled code, so a genuine `native_decide` "proves" a false statement. This is the
+case found in the review of the `formalized-r2` candidate. -/
+
+set_option linter.style.native false in
+/-- A false statement proved by a genuine `native_decide`. -/
+theorem fromInit : initFlag = true := by
+  native_decide
+
+/-! ### Declaring an axiom accepted without evaluating it
+
+The policy keeps the set of accepted axioms in the environment. This file adds a forged
+record to that set by hand. The set is not inherited by the files that import this one,
+so the policy file still rejects the axiom. -/
+
+open Lean Elab Command in
+run_cmd modifyEnv fun env =>
+  TrustPolicy.verifiedNativeAxioms.addEntry env ``fromFalseRecord._native.native_decide.ax_1_1
 
 end TrustPolicy.Tests
