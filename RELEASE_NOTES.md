@@ -44,11 +44,20 @@ the release notes said.
   results. It now checks every declaration of every module of `LeanAxiomatic`
   (`assert_library_axioms`): only the three standard axioms, except in
   `Examples/NonIrreducible.lean` and `Examples/Main.lean`, where the six
-  axioms above are also allowed. It also checks that the library has no
-  `unsafe` or `partial` declaration and no `implemented_by`, `extern` or
-  `csimp` attribute. The 19 named lines are kept.
+  axioms above are also allowed. The 19 named lines are kept.
+- **Compiled code.** `native_decide` trusts that compiled code agrees with the
+  definitions. The policy rejects the known ways of breaking this in the
+  library (`unsafe`, `partial`, `opaque`, `implemented_by`, `extern`, `init`,
+  `csimp`) and requires that the library import only itself and Mathlib
+  (`assert_library_imports`). The list is not claimed to be complete.
+- **Two checks outside Lean's elaborator**, in CI on every push: a replay of
+  the library in Lean's kernel by a separate program (`leanchecker`), and a
+  scan of the library's sources (`scripts/check_sources.py`) for programs that
+  run during elaboration and the other constructs the policy excludes. The
+  README states what the three checks establish together and what they assume
+  ("What the trust policy guarantees").
 - **Tests of the policy.** `TrustPolicy/Tests.lean` declares forged axioms and
-  checks that the policy rejects them.
+  compiler overrides and checks that the policy rejects them.
 - **Count of the computations.** `native_decide` is used six times, not four
   as the notes of `formalized-r1` and a source comment said. The independence
   of the axioms depends on four of the six.

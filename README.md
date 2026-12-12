@@ -230,11 +230,14 @@ Licence: Apache-2.0 (`LICENSE`). To cite the formalization, see `CITATION.cff`.
   added an axiom, and anyone can write `axiom` with a name of the shape
   `native_decide` uses. For each of the six computations the trust policy
   therefore checks that the recorded axiom states `e = true` for a closed
-  Boolean expression `e`, and evaluates `e` again; any other axiom in the
-  library, whatever its name, fails the build. The policy also checks that the
-  library has no `unsafe` or `partial` declaration and no `implemented_by`,
-  `extern` or `csimp` attribute, so that the code the compiler runs for these
-  computations is compiled from the library's definitions.
+  Boolean expression `e`, and evaluates `e` again. Any other axiom in a
+  declaration of the library fails the trust policy.
+- The library contains no program that runs during elaboration (no `macro`,
+  `elab`, `syntax`, `run_cmd`, `initialize`), sets no option besides
+  `linter.style.native` and `quotPrecheck`, uses none of `unsafe`, `partial`,
+  `opaque`, `implemented_by`, `extern`, `init`, `csimp`, and imports only
+  itself and Mathlib. What these rules are for, and how each is checked, is in
+  [What the trust policy guarantees](#what-the-trust-policy-guarantees).
 - `sorry` is allowed during development only for statements listed as open in
   the progress ledger. Before a milestone is declared complete, the build
   must pass with no warnings.
@@ -251,10 +254,22 @@ commands are for building locally with Mathlib installed.
 | `lake build` | Every proof, and the trust policy (`TrustPolicy.lean`). `lake build --wfail` also fails on warnings. |
 | `lake test` | The trust policy alone. |
 | `lake lint` | The Batteries/Mathlib environment linters (documentation, `simp` lemmas, unused arguments, …). |
+| `lake env leanchecker LeanAxiomatic` | Every declaration of the library, replayed in Lean's kernel by a separate program. |
+| `python3 scripts/check_sources.py` | The library's sources contain no construct the trust policy excludes. |
 | `lake exe checkdecls blueprint/lean_decls` | Every Lean name cited in the blueprint exists (after `leanblueprint web`). |
 
-`TrustPolicy.lean` has three parts; its commands are defined in
-`TrustPolicy/Commands.lean`.
+### What the trust policy guarantees
+
+Three checks run on every push. They are independent programs, and each covers
+what the others cannot.
+
+| Check | Runs in | What it establishes |
+| --- | --- | --- |
+| `TrustPolicy.lean` (`lake build`, `lake test`) | Lean's elaborator, after the library | The axioms of every declaration of the library, and the six `native_decide` evaluations, repeated |
+| `lake env leanchecker LeanAxiomatic` | A separate program shipped with Lean | Every declaration in the library's compiled files is accepted by Lean's kernel |
+| `python3 scripts/check_sources.py` | Python, on the text of the sources | The library's files contain none of the constructs listed below |
+
+**`TrustPolicy.lean`** (commands defined in `TrustPolicy/Commands.lean`):
 
 1. `verify_native_decide in M: l₁ … l₆` lists the six results proved by
    `native_decide`, checks the form of the axiom each one records, and repeats
@@ -262,30 +277,86 @@ commands are for building locally with Mathlib installed.
 2. `assert_library_axioms LeanAxiomatic plus native_decide in M₁ M₂` checks
    every declaration of the library: outside the two modules named, only the
    three standard axioms; inside them, in addition, only the six axioms
-   accepted in part 1. A new file or a new lemma is covered without any change
-   to the policy.
+   accepted in part 1. It also rejects the known ways of making compiled code
+   differ from the definitions: `unsafe`, `partial` and `opaque` declarations
+   and the attributes `implemented_by`, `extern`, `init` and `csimp`. Its
+   message, with the numbers of declarations, modules and evaluations, is
+   fixed in the file by `#guard_msgs`, so these numbers must be updated when
+   the library gains or loses a declaration. `assert_library_imports
+   LeanAxiomatic only Mathlib` checks that the library imports only itself and
+   Mathlib.
 3. `assert_axioms T` (only the three standard axioms) and
    `assert_axioms T plus native_decide in M` (in addition, the axioms accepted
    in part 1), one line per main result. Add a line for a new final result; to
    tighten the policy, delete the `plus …` clause (the build says when a
    clause is no longer needed).
 
-`TrustPolicy/Tests.lean` checks the policy itself: it declares forged axioms,
-among them one with the name of a `native_decide` record, and checks that each
-command rejects them.
+`TrustPolicy/Tests.lean` checks the policy itself: it declares forged axioms
+(among them one with the name of a `native_decide` record), compiler overrides
+by `implemented_by` and by `init`, and an attempt to mark an axiom as accepted
+by hand, and checks that the commands reject them.
 
-What the policy does not cover: it trusts Lean's kernel, Lean's compiler for
-the six computations, the compiled files of Mathlib and of Lean's library as
-downloaded, and the commands of `TrustPolicy/` themselves, which are ordinary
-Lean programs. It says nothing about whether the Lean statements express the
-paper's statements; that comparison is for a reader (see
-"What is formalized").
+**Limits of `TrustPolicy.lean`, and what covers them.** The policy is a Lean
+program run by the process that elaborates the library. Two things are beyond
+it.
+
+- *A library file that runs its own program during elaboration* could
+  redefine the policy's commands, or add a declaration without the kernel
+  checking it. The source scan excludes such programs from the library: it
+  fails on `macro`, `elab`, `syntax`, `run_cmd`, `initialize`, `attribute`,
+  `#eval`, any use of Lean's metaprogramming library, any option other than
+  `linter.style.native` and `quotPrecheck`, any import outside the library and
+  Mathlib, and on `axiom`, `sorry` and the compiler overrides above. The kernel
+  replay, which does not go through the elaborator, rejects a declaration that
+  the kernel was made to skip.
+- *Agreement of compiled code with the definitions.* `native_decide` trusts
+  that the compiler evaluates the statement as defined. The lists of overrides
+  in the policy and in the source scan contain the mechanisms known to the
+  author; they are not claimed to be complete. This matters only for the six
+  computations: nothing else in the library uses compiled evaluation.
+
+**What the three checks establish together.** For the sources at a given
+commit, under the assumptions below:
+
+- every declaration of `LeanAxiomatic` is accepted by Lean's kernel;
+- `main_theorem`, `main_theorem_bridge` and every other declaration outside
+  `Examples/NonIrreducible.lean` and `Examples/Main.lean` depend only on
+  `propext`, `Classical.choice` and `Quot.sound`. For these results compiled
+  evaluation plays no role;
+- the declarations of those two modules depend, in addition, only on six
+  axioms, each stating `e = true` for a closed Boolean expression `e` that
+  Lean's compiler evaluates to `true`.
+
+**Assumptions.** Lean's kernel is correct. Lean's compiler evaluates the six
+expressions correctly. The compiled files of Lean and Mathlib, as downloaded
+at the pinned versions, are what their sources produce (Mathlib is loaded, not
+replayed). The files under `TrustPolicy/`, `scripts/` and `.github/` are as
+published: they are short and are meant to be read. The checks are designed to
+catch mistakes and to make the claims above reproducible; they are not a
+defence against someone who can also change those files. They say nothing
+about whether the Lean statements express the paper's statements; that
+comparison is for a reader (see [What is certified](#what-is-certified)).
+
+**To repeat the checks without relying on this repository's policy files**,
+after `lake build`:
+
+```sh
+lake env leanchecker LeanAxiomatic        # kernel replay of the library
+echo 'import LeanAxiomatic
+#print axioms LeanAxiomatic.main_theorem_bridge
+#print axioms LeanAxiomatic.main_theorem
+#print axioms LeanAxiomatic.independence_of_axioms' > /tmp/axioms.lean
+lake env lean /tmp/axioms.lean
+```
+
+The first two reports list `propext`, `Classical.choice`, `Quot.sound`; the
+third lists these and four axioms `…_native.native_decide.ax_1_1`.
 
 ### Dependencies
 
 Every dependency is pinned: Lean by `lean-toolchain`; Mathlib, its own
 dependencies and `checkdecls` by the commit hashes in `lake-manifest.json`; the
-GitHub actions by commit hashes in `.github/workflows/ci.yml`. Never run a bare
+GitHub actions by commit hashes in `.github/workflows/build.yml`. Never run a bare
 `lake update`: it would move these pins.
 
 Lake keeps dependencies in `.lake/packages` inside the project. On the author's
@@ -335,9 +406,11 @@ terminal. `.venv/` is not version controlled.
 ### GitHub
 
 The workflow `.github/workflows/ci.yml` runs on every push; its steps are in
-`.github/workflows/build.yml`. It does, once each: the check that `LeanAxiomatic.lean` imports every file,
+`.github/workflows/build.yml`. It does, once each: the check that
+`LeanAxiomatic.lean` imports every file, the scan of the sources,
 `lake build --wfail` (with Mathlib's compiled files downloaded, not built),
-`lake test`, `lake lint`, the blueprint (pdf and web), `checkdecls` and the
+`lake test`, `lake lint`, the kernel replay, the blueprint (pdf and web),
+`checkdecls` and the
 home page `home_page/`. The API documentation is not built there until
 publication, because it covers Mathlib and is long; until then, build it
 locally in `docgen/`.
